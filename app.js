@@ -151,7 +151,7 @@ function findMethods({value='',group='',task='',goal='',pc={},phase=false,exampl
     if(topic)return m.resource_group==='fast-solvers';
     if(pcQuery(q))return true;
     if(fnQuery(q))return !!m.function_order;
-    if(mpQuery(q))return ['fmm','ifmm','h2','h2-pc'].includes(m.id);
+    if(mpQuery(q))return !!m.multipole;
     if(q==='cs')return m.id==='compressed-sensing';
     if(['a dx','dx'].includes(q))return records.find(r=>r.id===m.id)?.dx?.formula==='A = DX';
     if(q==='h2'||value.trim().toLowerCase()==='h²')return m.id==='h2';
@@ -160,6 +160,7 @@ function findMethods({value='',group='',task='',goal='',pc={},phase=false,exampl
   const matches=pool.filter(m=>(!group||m.family===group)&&(!task||m.task===task)&&(!phase||m.phase_transition)&&(!examples||m.example)&&uses(m));
   const score=m=>+(['fmm','multipole','fast multipole','fast multipole method','fast multipole methods'].includes(q)&&m.id==='fmm')*25+(m.id==='compressed-sensing'&&['cs','compressed sensing','sparse recovery','basis pursuit'].includes(q))*20+(plain(m.formula)===q)*12+ +(plain(m.short)===q)*10+Number(plain(m.name).includes(q))*5+Number(plain(m.short).startsWith(q))*3+Number(plain(m.task+' '+m.keywords).includes(q));
   if(sort)matches.sort((a,b)=>(sort==='family'?a.family.localeCompare(b.family):0)||a.short.localeCompare(b.short));
+  else if(mpQuery(q))matches.sort((a,b)=>a.multipole.order-b.multipole.order);
   else if(fnQuery(q))matches.sort((a,b)=>a.function_order-b.function_order);
   else if(pre&&(!q||pcQuery(q)))matches.sort((a,b)=>a.preconditioner.order-b.preconditioner.order);
   else if(q&&!topic&&!intent)matches.sort((a,b)=>score(b)-score(a));
@@ -204,7 +205,7 @@ function render(){
       '<div class="resourceLinks"><a class="out" href="#compare=fmm,ifmm,h2">Compare multipole methods and H²</a><a class="out" href="#compare=ilu,icc,spai">Compare sparse preconditioners</a><a class="out" href="archive.html#fast-solvers">Original section and figures</a><a class="out" href="#preconditioners">All preconditioners</a></div></div>';
   }
   if((fast||search.value.trim())&&matches.some(m=>m.id==='fmm')&&(fast||/multipole|\bfmm\b/i.test(search.value))){
-    summary.insertAdjacentHTML('beforeend',multipoleFigures(byId.fmm));
+    summary.insertAdjacentHTML('beforeend',multipoleFigures(byId.fmm)+(multi?multipoleFamily() : ''));
   }
   history.replaceState(history.state,'',queryUrl());
 }
@@ -277,7 +278,7 @@ async function start(){
   records=res[0].methods;resources=res[1];setNotation(notation);
   for(let m of records){
     let extras=(resources[m.resource_group]?.items||[]).map(r=>r.name+' '+r.languages.join(' ')).join(' ');
-    indexes[m.id]=plain([m.goals.join(' '),m.preconditioner?.group,m.preconditioner?.system,m.preconditioner?.access,m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.loss,m.symbols,m.computed,...Object.values(m.roles),...Object.values(m.dx?.roles||{}),m.dx?.formula,m.dx?.constraints,m.dx?.symbols,m.dx?.loss,m.assumptions,m.example?.language,extras].join(' '));
+    indexes[m.id]=plain([m.goals.join(' '),m.multipole?.choice,m.preconditioner?.group,m.preconditioner?.system,m.preconditioner?.access,m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.loss,m.symbols,m.computed,...Object.values(m.roles),...Object.values(m.dx?.roles||{}),m.dx?.formula,m.dx?.constraints,m.dx?.symbols,m.dx?.loss,m.assumptions,m.example?.language,extras].join(' '));
   }
   $('#families').innerHTML=['',...Object.keys(families)].map(f=>'<button class="chip" data-family="'+f+'" style="--accent:'+families[f]+'">'+(f?'<span class="dot"></span>'+f:'All methods')+'</button>').join('');
   for(let t of [...new Set(methods.map(m=>m.task))].sort())$('#task').add(new Option(t,t));
@@ -341,8 +342,21 @@ function multipoleFigures(m){
     return '<figure><h4>'+esc(fig.title)+'</h4><a class="enlarge" href="'+esc(fig.src)+'" target="_blank" rel="noopener" title="Open full-size diagram"><img src="'+esc(fig.src)+'" alt="'+esc(fig.alt)+'">'+icon('expand')+'</a><figcaption>'+esc(caption)+(fig.source?' '+'<span class="credit">'+external(fig.source,fig.credit)+' · '+esc(fig.work)+'</span>':'')+'</figcaption></figure>';
   }).join('')+'</div>';
 }
+function multipoleFamily(active){
+  const list=methods.filter(m=>m.multipole).sort((a,b)=>a.multipole.order-b.multipole.order);
+  const groups=[...new Set(list.map(m=>m.multipole.group))];
+  return '<nav class="mpFamily" aria-label="Fast multipole methods by purpose">'+groups.map(group=>
+    '<div><h4>'+group+'</h4>'+list.filter(m=>m.multipole.group===group).map(m=>
+      '<a href="#'+m.id+'" '+(active?.id===m.id?'aria-current="page"':'')+'><b>'+esc(m.short)+'</b><span>'+esc(m.multipole.choice)+'</span></a>').join('')+'</div>').join('')+'</nav>';
+}
+function smithExample(){
+  return '<section class="block note"><h3>A diagonal matrix can be rectangular</h3>'+
+    '<p>For a system with two outputs and three inputs, D(z) has two rows and three columns. Only the two positions on the main diagonal can be nonzero.</p>'+
+    '<div class="math smithExample" aria-label="Two by three diagonal matrix with entries one over z plus two squared, and z minus one over z plus two. All other entries are zero.">D(z) = <span class="matrix wideMatrix"><span class="fraction"><span>1</span><span>(z + 2)²</span></span><span>0</span><span>0</span><span>0</span><span class="fraction"><span>z − 1</span><span>z + 2</span></span><span>0</span></span></div>'+
+    '<p><b>Numerators</b> · 1 divides z − 1.</p><p><b>Denominators</b> · z + 2 divides (z + 2)².</p><p>Both fractions are reduced. See '+external(byId['smith-mcmillan'].reference,'Stephen Boyd · Smith–McMillan form, p. 4')+' for the general conditions.</p></section>';
+}
 function fastLinks(m){
-  if(m.preconditioner||m.id==='fmm')return '<section class="block resourceLinks"><a class="out" href="#preconditioners">Preconditioner explorer</a><a class="out" href="#multipole">Fast Multipole Methods</a></section>';
+  if(m.preconditioner||m.multipole)return '<section class="block resourceLinks"><a class="out" href="#preconditioners">Preconditioner explorer</a><a class="out" href="#multipole">Fast Multipole Methods</a></section>';
   return m.resource_group==='fast-solvers'?'<section class="block"><a class="out" href="#fast-solvers">'+esc(fastTitle)+'</a></section>':'';
 }
 function showMethod(m){
@@ -353,12 +367,13 @@ function showMethod(m){
   modal(esc(m.name),'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task,
     '<p class="lead">'+esc(m.use)+'</p>'+notationChoice()+'<div '+color(m)+'>'+formula(m)+'</div>'+actions+
     (m.function_order||m.id==='ldu'?'<div class="resourceLinks"><a class="out" href="#matrix-functions">Matrices of functions · Explore the shifts</a><a class="out" href="#compare=ldu,wiener-hopf,smith">Compare LDU, Wiener–Hopf &amp; Smith</a></div>':'')+
-    multipoleFigures(m)+'<dl>'+details+'</dl>'+(m.id==='wiener-hopf'?whDemo():'')+
+    (m.multipole?'<div class="resourceLinks familyJump"><a class="out" href="#multipole">Browse all 8 multipole entries →</a><a class="out" href="#compare=fmm,kernel-independent-multipole,black-box-multipole">Compare three forward methods</a></div>':'')+
+    multipoleFigures(m)+(m.multipole?multipoleFamily(m):'')+'<dl>'+details+'</dl>'+(m.id==='smith-mcmillan'?smithExample():'')+(m.id==='wiener-hopf'?whDemo():'')+
     (sensingIds.includes(m.id)?'<a class="out" href="#compare=compressed-sensing,mmv,mcs">Compare compressed sensing, MMV and matrix sensing</a>':'')+
     (m.id==='compressed-sensing'?sensingDemo():'')+
     (['svd','randnla','pca'].includes(m.id)?'<a href="#lab" class="btn primary">Try truncated SVD in the lab</a>':'')+
     (m.phase_transition?'<section class="block note" id="phaseStudy"><h3>Phase transition</h3><p>'+esc(m.phase_transition.scope)+'</p>'+external(m.phase_transition.evidence,m.phase_citation)+'</section>':'')+
-    fastLinks(m)+example+'<section class="block"><h3>Further reading and software</h3>'+links(m)+'</section>'+more,m.figures?.length>1?'wide':'');
+    fastLinks(m)+example+'<section class="block"><h3>Further reading and software</h3>'+links(m)+'</section>'+more,m.multipole?'wide':'');
   if(jumpToEvidence){
     jumpToEvidence=false;
     $('#phaseStudy')?.scrollIntoView({block:'center'});

@@ -127,6 +127,46 @@
     ]
   },
   {
+    "task": "Choose a fast multipole method",
+    "options": [
+      {
+        "condition": "Smooth kernel on well-separated boxes",
+        "reason": "Use the classical method with an analytical expansion. Otherwise fit equivalent densities or interpolate the kernel on Chebyshev grids.",
+        "methods": [
+          "fmm",
+          "kernel-independent-multipole",
+          "black-box-multipole"
+        ]
+      },
+      {
+        "condition": "Oscillatory waves",
+        "reason": "Try directional cones at high frequencies. Compare ordinary multipole products at low frequency and butterfly factors for complementary low-rank structure.",
+        "methods": [
+          "directional-multipole",
+          "fmm",
+          "butterfly"
+        ]
+      },
+      {
+        "condition": "Periodic copies of a unit cell",
+        "reason": "Choose a periodic translation rule appropriate for the kernel. A free-space kernel-independent evaluation can provide the near contribution.",
+        "methods": [
+          "periodic-multipole",
+          "kernel-independent-multipole"
+        ]
+      },
+      {
+        "condition": "The requested output is a solution to a linear system",
+        "reason": "Compare approximate inverse methods with forward products used in an iterative solve. Validate on the original equation.",
+        "methods": [
+          "ifmm",
+          "h2-pc",
+          "fmm"
+        ]
+      }
+    ]
+  },
+  {
     "task": "Preconditioners & Fast Multipole Methods",
     "options": [
       {

@@ -14,12 +14,12 @@ Browse the seven families, search by formula or application, or use **Help me ch
 
 Use [Matrices of functions](./#matrix-functions) for the interactive Toeplitz shift, Wiener–Hopf, Smith, Smith–McMillan and spectral factors. [Compare LDU, Wiener–Hopf and Smith](./#compare=ldu,wiener-hopf,smith) to see how triangularity, analyticity and divisibility differ.
 
-The [preconditioner explorer](./#preconditioners) filters by method family, system properties, matrix access, GPU execution pattern, setup cost and application cost. Performance labels are qualitative. The [Fast Multipole Methods](./#multipole) diagrams cover kernel evaluation, hierarchical compression and approximate inversion.
+The [preconditioner explorer](./#preconditioners) filters by method family, system properties, matrix access, GPU execution pattern, setup cost and application cost. Performance labels are qualitative. The [Fast Multipole Methods](./#multipole) section separates five forward methods, the H² representation and two approximate solves. Each entry links to its relatives and original sources.
 
 ## For agents and maintainers
 
 - [Source index](credits.html) and [image metadata](credits.json) identify original authors, works, figures and publishers. Keep each caption paired with the specific source version. Unconfirmed files are linked only in the provenance section.
-- Every method has a citation and goals. In both notation modes render each entry of `constraint_lines` on its own line. Keep the plain `constraints` text for search.
+- Every method has a citation and goals. In both notation modes render each entry of `constraint_lines` on its own line. Split independent restrictions even when one sentence covers several. Keep the plain `constraints` text for search.
 
 - [methods.json](methods.json) contains the searchable records and examples. Keep IDs stable for links and comparisons.
 - [schema.json](schema.json) describes the versioned catalog. A missing phase-transition entry means there is no scoped result recorded here.

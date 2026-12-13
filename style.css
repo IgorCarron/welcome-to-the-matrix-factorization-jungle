@@ -522,3 +522,51 @@ html{scrollbar-gutter:stable}
  #filters label:not(.check){display:grid;grid-template-columns:1fr;gap:4px}
  #filters label select{width:100%;max-width:none}
 }
+
+/* Size the constraint field to the individual conditions, including in compact cards. */
+.conditions{max-width:100%;overflow-x:auto;overflow-y:hidden;padding-block:1px}
+.condition{white-space:nowrap;line-height:1.42;letter-spacing:-.006em}
+.condition+.condition{margin-block-start:.21em}
+.quick .constraints>span:last-child,.card .facts dd,.modal-body dd{display:block;min-width:0}
+.quick tbody th,.quick .expression,.quick .pick{vertical-align:top}
+.quick tbody .expression{padding-top:15px}
+.quick .pick button{margin-top:0}
+.card .facts dt:last-of-type,.card .facts dd:last-of-type{grid-column:1/-1}
+.card .facts dt:last-of-type{padding-top:6px;border-top:1px solid #e6eeea}
+.card .facts dd:last-of-type{margin-top:-5px}
+.modal-body table td:has(.conditions){min-width:274px}
+@media(min-width:961px) and (max-width:1100px){
+ .quick thead th:first-child{width:18%}
+ .quick thead th:nth-child(2){width:13%}
+ .quick thead th:nth-child(3){width:12.5%}
+ .quick thead th:nth-child(4),.quick thead th:nth-child(5){width:12%}
+}
+@media(min-width:741px) and (max-width:960px){
+ .quick tbody tr{grid-template-columns:1fr .95fr .95fr minmax(232px,1.65fr)}
+ .quick tbody .expression{padding:0 45px 0 0}
+}
+@media(max-width:740px){
+ .quick tbody .expression{padding:4px 0}
+ .quick tbody .field{grid-template-columns:85px minmax(0,1fr)}
+ .facts dd .conditions,.quick .conditions{font-size:.92rem}
+}
+@media(max-width:360px){
+ .quick tbody tr{padding-inline:11px}
+ .quick tbody .constraints .condition{padding-left:0}
+ .quick tbody .constraints .condition:before{display:none}
+}
+.smithExample .matrix{align-items:center;gap:12px 20px}
+.smithExample .fraction{display:inline-grid;text-align:center;line-height:1.5}
+.smithExample .fraction span:first-child{border-bottom:1px solid}
+@media(max-width:440px){.smithExample{flex-direction:column}.smithExample .matrix{gap:9px 14px}}
+.familyJump{gap:9px 24px}
+.mpFamily{width:100%;margin:16px 0 5px;text-align:left;background:#f1f7f4;padding:16px 19px;border-radius:12px;display:grid;grid-template-columns:2fr 1fr 1fr;gap:17px}
+.mpFamily>div:first-child{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-content:start}
+.mpFamily h4{grid-column:1/-1;font-size:.95rem;margin-bottom:5px;color:#213e32}
+.mpFamily a{display:block;padding:7px 0;line-height:1.32;color:#006849;font-size:.91rem;border-top:1px solid #d5e5dc}
+.mpFamily a[aria-current]{color:#102f26}
+.mpFamily a[aria-current] b:after{content:" •";color:#007954}
+.mpFamily a:hover b{text-decoration:underline}
+.mpFamily a span{display:block;font-size:.85rem;color:#486155;margin-top:3px}
+@media(max-width:900px){.mpFamily{grid-template-columns:1fr 1fr}.mpFamily>div:first-child{grid-column:1/-1}}
+@media(max-width:580px){.mpFamily,.mpFamily>div:first-child{display:block}.mpFamily>div+div{margin-top:12px}}

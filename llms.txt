@@ -32,7 +32,7 @@ Use ./#matrix-functions or search_methods with query "matrices of functions". So
 
 Use ./#preconditioners or query "preconditioners". The optional preconditioner object has group, system, access, gpu, setup, apply, build, action and order. The first six map to WebMCP filters prefixed by pc_ such as pc_access. For example, {"query":"preconditioners","pc_access":"Matrix-free","pc_setup":"Low"}. Cost tiers and parallelism classify the listed variant qualitatively. Treat them as estimates. Check actual library support, null spaces, operator access, residual and setup amortization. Matrix-free can still require transpose products or a supplied coarse basis.
 
-The goals array supports multiple objectives among Factorize, Invert, Precondition and Accelerate application. Invert includes inverse problems, approximate inverses and solves using factors. Use goal for an optional single objective. Present each item of constraint_lines on a separate line in either notation.
+The goals array supports multiple objectives among Factorize, Invert, Precondition and Accelerate application. Invert includes inverse problems, approximate inverses and solves using factors. Use goal for an optional single objective. Present each item of constraint_lines on a separate line in either notation. A line states one condition, including conditions that shared a sentence in the original prose.
 
 ## Attribution
 
@@ -40,4 +40,4 @@ Use citation with reference, software with implementation, and phase_citation wi
 
 ## Fast Multipole Methods and the original combined section
 
-Use ./#multipole for the illustrated topic. For the original combined selection use ./#fast-solvers or filter by resource_group equal to fast-solvers. The method IDs are fmm, ifmm, ilu, icc, block-jacobi, spai, h-matrix, h2, hss and butterfly. Use fmm to evaluate a kernel and ifmm for an approximate solve. See ./archive.html#fast-solvers for the original figures and references.
+Use ./#multipole or query "fast multipole methods" for the illustrated topic. Sort the multipole object by order and use group to separate five forward products, the H² matrix structure and two approximate solves. The forward IDs are fmm, kernel-independent-multipole, black-box-multipole, directional-multipole and periodic-multipole. For the original combined selection use ./#fast-solvers or filter by resource_group equal to fast-solvers. The method IDs are fmm, ifmm, ilu, icc, block-jacobi, spai, h-matrix, h2, hss and butterfly. Use fmm to evaluate a kernel and ifmm for an approximate solve. See ./archive.html#fast-solvers for the original figures and references.

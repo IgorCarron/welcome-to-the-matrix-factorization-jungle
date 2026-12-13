@@ -388,7 +388,8 @@
             "items": {
               "type": "string",
               "minLength": 1
-            }
+            },
+            "description": "One short independent condition per item, in display order. Render as separate lines."
           },
           "goals": {
             "type": "array",
@@ -546,6 +547,32 @@
               "boundary"
             ],
             "additionalProperties": false
+          },
+          "multipole": {
+            "type": "object",
+            "required": [
+              "order",
+              "group",
+              "choice"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "order": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "group": {
+                "enum": [
+                  "Forward products",
+                  "Matrix structure",
+                  "Approximate solves"
+                ]
+              },
+              "choice": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
           }
         },
         "additionalProperties": false

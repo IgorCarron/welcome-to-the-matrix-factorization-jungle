@@ -143,3 +143,13 @@ for(let k=-2;k<=2;k++){
   cells.forEach(([_,fill],i)=>assert.equal(fill==='currentColor',Math.floor(i/6)-i%6===k));
 }
 console.log('Verified operator shifts, source links, constraints, topic counts and preconditioner filters.');
+const multipoles=await queryCatalog('Fast Multipole Methods');
+assert.equal(multipoles.length,8);
+assert.equal(multipoles.filter(m=>m.multipole.group==='Forward products').length,5);
+for(const [i,m] of multipoles.entries())assert.equal(m.multipole.order,i+1);
+const [smithMc]=(await tools.get_methods.execute({ids:['smith-mcmillan']})).methods;
+for(const c of ['D(z) is diagonal.','U(z) is polynomial.','V(z) is polynomial.','det U ≠ 0.','det V ≠ 0.','nⱼ divides nⱼ₊₁.','dⱼ₊₁ divides dⱼ.'])assert.ok(smithMc.constraint_lines.includes(c));
+for(const m of methods)for(const v of [m,m.dx].filter(Boolean)){
+  for(const line of v.constraint_lines)assert.ok(line.length<=36,m.id+' long constraint: '+line);
+}
+console.log('Verified multipole family navigation and individual Smith–McMillan conditions.');
