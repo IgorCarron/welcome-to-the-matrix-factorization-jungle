@@ -4,6 +4,10 @@
 
 ## Method explorer
 
+The table and cards show the model, known inputs, unknowns and constraints for every entry. The default order puts familiar methods first, starting with SVD, PCA, QR, LU, Cholesky and eigendecomposition. This is an editorial order. The JSON array uses the same order.
+
+Open `#compressed-sensing` for a sparse vector example. Use `#compare=compressed-sensing,mmv,mcs` to compare sparse vectors, shared row support and low-rank matrix sensing.
+
 Browse the seven families, search by formula or application, or use **Help me choose** to compare methods for a specific engineering problem. Try `#wiener-hopf` for the half-line example, `#lab` for an interactive truncated SVD and `#phases` for the spiked covariance model. The [long-form edition](archive.html) retains the original topic notes and figures.
 
 ## For agents and maintainers
@@ -37,7 +41,7 @@ Know of a decomposition or factorization technique or an implementation or a pha
 - **Non-negative Matrix Factorization (NMF)** - Parts-based representations
 - **Archetypal Analysis** - Convex hull representations
 - **Binary Matrix Factorization** - Discrete factor matrices
-- **MMV & Compressive Sensing** - Multiple measurement vectors
+- **Compressed sensing, MMV and matrix sensing** - Sparse and low-rank recovery
 - **Tensor Decompositions** - Higher-order factorizations
 - **Neural Methods** - LoRA, autoencoders, implicit regularization
 - **Graph Matching** - Correspondence problems

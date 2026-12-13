@@ -957,6 +957,14 @@
             </div>
         </section>
 
+        <section id="compressed-sensing" class="category cat-pink">
+            <div class="cat-header"><h2>Compressed Sensing</h2>
+            <span class="formula">\(y=Ax+e,\quad m&lt;n,\quad \|x\|_0\leq k,\quad \|e\|_2\leq\varepsilon\)</span></div>
+            <div style="padding:1.5rem"><p><strong>Known</strong> A is an m × n sensing matrix, y is a vector of m measurements and ε bounds the noise.</p>
+            <p><strong>Unknown</strong> The n coefficients of the signal x.</p>
+            <p><strong>Constraints</strong> At most k coefficients are nonzero. The residual has Euclidean norm at most ε. Basis pursuit denoising minimizes the ℓ₁ norm under that residual bound.</p>
+            <p><a href="./#compressed-sensing">Worked example and code</a> · <a href="./#compare=compressed-sensing,mmv,mcs">Compare the three sensing models</a></p></div></section>
+
         <section id="mmv" class="category cat-pink">
             <div class="cat-header">
                 <h2>MMV & Compressive Sensing</h2>

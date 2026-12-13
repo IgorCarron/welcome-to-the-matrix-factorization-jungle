@@ -8,7 +8,7 @@
   ],
   "properties": {
     "version": {
-      "const": "1.0"
+      "const": "1.1"
     },
     "methods": {
       "type": "array",
@@ -32,7 +32,8 @@
           "implementation",
           "resource_group",
           "phase_transition",
-          "example"
+          "example",
+          "assumptions"
         ],
         "properties": {
           "id": {
@@ -195,6 +196,10 @@
               }
             },
             "additionalProperties": false
+          },
+          "assumptions": {
+            "type": "string",
+            "minLength": 1
           }
         },
         "additionalProperties": false

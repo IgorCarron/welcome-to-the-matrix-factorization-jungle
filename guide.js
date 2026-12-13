@@ -71,7 +71,7 @@ function registerAgentTools(){
     {query:{type:'string',minLength:1,maxLength:160},family:{type:'string',enum:Object.keys(families)}},['query'],({query,family})=>{
       if(typeof query!=='string'||!query.trim()||query.length>160||(family!==undefined&&(typeof family!=='string'||!Object.hasOwn(families,family))))throw Error('Provide a query and a valid optional family.');
       const matches=findMethods({value:query,group:family});
-      return {total:matches.length,results:matches.map(({id,name,family,formula,use})=>({id,name,family,formula,use}))};
+      return {total:matches.length,results:matches.map(({id,short,name,family,formula,known,unknown,constraints,use})=>({id,short,name,family,formula,known,unknown,constraints,use}))};
     });
   register('get_methods','Read up to three Matrix Jungle methods for comparison. Includes knowns, unknowns, limitations, sources, and any scoped phase-transition evidence.',
     {ids:{type:'array',items:{type:'string',enum:allIds},minItems:1,maxItems:3,uniqueItems:true}},['ids'],({ids})=>{

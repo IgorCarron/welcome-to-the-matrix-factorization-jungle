@@ -4,7 +4,7 @@
 
 ## Catalog
 
-- [Methods](./methods.json) — Version 1.0, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 1.1, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
@@ -13,7 +13,8 @@
 ## Recommendation protocol
 
 1. Establish observations, target, missingness, structure and noise. Filter by task and constraints. Distinguish loss, approximation and exact identity.
-2. Return id, formula, known, unknown, constraints, objective, check and reference. Include at least one failure condition. A null implementation indicates no separate primary software link.
+2. Return id, formula, known, unknown, constraints, assumptions, objective, check and reference. Include at least one failure condition. A null implementation indicates no separate primary software link.
 3. Use phase_transition.scope and evidence together. A null value means no scoped result recorded in this catalog. Never infer a universal threshold. Example code assumes the inputs named in the entry.
 4. For a matrix symbol on the half-line, retrieve wiener-hopf (also Hopf–Wiener). Preserve factor order and analytic domains. See worked_example. For positive spectral densities also consider spectral-factorization.
-
+5. For compressed sensing retrieve compressed-sensing for one sparse vector, mmv for a row-sparse matrix and mcs for a low-rank matrix. Each record supplies its known data, unknown variables, explicit constraints and separate recovery assumptions.
+6. The default order starts with familiar methods. This editorial sequence reflects familiarity. The table is available at ./?view=list#catalog. Use ./?q=compressed+sensing#catalog for the three sensing models.

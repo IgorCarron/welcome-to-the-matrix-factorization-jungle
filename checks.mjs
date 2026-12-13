@@ -8,10 +8,13 @@ const data = f => JSON.parse(read(f + '.json'));
 const { methods } = data('methods');
 const ids = new Set(methods.map(m => m.id));
 assert.equal(ids.size, methods.length);
+const common=['svd','pca','qr','lu','cholesky','eigen','nmf','compressed-sensing','rpca','matrix-completion'];
+assert.deepEqual(methods.slice(0,common.length).map(m=>m.id),common);
 const resources = data('resources');
 const required = data('schema').properties.methods.items.required;
 const archive = read('archive.html');
 for(const m of methods) {
+  for(const k of ['known','unknown','constraints','assumptions']) assert.ok(m[k]?.trim(),m.id+' missing '+k);
   for (const k of required) assert.ok(Object.hasOwn(m,k), m.id+' missing '+k);
   if(m.resource_group) {
     assert.ok(resources[m.resource_group]);
@@ -52,6 +55,15 @@ runInNewContext(app.slice(app.indexOf('const families='),app.indexOf('const esc=
   read('guide.js')+'\nregisterAgentTools();',mock);
 assert.equal((await tools.search_methods.execute({query:'Hopf Wiener'})).results[0].id,'wiener-hopf');
 assert.equal((await tools.get_methods.execute({ids:['wiener-hopf','svd']})).methods[1].id,'svd');
+assert.deepEqual(Array.from(mock.findMethods({}),m=>m.id),Array.from(ids));
+const cs=(await tools.search_methods.execute({query:'CS'})).results[0];
+assert.equal(cs.id,'compressed-sensing');
+for (const k of ['known','unknown','constraints']) assert.equal(cs[k],mock.byId[cs.id][k]);
+for (const query of ['compressed sensing','compressive sensing']){
+  const cases=await tools.search_methods.execute({query});
+  assert.equal(cases.results[0].id,cs.id);
+  assert.deepEqual(Array.from(cases.results,m=>m.id).sort(),['compressed-sensing','mcs','mmv']);
+}
 await assert.rejects(tools.get_methods.execute({ids:['not-a-method']}));
 await assert.rejects(tools.search_methods.execute({query:'',unknown:true}));
 console.log('Catalog links, SVD reconstructions and mock agent calls passed.');

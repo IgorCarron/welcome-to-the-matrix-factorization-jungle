@@ -22,7 +22,7 @@ const plain=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]
 const color=m=>'style="--accent:'+families[m.family]+'"';
 const badge=m=>'<span class="badge" '+color(m)+'><span class="dot"></span>'+m.family+'</span>';
 const formula=m=>'<div class="formula '+(m.formula.length>18?'long':'')+'">'+'<span>'+esc(m.formula).replace(/_([QKd])/g,'<sub>$1</sub>')+'</span></div>';
-let methods=[], resources={}, byId={}, indexes={}, family='',view='grid',selected=[],loaded=false;
+let methods=[], resources={}, byId={}, indexes={}, family='',view='list',selected=[],loaded=false;
 const search=$('#q'),dialog=$('#dialog'),panel=$('#panel');
 const searchParams=new URLSearchParams(location.search);
 function tile(m){
@@ -46,21 +46,31 @@ function add(m){
   const chosen=selected.includes(m.id),msg=(chosen?'Remove '+m.short+' from':'Add '+m.short+' to')+' comparison';
   return '<button class="icon add" data-add="'+m.id+'" aria-label="'+msg+'" title="'+msg+'" aria-pressed="'+chosen+'">'+icon(chosen?'check':'plus')+'</button>';
 }
+const visibleFields={known:'Known',unknown:'Unknown',constraints:'Constraints'};
+const sensingIds=['compressed-sensing','mmv','mcs'];
+const pretty=value=>esc(value).replace(/_([QKd])/g,'<sub>$1</sub>').replace(/z\^κⱼ/g,'z<sup>κⱼ</sup>');
+const subtitle=m=>m.id==='compressed-sensing'?'Single measurement vector (SMV)':esc(m.name);
 function card(m){
-  const title='<a class="open" href="#'+m.id+'">'+esc(m.short)+'</a>',subtitle='<span class="subtitle">'+esc(m.name)+'</span>';
-  if(view==='list')return '<div class="listrow" '+color(m)+'><div><b>'+title+'</b>'+subtitle+'</div>'+formula(m)+'<span>'+esc(m.use)+'</span>'+badge(m)+add(m)+'</div>';
-  return '<article class="card" '+color(m)+'><div class="card-top">'+tile(m)+'<div class="card-main"><h3>'+title+'</h3><div class="subtitle">'+esc(m.name)+'</div></div>'+add(m)+'</div>'+formula(m)+'<p class="desc">'+esc(m.use)+'</p><div class="card-end">'+badge(m)+'<span class="task">'+m.task+'</span></div></article>';
+  const facts=Object.entries(visibleFields).map(([field,label])=>'<dt>'+label+'</dt><dd>'+pretty(m[field])+'</dd>').join('');
+  return '<article class="card" '+color(m)+'><div class="card-top">'+tile(m)+'<div class="card-main"><h3><a class="open" href="#'+m.id+'">'+esc(m.short)+'</a></h3><div class="subtitle">'+subtitle(m)+'</div></div>'+add(m)+'</div>'+formula(m)+'<dl class="facts">'+facts+'</dl><p class="desc">'+esc(m.use)+'</p><div class="card-end">'+badge(m)+'<span class="task">'+m.task+'</span></div></article>';
+}
+function quickTable(matches){
+  const rows=matches.map(m=>'<tr '+color(m)+'><th scope="row"><a class="methodLink" href="#'+m.id+'">'+tile(m)+'<span><b>'+esc(m.short)+'</b><span class="subtitle">'+subtitle(m)+'</span></span></a></th><td class="expression">'+formula(m)+'</td>'+
+  Object.entries(visibleFields).map(([key,title])=>'<td class="field '+key+'"><span class="field-label">'+title+'</span><span>'+pretty(m[key])+'</span></td>').join('')+
+  '<td class="pick">'+add(m)+'</td></tr>').join('');
+  return '<table class="quick" aria-label="Matrix methods, knowns, unknowns and constraints"><thead><tr><th scope="col">Method</th><th scope="col">Model</th><th scope="col">Known</th><th scope="col">Unknown</th><th scope="col">Constraints</th><th scope="col" aria-label="Add to comparison"></th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 function queryUrl(){
   const url=new URL(location.href);
-  const fields={q:search.value,family,task:$('#task').value,sort:$('#sort').value,phase:$('#phase').checked?'1':'',code:$('#examples').checked?'1':'',view:view==='list'?'list':''};
+  const fields={q:search.value,family,task:$('#task').value,sort:$('#sort').value,phase:$('#phase').checked?'1':'',code:$('#examples').checked?'1':'',view:view==='grid'?'grid':''};
   for(let [k,v] of Object.entries(fields)) v?url.searchParams.set(k,v):url.searchParams.delete(k);
   return url;
 }
 function findMethods({value='',group='',task='',phase=false,examples=false,sort=''}){
-  const q=plain(value.replace(/factori[sz]ation/ig,'factorization')), words=q.split(' ').filter(x=>!['a','of','the','for','to','my','with','and','is'].includes(x));
-  const matches=methods.filter(m=>(!group||m.family===group)&&(!task||m.task===task)&&(!phase||m.phase_transition)&&(!examples||m.example)&&words.every(w=>indexes[m.id].includes(w)));
-  const score=m=>+(plain(m.formula)===q)*12+ +(plain(m.short)===q)*10+Number(plain(m.name).includes(q))*5+Number(plain(m.short).startsWith(q))*3+Number(plain(m.task+' '+m.keywords).includes(q));
+  const q=plain(value.replace(/factori[sz]ation/ig,'factorization').replace(/compressive sensing/ig,'compressed sensing'));
+  const words=q.split(' ').filter(x=>!['a','of','the','for','to','my','with','and','is'].includes(x));
+  const matches=methods.filter(m=>(!group||m.family===group)&&(!task||m.task===task)&&(!phase||m.phase_transition)&&(!examples||m.example)&&(q==='cs'?m.id==='compressed-sensing':words.every(w=>indexes[m.id].includes(w))));
+  const score=m=>+(m.id==='compressed-sensing'&&['cs','compressed sensing','sparse recovery','basis pursuit'].includes(q))*20+(plain(m.formula)===q)*12+ +(plain(m.short)===q)*10+Number(plain(m.name).includes(q))*5+Number(plain(m.short).startsWith(q))*3+Number(plain(m.task+' '+m.keywords).includes(q));
   if(sort)matches.sort((a,b)=>(sort==='family'?a.family.localeCompare(b.family):0)||a.short.localeCompare(b.short));
   else if(q)matches.sort((a,b)=>score(b)-score(a));
   return matches;
@@ -70,16 +80,18 @@ function render(){
   const count=+$('#phase').checked + +$('#examples').checked + +!!$('#task').value;
   $('#applied').hidden=!count;$('#applied').textContent=count;
   $('#emptySearch').hidden=!search.value;$('kbd').hidden=!!search.value;
-  $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.dataset.family===family));
+  const sensing=plain(search.value)==='compressed sensing'&&!family;
+  $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.hasAttribute('data-sensing')?sensing:el.dataset.family===family&&!sensing));
   $$('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view));
   const matches=findMethods({value:search.value,group:family,task:$('#task').value,phase:$('#phase').checked,examples:$('#examples').checked,sort:$('#sort').value});
   const results=$('#results');
   results.className='results '+view;
-  results.innerHTML=matches.map(card).join('')||'<section class="noresult"><h3>No matching methods</h3><p>Try a shorter query or clear the selected filters.</p><button class="text-btn" data-reset>Show all methods</button></section>';
+  results.innerHTML=matches.length?(view==='list'?quickTable(matches):matches.map(card).join('')):'<section class="noresult"><h3>No matching methods</h3><p>Try a shorter query or clear the selected filters.</p><button class="text-btn" data-reset>Show all methods</button></section>';
   results.setAttribute('aria-busy','false');
   $('#num').textContent=matches.length;
   const summary=$('#summary');summary.hidden=!(count||search.value||family);
   summary.innerHTML='<span>'+[search.value?'“'+esc(search.value)+'”':'',family,$('#task').value,$('#phase').checked?'Phase transition':'',$('#examples').checked?'Code example':''].filter(Boolean).join(' · ')+'</span><button class="text-btn" data-reset>Clear all</button>';
+  if(sensing&&matches.length===3)summary.insertAdjacentHTML('beforeend','<a class="text-btn" href="#compare='+sensingIds.join(',')+'">Compare all three</a>');
   history.replaceState(history.state,'',queryUrl());
 }
 function reset(){
@@ -116,7 +128,16 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b)return;
   const d=b.dataset;
-  if('family' in d){family=d.family;render()}
+  if('family' in d){
+    if(plain(search.value)==='compressed sensing')search.value='';
+    family=d.family;render();
+  }
+  if('sensing' in d){
+    const wasOn=b.getAttribute('aria-pressed')==='true';
+    reset();
+    if(!wasOn){search.value='compressed sensing';render()}
+    $('#catalog').scrollIntoView();
+  }
   if('view' in d){view=d.view;render()}
   if('reset' in d)reset();
   if('add' in d)switchSelected(d.add);
@@ -129,12 +150,13 @@ async function start(){
   methods=res[0].methods;resources=res[1];byId=Object.fromEntries(methods.map(m=>[m.id,m]));
   for(let m of methods){
     let extras=(resources[m.resource_group]?.items||[]).map(r=>r.name+' '+r.languages.join(' ')).join(' ');
-    indexes[m.id]=plain([m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.example?.language,extras].join(' '));
+    indexes[m.id]=plain([m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.assumptions,m.example?.language,extras].join(' '));
   }
   $('#families').innerHTML=['',...Object.keys(families)].map(f=>'<button class="chip" data-family="'+f+'" style="--accent:'+families[f]+'">'+(f?'<span class="dot"></span>'+f:'All methods')+'</button>').join('');
+  $('#families button').insertAdjacentHTML('afterend','<button class="chip" data-sensing>Compressed sensing</button>');
   for(let t of [...new Set(methods.map(m=>m.task))].sort())$('#task').add(new Option(t,t));
   search.value=searchParams.get('q')||'';family=Object.hasOwn(families,searchParams.get('family'))?searchParams.get('family'):'';
-  view=searchParams.get('view')==='list'?'list':'grid';
+  view=searchParams.get('view')==='grid'?'grid':'list';
   for(let key of ['task','sort'])$('#'+key).value=searchParams.get(key)||'';
   $('#examples').checked=searchParams.get('code')==='1';$('#phase').checked=searchParams.get('phase')==='1';
   try{selected=JSON.parse(localStorage.getItem('mj-compare')||'[]').filter(x=>Object.hasOwn(byId,x)).slice(0,3)}catch{}
@@ -173,7 +195,7 @@ function closePanel(){
 }
 dialog.oncancel=e=>{e.preventDefault();closePanel()};
 dialog.onclick=e=>{if(e.target===dialog){const a=dialog.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePanel()}};
-const labels={known:'Known',unknown:'Find',constraints:'Assumptions',objective:'How to solve',check:'What to check'};
+const labels={...visibleFields,assumptions:'Assumptions',objective:'How to solve',check:'What to check'};
 function links(m){
   const entries=[external(m.reference,'Reference · '+labelUrl(m.reference))];
   if(m.implementation&&m.implementation!==m.reference)entries.push(external(m.implementation,(m.id==='wiener-hopf'?'Polynomial case':'Implementation')+' · '+labelUrl(m.implementation)));
@@ -182,16 +204,19 @@ function links(m){
 }
 const related=(items)=>items.map(r=>'<div class="resource">'+external(r.url,r.name)+'<span>'+esc([r.description,...r.languages].filter(Boolean).join(' · ')||labelUrl(r.url))+'</span></div>').join('');
 function showMethod(m){
-  let group=resources[m.resource_group],details=Object.entries(labels).map(([k,v])=>'<dt>'+v+'</dt><dd>'+esc(m[k])+'</dd>').join('');
+  let group=resources[m.resource_group],details=Object.entries(labels).map(([k,v])=>'<dt>'+v+'</dt><dd>'+pretty(m[k])+'</dd>').join('');
   let example=m.example?'<section class="block"><div class="row"><h3>'+m.example.language+' example</h3>'+copyBtn('snippet','Copy code')+'</div><pre id="snippet">'+esc(m.example.code)+'</pre></section>':'';
   let more=group?.items.length?'<details class="block"><summary>'+group.items.length+' related resources · '+esc(group.title)+'</summary>'+related(group.items)+'</details>':'';
   const actions='<div class="actions">'+add(m)+'<button class="text-btn" data-add="'+m.id+'">Compare</button><button class="btn" data-copy="link">'+icon('link')+'Copy link</button>'+copyBtn('json','Copy JSON')+'</div>';
   modal(esc(m.name),'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task,
     '<p class="lead">'+esc(m.use)+'</p><div '+color(m)+'>'+formula(m)+'</div>'+actions+
     '<dl>'+details+'</dl>'+(m.id==='wiener-hopf'?whDemo():'')+
+    (sensingIds.includes(m.id)?'<a class="out" href="#compare=compressed-sensing,mmv,mcs">Compare compressed sensing, MMV and matrix sensing</a>':'')+
+    (m.id==='compressed-sensing'?sensingDemo():'')+
     (['svd','randnla','pca'].includes(m.id)?'<a href="#lab" class="btn primary">Try truncated SVD in the lab</a>':'')+
     (m.phase_transition?'<section class="block note"><h3>Phase transition</h3><p>'+esc(m.phase_transition.scope)+'</p>'+external(m.phase_transition.evidence,'Research paper')+'</section>':'')+
     example+'<section class="block"><h3>Further reading and software</h3>'+links(m)+'</section>'+more);
+  if(m.id==='compressed-sensing')startSensing();
   if(m.id==='wiener-hopf'){
     const update=()=>{
       const power=+$('#epsilon').value;
@@ -203,6 +228,30 @@ function showMethod(m){
     };
     $('#epsilon').oninput=update;update();
   }
+}
+function sensingDemo(){
+  return '<section class="block note"><h3>Two measurements, three unknowns</h3>'+
+    '<p>The known matrix A adds the third coefficient to each of the first two. Both measurements equal 1.</p>'+
+    '<div class="math senseMath">A = <span class="matrix wideMatrix"><span>1</span><span>0</span><span>1</span><span>0</span><span>1</span><span>1</span></span> y = <span class="matrix vector"><span>1</span><span>1</span></span></div>'+
+    '<p>Every x(t) = (1 − t, 1 − t, t)ᵀ fits Ax = y. Which one would you keep if only one coefficient could be nonzero?</p>'+
+    '<div class="slider"><label for="parameter">t = <b id="tvalue"></b></label><input id="parameter" type="range" min="-60" max="180" value="80" aria-label="Free parameter t in the solution"></div>'+
+    '<div class="actions"><button class="btn" id="denseFit">Minimum ℓ₂</button><button class="btn" id="sparseFit">Minimum ℓ₁</button></div>'+
+    '<div id="sensingExample" aria-live="polite"></div>'+
+    '<p>The minimum ℓ₂ solution spreads the signal over three coefficients. Here, minimizing ‖x‖₁ selects the only one-sparse solution. This example does not guarantee recovery for every sensing matrix.</p></section>';
+}
+function startSensing(){
+  const p=$('#parameter');
+  const update=()=>{
+    const t=Number(p.value)/120,x=[1-t,1-t,t],k=x.filter(v=>v!==0).length;
+    p.style.setProperty('--pos',(Number(p.value)+60)/2.4+'%');
+    const fmt=v=>Math.abs(v-1/3)<1e-10?'⅓':Math.abs(v-2/3)<1e-10?'⅔':String(+v.toFixed(3));
+    $('#tvalue').textContent=fmt(t);p.setAttribute('aria-valuetext',fmt(t));
+    $('#sensingExample').innerHTML='<div class="math">x = ('+x.map(fmt).join(', ')+')ᵀ</div><div class="stats"><div>Nonzeros<strong>'+k+'</strong></div><div>‖x‖₁<strong>'+fmt(x.reduce((s,v)=>s+Math.abs(v),0))+'</strong></div><div>‖Ax − y‖₂<strong>0</strong></div></div><b>'+(k===1?'Satisfies the one-sparse constraint.':'Fits the data but violates the one-sparse constraint.')+'</b>';
+  };
+  p.oninput=update;
+  $('#denseFit').onclick=()=>{p.value=80;update()};
+  $('#sparseFit').onclick=()=>{p.value=120;update()};
+  update();
 }
 function whDemo(){
   return '<section class="block note"><h3>Can you recover the first sample?</h3>'+
@@ -221,8 +270,8 @@ function comparePanel(){
   const opts=methods.filter(m=>!selected.includes(m.id)).sort((a,b)=>a.short.localeCompare(b.short)).map(m=>'<option value="'+m.id+'">'+esc(m.short)+' · '+esc(m.name)+'</option>').join('');
   const head='<p class="lead">Compare up to three methods by the evidence you have and the result you need.</p><div class="actions">'+(cols.length<3?'<select id="choose" aria-label="Add a method"><option value="">Add a method…</option>'+opts+'</select>':'')+
   (cols.length?copyBtn('compare','Copy JSON')+'<button class="btn" data-copy="link">'+icon('link')+'Copy link</button><button class="text-btn" data-clear>Clear</button>':'<button id="sample" class="text-btn">Try SVD, NMF and RPCA</button>')+'</div>';
-  const fields={formula:'Form',use:'Use for',...labels,phase_transition:'Transition',reference:'Resources'};
-  const body=cols.length?'<div class="scroll"><table><thead><tr><th>Method</th>'+cols.map(m=>'<th><div class="row"><a class="out" href="#'+m.id+'">'+esc(m.short)+'</a><button class="icon" data-add="'+m.id+'" aria-label="Remove '+esc(m.short)+'">'+icon('x')+'</button></div>'+badge(m)+'</th>').join('')+'</tr></thead><tbody>'+Object.entries(fields).map(([key,title])=>'<tr><th>'+title+'</th>'+cols.map(m=>'<td>'+(key==='phase_transition'?(m.phase_transition?esc(m.phase_transition.scope)+' '+external(m.phase_transition.evidence,'Study'):'No scoped result listed'):key==='reference'?links(m):esc(m[key]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'';
+  const fields={formula:'Model',...visibleFields,use:'Use for',...labels,phase_transition:'Transition',reference:'Resources'};
+  const body=cols.length?'<div class="scroll"><table><thead><tr><th>Method</th>'+cols.map(m=>'<th><div class="row"><a class="out" href="#'+m.id+'">'+esc(m.short)+'</a><button class="icon" data-add="'+m.id+'" aria-label="Remove '+esc(m.short)+'">'+icon('x')+'</button></div>'+badge(m)+'</th>').join('')+'</tr></thead><tbody>'+Object.entries(fields).map(([key,title])=>'<tr><th>'+title+'</th>'+cols.map(m=>'<td>'+(key==='phase_transition'?(m.phase_transition?esc(m.phase_transition.scope)+' '+external(m.phase_transition.evidence,'Study'):'No scoped result listed'):key==='reference'?links(m):pretty(m[key]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'';
   modal('Compare methods','Comparison',head+body,'wide');
   if($('#choose'))$('#choose').onchange=e=>{if(e.target.value)switchSelected(e.target.value)};
   if($('#sample'))$('#sample').onclick=()=>{selected=['svd','nmf','rpca'];updateTray();comparePanel()};
@@ -231,7 +280,7 @@ function showAgents(){
   const path=location.hostname.endsWith('chatgpt.site')?'https://raw.githubusercontent.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/codex/matrix-jungle-explorer/methods.json':new URL('methods.json',location.href).href;
   modal('For agents','Machine-readable reference',
   '<p class="lead">Read the same records used by the explorer. Each method has a stable ID, mathematical form, assumptions, validation advice and sources.</p>'+
-  '<div class="datafiles">'+[['methods.json',methods.length+' method records · v1.0'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
+  '<div class="datafiles">'+[['methods.json',methods.length+' method records · v1.1'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
   '<section class="block"><div class="row"><h3>Retrieve Wiener–Hopf</h3>'+copyBtn('query','Copy')+'</div><pre id="query">'+esc("curl -fsSL '"+path+"' | jq '.methods[] | select(.id == \"wiener-hopf\")'")+'</pre><p>For more papers and software, use the method’s <code>resource_group</code> as a key in <code>resources.json</code>. A null phase transition means this guide has no scoped entry for that method.</p></section>'+
   '<section class="block"><h3>Browser tools</h3><p>Browsers with WebMCP can call <code>search_methods</code> and <code>get_methods</code> while this page is open. Both are read-only. Use the JSON files for an independent client.</p></section>'+
   '<section class="block"><h3>Deep links</h3><p>Append a method ID to the page URL as a fragment, as in <a class="out" href="#wiener-hopf">#wiener-hopf</a>. A comparison also has a shareable URL.</p></section>');

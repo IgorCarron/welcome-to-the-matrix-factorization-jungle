@@ -38,6 +38,36 @@
     ]
   },
   {
+    "task": "Recover a signal from compressed measurements",
+    "options": [
+      {
+        "condition": "One sparse vector measured through A",
+        "reason": "Use compressed sensing when x is sparse and A is known. Basis pursuit fits exact data. With noise, bound the residual by ε. Multiple snapshots sharing active indices lead to MMV.",
+        "methods": [
+          "compressed-sensing",
+          "mmv"
+        ]
+      },
+      {
+        "condition": "Several snapshots with shared active rows",
+        "reason": "MMV lets you enforce joint row sparsity in X. Solving each column separately ignores the common support.",
+        "methods": [
+          "mmv",
+          "compressed-sensing"
+        ]
+      },
+      {
+        "condition": "A low-rank matrix measured through a linear map",
+        "reason": "Matrix sensing exploits a rank bound on the unknown. Use matrix completion for sampled entries, or sparse vector recovery if the prior concerns individual coefficients.",
+        "methods": [
+          "mcs",
+          "matrix-completion",
+          "compressed-sensing"
+        ]
+      }
+    ]
+  },
+  {
     "task": "Separate signal from noise",
     "options": [
       {

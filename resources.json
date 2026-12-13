@@ -2009,5 +2009,94 @@
   "phase-atlas": {
     "title": "Phase Transition Atlas (2020s Framing)",
     "items": []
+  },
+  "compressed-sensing": {
+    "title": "Compressed Sensing · Sparse Vector Recovery",
+    "items": [
+      {
+        "name": "Compressed Sensing",
+        "description": "Donoho · 2006",
+        "url": "https://doi.org/10.1109/TIT.2006.871582",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Stable recovery in noise",
+        "description": "Candès, Romberg and Tao · 2006",
+        "url": "https://arxiv.org/abs/math/0503066",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Basis pursuit and phase transitions",
+        "description": "Donoho and Tanner · 2009",
+        "url": "https://arxiv.org/abs/0906.2530",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Message passing algorithms for compressed sensing",
+        "description": "Donoho, Maleki and Montanari · 2009",
+        "url": "https://arxiv.org/abs/0907.3574",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Basis pursuit denoising",
+        "description": "SPGL1 · Python",
+        "url": "https://spgl1.readthedocs.io/en/latest/api/generated/spgl1.spg_bpdn.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Sparse signal recovery",
+        "description": "CVXPY · Python",
+        "url": "https://www.cvxpy.org/examples/dnlp/sparse_signal_recovery.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "AMP-Compressed-Sensing",
+        "description": "Krzakala et al. 2012 — Bayesian optimal",
+        "url": "https://github.com/IgorCarron/AMP-Compressed-Sensing",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "CoSaMP",
+        "description": "Needell, Tropp — iterative greedy",
+        "url": "https://arxiv.org/abs/0803.2392",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "IHT / NIHT",
+        "description": "Blumensath, Davies — hard thresholding",
+        "url": "https://arxiv.org/abs/0805.0510",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "CS-algorithms",
+        "description": "OMP, SP, IHT, CoSaMP, FISTA, ISTA",
+        "url": "https://github.com/Algorithm-and-Toolbox/CS-algorithms",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "sparse_recovery",
+        "description": "BP, OMP, nonnegative variants",
+        "url": "https://github.com/NLPrinceton/sparse_recovery",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "ISTA-Net",
+        "description": "Deep unrolled ISTA (CVPR 2018)",
+        "url": "https://github.com/jianzhangcs/ISTA-Net-PyTorch",
+        "more": [],
+        "languages": []
+      }
+    ]
   }
 }
