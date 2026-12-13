@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "methods": [
     {
       "id": "svd",
@@ -8,9 +8,9 @@
       "family": "Classical",
       "formula": "A = UΣVᵀ",
       "use": "Compress a dense matrix or diagnose its numerical rank.",
-      "known": "Real A (m × n)",
+      "known": "A",
       "unknown": "U, Σ, V",
-      "constraints": "UᵀU = VᵀV = I. Σ is diagonal with σ₁ ≥ ⋯ ≥ σᵣ ≥ 0.",
+      "constraints": "A is real, m × n. UᵀU = VᵀV = I. Σ diagonal, σ₁ ≥ ⋯ ≥ σᵣ ≥ 0.",
       "objective": "Truncating after k terms minimizes the Frobenius and spectral errors among rank-at-most-k matrices.",
       "check": "Check the discarded squared singular values. A small gap at k makes individual vectors sensitive to noise.",
       "task": "Compression",
@@ -26,7 +26,22 @@
         "language": "Python",
         "code": "import numpy as np\nU, s, Vh = np.linalg.svd(A, full_matrices=False)\nAk = (U[:, :k] * s[:k]) @ Vh[:k]\nerror_fro = np.linalg.norm(s[k:])"
       },
-      "assumptions": "For the reduced SVD, r = min(m,n). U and V have r columns. Use conjugate transposes for complex data."
+      "assumptions": "For the reduced SVD, r = min(m,n). U and V have r columns. Use conjugate transposes for complex data.",
+      "loss": "‖A − UΣVᵀ‖²F",
+      "symbols": "U and V are the left and right singular vectors. Σ holds the singular values. For A of size m × n, U is m × r and V is n × r.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "DᵀD = I. XXᵀ = Λ diagonal, λ₁ ≥ ⋯ ≥ λᵣ ≥ 0.",
+        "symbols": "D = U and X = ΣVᵀ. Then Λ = Σ². For m × n data, D is m × r and X is r × n. Keep the first k columns of D and rows of X for rank k.",
+        "assumptions": "For the reduced SVD, r = min(m,n). With k < r the reconstruction uses the leading k components and need only approximate A. Use adjoints for complex data.",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\nU, s, Vh = np.linalg.svd(A, full_matrices=False)\nD, X = U, s[:, None] * Vh\nassert np.allclose(A, D @ X)\nassert np.allclose(D.T @ D, np.eye(len(s)))\nassert np.allclose(X @ X.T, np.diag(s**2))\nAk = D[:, :k] @ X[:k]"
+        }
+      }
     },
     {
       "id": "pca",
@@ -35,8 +50,8 @@
       "family": "Low-rank",
       "formula": "X − μ ≈ ZVᵀ",
       "use": "Reduce correlated features to a small set of orthogonal axes.",
-      "known": "Data X (m × n), column means μ, dimension r",
-      "unknown": "Scores Z (m × r), directions V (n × r)",
+      "known": "X, r",
+      "unknown": "Z, V",
       "constraints": "VᵀV = I. Z = (X − μ)V and ZᵀZ is diagonal.",
       "objective": "Maximize projected variance or minimize squared reconstruction error on centered data.",
       "check": "Fit centering on the training split only. Explained variance alone may miss predictive directions.",
@@ -53,7 +68,23 @@
         "language": "Python",
         "code": "from sklearn.decomposition import PCA\nmodel = PCA(n_components=k)\nZ = model.fit_transform(X)\nV = model.components_.T"
       },
-      "assumptions": "Center features. Decide whether differences in scale carry physical meaning."
+      "assumptions": "Center features. Decide whether differences in scale carry physical meaning.",
+      "loss": "‖X − μ − ZVᵀ‖²F",
+      "symbols": "X has m observations in rows and n features. Subtract the row of column means μ from every row. Z contains m × r scores and V contains n × r directions.",
+      "computed": "μ is computed from X when centering is part of the fit.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, r",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "A is centered. DᵀD = I, X = DᵀA and XXᵀ is diagonal.",
+        "symbols": "A is the transpose of the centered data, with samples in columns. D = V contains r principal directions and X = Zᵀ contains scores.",
+        "computed": "X = DᵀA once the principal directions are fixed.",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\n# Columns are samples\nA = A - A.mean(axis=1, keepdims=True)\nD = np.linalg.svd(A, full_matrices=False)[0][:, :r]\nX = D.T @ A\nfit = D @ X"
+        }
+      }
     },
     {
       "id": "qr",
@@ -62,9 +93,9 @@
       "family": "Classical",
       "formula": "A = QR",
       "use": "Solve overdetermined least-squares problems without forming normal equations.",
-      "known": "Real A (m × n), m ≥ n",
-      "unknown": "Q (m × n), R (n × n)",
-      "constraints": "QᵀQ = I. R is upper triangular.",
+      "known": "A",
+      "unknown": "Q, R",
+      "constraints": "A is real, m × n, m ≥ n. QᵀQ = I. R is upper triangular.",
       "objective": "Apply Householder reflectors to b and solve Rx = Qᵀb.",
       "check": "Test Aᵀ(Ax − b) against zero. Use column pivoting or SVD if rank is uncertain.",
       "task": "Linear systems",
@@ -77,7 +108,22 @@
         "language": "Python",
         "code": "import numpy as np\nQ, R = np.linalg.qr(A, mode=\"reduced\")\nx = np.linalg.solve(R, Q.conj().T @ b)"
       },
-      "assumptions": "Full column rank is needed for a unique least-squares solution by triangular substitution. QR itself exists for deficient rank."
+      "assumptions": "Full column rank is needed for a unique least-squares solution by triangular substitution. QR itself exists for deficient rank.",
+      "loss": "Exact",
+      "symbols": "Q is m × n and gives the basis. R is n × n and gives the coordinates.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A",
+        "unknown": "D, X",
+        "loss": "Exact",
+        "constraints": "A is real, m × n, m ≥ n. DᵀD = I. X is upper triangular.",
+        "symbols": "D = Q is m × n. X = R is n × n.",
+        "objective": "Compute D with Householder reflectors. For least squares with right-hand side b, solve Xx = Dᵀb.",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\nD, X = np.linalg.qr(A, mode=\"reduced\")\nx = np.linalg.solve(X, D.T @ b)"
+        }
+      }
     },
     {
       "id": "lu",
@@ -86,9 +132,9 @@
       "family": "Classical",
       "formula": "PA = LU",
       "use": "Reuse a factorization for many right-hand sides.",
-      "known": "Square A (n × n)",
+      "known": "A",
       "unknown": "P, L, U",
-      "constraints": "P is a row permutation. L is unit lower triangular and U upper triangular.",
+      "constraints": "A is square. P permutes rows. L is unit lower triangular and U upper triangular.",
       "objective": "Eliminate below each pivot, then solve Ly = Pb and Ux = y.",
       "check": "Check the scaled residual and conditioning. Some libraries return the inverse permutation and write A = PLU.",
       "task": "Linear systems",
@@ -101,7 +147,23 @@
         "language": "Python",
         "code": "from scipy.linalg import lu_factor, lu_solve\nfactors = lu_factor(A)\nx = lu_solve(factors, b)"
       },
-      "assumptions": "Solving needs nonsingularity. Pivoting limits problems with small pivots."
+      "assumptions": "Solving needs nonsingularity. Pivoting limits problems with small pivots.",
+      "loss": "Exact",
+      "symbols": "The pivot matrix P and both factors have the same size as A.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A",
+        "unknown": "D, X, P",
+        "loss": "Exact",
+        "constraints": "A is square. P permutes rows. PD is unit lower triangular and X upper triangular.",
+        "symbols": "D = PᵀL and X = U. Retain the permutation P to recover L = PD.",
+        "objective": "Pivot and eliminate to obtain PD and X. Solve (PD)y = Pb followed by Xx = y.",
+        "check": "Verify that PD is unit lower triangular and A ≈ DX. Confirm the permutation convention used by the library.",
+        "example": {
+          "language": "Python",
+          "code": "from scipy.linalg import lu\nP_inv, L, X = lu(A)\nP = P_inv.T\nD = P_inv @ L"
+        }
+      }
     },
     {
       "id": "cholesky",
@@ -110,9 +172,9 @@
       "family": "Classical",
       "formula": "A = LLᵀ",
       "use": "Solve positive-definite systems and sample correlated noise.",
-      "known": "Real symmetric A (n × n)",
-      "unknown": "L (n × n)",
-      "constraints": "A ≻ 0. L is lower triangular with strictly positive diagonal.",
+      "known": "A",
+      "unknown": "L",
+      "constraints": "A = Aᵀ ≻ 0. L is lower triangular with positive diagonal.",
       "objective": "Compute the unique positive-diagonal triangular factor. Solve with two triangular substitutions.",
       "check": "Verify symmetry before factoring. Failure can signal an indefinite matrix, a nullspace or poor scaling.",
       "task": "Linear systems",
@@ -125,7 +187,23 @@
         "language": "Python",
         "code": "from scipy.linalg import cho_factor, cho_solve\nc = cho_factor(A, lower=True)\nx = cho_solve(c, b)"
       },
-      "assumptions": "All pivots must be positive. In the complex Hermitian case use L*."
+      "assumptions": "All pivots must be positive. In the complex Hermitian case use L*.",
+      "loss": "Exact",
+      "symbols": "A is a real n × n matrix. L is its n × n Cholesky factor.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A",
+        "unknown": "D",
+        "loss": "Exact",
+        "constraints": "A = Aᵀ ≻ 0. D is lower triangular with positive diagonal. X = Dᵀ.",
+        "symbols": "D = L. The second factor is fixed by the first, so only D is independent.",
+        "computed": "X = Dᵀ",
+        "assumptions": "All pivots must be positive. For a complex Hermitian input use the conjugate transpose.",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\nD = np.linalg.cholesky(A)\nX = D.T"
+        }
+      }
     },
     {
       "id": "eigen",
@@ -134,9 +212,9 @@
       "family": "Classical",
       "formula": "A = VΛV⁻¹",
       "use": "Extract normal modes and invariant directions of a linear map.",
-      "known": "Diagonalizable A (n × n)",
-      "unknown": "V and Λ",
-      "constraints": "V is invertible. Λ is diagonal and AV = VΛ.",
+      "known": "A",
+      "unknown": "V, Λ",
+      "constraints": "A must be diagonalizable. V is invertible, Λ diagonal and AV = VΛ.",
       "objective": "Solve Avⱼ = λⱼvⱼ. For Hermitian A, exploit symmetry with a dedicated solver.",
       "check": "Check eigenpair residuals and the condition of V. Prefer Schur for near-defective problems.",
       "task": "Spectral analysis",
@@ -149,7 +227,23 @@
         "language": "Python",
         "code": "from scipy.linalg import eig\nvalues, V = eig(A)"
       },
-      "assumptions": "A full basis of eigenvectors must exist. Hermitian matrices admit a unitary basis."
+      "assumptions": "A full basis of eigenvectors must exist. Hermitian matrices admit a unitary basis.",
+      "loss": "Exact",
+      "symbols": "The columns of V are eigenvectors of the square matrix A. Λ contains their eigenvalues in matching order.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A",
+        "unknown": "D, X",
+        "loss": "Exact",
+        "constraints": "A is diagonalizable. D is invertible. XD = Λ is diagonal.",
+        "symbols": "D = V and X = ΛV⁻¹. Multiplying X by D recovers the eigenvalues on the diagonal. AD = DΛ.",
+        "computed": "Λ = XD",
+        "check": "Check AD = DΛ and the conditioning of D. Prefer Schur for a nearly defective matrix.",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\nvalues, D = np.linalg.eig(A)\nX = np.linalg.solve(D.T, np.diag(values)).T"
+        }
+      }
     },
     {
       "id": "nmf",
@@ -158,9 +252,9 @@
       "family": "Low-rank",
       "formula": "A ≈ WH",
       "use": "Separate nonnegative measurements into additive parts.",
-      "known": "Nonnegative A (m × n), rank budget r",
-      "unknown": "W (m × r), H (r × n)",
-      "constraints": "W ≥ 0 and H ≥ 0 entrywise. rank(WH) ≤ r.",
+      "known": "A, r",
+      "unknown": "W, H",
+      "constraints": "A, W, H ≥ 0 entrywise. rank(WH) ≤ r.",
       "objective": "Minimize squared Frobenius error or a divergence such as generalized KL for counts.",
       "check": "Try several initializations. Compare held-out errors after rescaling and matching components.",
       "task": "Source separation",
@@ -173,7 +267,21 @@
         "language": "Python",
         "code": "from sklearn.decomposition import NMF\nmodel = NMF(n_components=k, init=\"random\", random_state=0, max_iter=1000)\nW = model.fit_transform(A)\nH = model.components_"
       },
-      "assumptions": "Centering the data can violate nonnegativity. The factors need not be unique."
+      "assumptions": "Centering the data can violate nonnegativity. The factors need not be unique.",
+      "loss": "‖A − WH‖²F or KL(A ∥ WH)",
+      "symbols": "For m × n data, W is the m × r basis and H the r × n coefficient matrix. KL denotes generalized Kullback–Leibler divergence.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, r",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖²F or KL(A ∥ DX)",
+        "constraints": "A, D, X ≥ 0 entrywise. rank(DX) ≤ r.",
+        "symbols": "D = W contains r basis vectors. X = H contains their coefficients. With m × n data, D is m × r and X is r × n.",
+        "example": {
+          "language": "Python",
+          "code": "from sklearn.decomposition import NMF\nmodel = NMF(n_components=r, init=\"random\", random_state=0, max_iter=1000)\nD = model.fit_transform(A)\nX = model.components_"
+        }
+      }
     },
     {
       "id": "compressed-sensing",
@@ -182,9 +290,9 @@
       "family": "Sparse",
       "formula": "y = Ax + e",
       "use": "Recover a sparse signal from fewer measurements than unknowns.",
-      "known": "A (m × n), y of length m and noise bound ε",
-      "unknown": "Sparse signal x of length n",
-      "constraints": "m < n, ‖x‖₀ ≤ k and ‖Ax − y‖₂ ≤ ε. For exact data ε = 0.",
+      "known": "A, y, ε",
+      "unknown": "x",
+      "constraints": "A is m × n with m < n. ‖x‖₀ ≤ k and ‖Ax − y‖₂ ≤ ε.",
       "objective": "Basis pursuit minimizes ‖x‖₁ subject to Ax = y. For noisy data, basis pursuit denoising minimizes ‖x‖₁ subject to ‖Ax − y‖₂ ≤ ε. The sparsity budget describes the signal model. Neither convex program needs k as an input.",
       "check": "Verify the residual and test support stability against small perturbations. A small residual alone cannot identify x. If x = Ψα is sparse in a known basis Ψ, recover α using AΨ.",
       "task": "Inverse problems",
@@ -200,7 +308,18 @@
         "language": "Python",
         "code": "import numpy as np\nfrom scipy.optimize import linprog\n\n# Basis pursuit for exact data. Write x = u - v with u, v >= 0.\nA = np.array([[1., 0., 1.], [0., 1., 1.]])\ny = np.array([1., 1.])\nn = A.shape[1]\nfit = linprog(np.ones(2*n), A_eq=np.c_[A, -A],\n              b_eq=y, bounds=(0, None), method=\"highs\")\nif not fit.success:\n    raise RuntimeError(fit.message)\nx = fit.x[:n] - fit.x[n:]\nassert np.allclose(A @ x, y)\nprint(x)  # [0. 0. 1.]"
       },
-      "assumptions": "The sensing map must distinguish sparse signals. For uniform noiseless identification, no nonzero vector in the nullspace of A may have at most 2k nonzeros. Basis pursuit needs an additional recovery condition such as the ℓ₁ nullspace property."
+      "assumptions": "The sensing map must distinguish sparse signals. For uniform noiseless identification, no nonzero vector in the nullspace of A may have at most 2k nonzeros. Basis pursuit needs an additional recovery condition such as the ℓ₁ nullspace property.",
+      "loss": "‖Ax − y‖²₂",
+      "symbols": "A is the sensing matrix, y contains m measurements and x has n entries. The noise e = y − Ax has norm at most ε. Set ε = 0 for exact data. k describes the support budget.",
+      "computed": "e = y − Ax",
+      "dx": {
+        "formula": "y = Ax",
+        "known": "A, y, ε",
+        "unknown": "x",
+        "loss": "‖y − Ax‖²₂",
+        "constraints": "A is m × n with m < n. ‖x‖₀ ≤ k and ‖y − Ax‖₂ ≤ ε.",
+        "symbols": "A is the known sensing matrix and y the data. The coefficient vector x has length n. Noise is represented by the residual. ε = 0 gives the exact equation."
+      }
     },
     {
       "id": "rpca",
@@ -209,9 +328,9 @@
       "family": "Sparse",
       "formula": "A = L + S",
       "use": "Separate a stable background from sparse outliers.",
-      "known": "Corrupted A (m × n)",
-      "unknown": "L and S (both m × n)",
-      "constraints": "L has low rank. S has few nonzero entries. L + S = A.",
+      "known": "A",
+      "unknown": "L, S",
+      "constraints": "L is low rank, S is entrywise sparse and L + S = A.",
       "objective": "Principal component pursuit minimizes ‖L‖* + λ‖S‖₁ subject to exact reconstruction.",
       "check": "Inspect both the rank and the support. Persistent foreground objects can leak into L. Try SPCP for diffuse noise.",
       "task": "Denoising",
@@ -227,7 +346,9 @@
         "language": "Python",
         "code": "import cvxpy as cp\nL, S = cp.Variable(A.shape), cp.Variable(A.shape)\nlam = max(A.shape) ** -0.5\nloss = cp.normNuc(L) + lam * cp.norm1(S)\nproblem = cp.Problem(cp.Minimize(loss), [L + S == A])\nproblem.solve()  # inspect problem.status, L.value, S.value"
       },
-      "assumptions": "The singular vectors of L should be spread out. The support of S cannot imitate low rank."
+      "assumptions": "The singular vectors of L should be spread out. The support of S cannot imitate low rank.",
+      "loss": "‖L‖* + λ‖S‖₁",
+      "symbols": "L represents the background and S the outliers. Both match the dimensions of A. The displayed penalty is for principal component pursuit with λ > 0."
     },
     {
       "id": "matrix-completion",
@@ -236,9 +357,9 @@
       "family": "Low-rank",
       "formula": "PΩ(M) = PΩ(L)",
       "use": "Predict missing entries from a sparse set of observations.",
-      "known": "Sampled indices Ω and values M on Ω",
-      "unknown": "Full matrix L",
-      "constraints": "L has low rank and Lᵢⱼ = Mᵢⱼ for every observed pair (i,j).",
+      "known": "Ω, MΩ",
+      "unknown": "L",
+      "constraints": "L is low rank. For exact data Lᵢⱼ = Mᵢⱼ on Ω.",
       "objective": "Minimize the nuclear norm under observed-entry constraints, or fit a regularized product for noisy data.",
       "check": "Hold out observed entries following the deployment pattern. Never treat missing values as measured zeros.",
       "task": "Missing data",
@@ -254,7 +375,23 @@
         "language": "Python",
         "code": "import cvxpy as cp\nL = cp.Variable(M.shape)\n# mask is True for the measured entries only\ncp.Problem(cp.Minimize(cp.normNuc(L)), [L[mask] == M[mask]]).solve()"
       },
-      "assumptions": "Classical exact recovery needs incoherence and sufficiently diverse samples. Entire missing rows are unidentifiable without extra information."
+      "assumptions": "Classical exact recovery needs incoherence and sufficiently diverse samples. Entire missing rows are unidentifiable without extra information.",
+      "loss": "‖PΩ(M − L)‖²F",
+      "symbols": "Ω lists observed indices, MΩ gives their values and L is the completed matrix. PΩ keeps entries in Ω and zeros the rest.",
+      "dx": {
+        "formula": "AΩ = (DX)Ω",
+        "known": "Ω, AΩ, r",
+        "unknown": "D, X",
+        "loss": "‖PΩ(A − DX)‖²F",
+        "constraints": "rank(DX) ≤ r. Match observed entries exactly for noiseless data.",
+        "symbols": "AΩ = MΩ. The completed matrix L is represented as DX, with r latent components. This view uses a fixed rank budget. The nuclear norm formulation optimizes L directly.",
+        "computed": "L = DX",
+        "objective": "Optimize the observed-entry loss over D and X. Fit the observed values exactly in the noiseless formulation. A nuclear norm relaxation works directly with L.",
+        "example": {
+          "language": "Python",
+          "code": "import cvxpy as cp\nimport numpy as np\n# A contains the measured entries on a Boolean mask\nL = cp.Variable(A.shape)\ncp.Problem(cp.Minimize(cp.normNuc(L)), [L[mask] == A[mask]]).solve()\nU, s, Vh = np.linalg.svd(L.value, full_matrices=False)\nD, X = U[:, :r], s[:r, None] * Vh[:r]\n# Truncation may perturb measured entries\nprint(np.linalg.norm((D @ X - A)[mask]))"
+        }
+      }
     },
     {
       "id": "kmeans",
@@ -263,9 +400,9 @@
       "family": "Learning",
       "formula": "A ≈ HC",
       "use": "Group samples around representative centroids.",
-      "known": "Samples A (m × n), cluster count k",
-      "unknown": "Assignments H (m × k), centers C (k × n)",
-      "constraints": "H is binary with one 1 per row. Each occupied center is the mean of its assigned points.",
+      "known": "A, k",
+      "unknown": "H, C",
+      "constraints": "Hᵢⱼ ∈ {0, 1} and H1 = 1. Each occupied center is the mean of its assigned points.",
       "objective": "Minimize the sum of squared distances to the assigned centers.",
       "check": "Scale features deliberately. Compare several restarts and inspect very small clusters.",
       "task": "Clustering",
@@ -278,7 +415,22 @@
         "language": "Python",
         "code": "from sklearn.cluster import KMeans\nmodel = KMeans(n_clusters=k, n_init=10, random_state=0).fit(A)\ncenters, labels = model.cluster_centers_, model.labels_"
       },
-      "assumptions": "HᵀH contains the cluster sizes. Its diagonal entries need not equal one."
+      "assumptions": "HᵀH contains the cluster sizes. Its diagonal entries need not equal one.",
+      "loss": "‖A − HC‖²F",
+      "symbols": "Rows of A are samples. For m samples and n features, H has m × k assignments and C has k × n center coordinates.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, k",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "Xᵢⱼ ∈ {0, 1} and 1ᵀX = 1ᵀ. Occupied centers are means.",
+        "symbols": "Transpose the row-sample data. D = Cᵀ contains k centers and X = Hᵀ contains one assignment per column. XXᵀ is diagonal with the cluster sizes.",
+        "assumptions": "XXᵀ counts the members of each cluster. Normalizing the rows of X to obtain XXᵀ = I generally changes its binary entries and requires rescaling the centers.",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfit = KMeans(n_clusters=k, n_init=10, random_state=0).fit(A.T)\nD = fit.cluster_centers_.T\nX = np.eye(k)[:, fit.labels_]"
+        }
+      }
     },
     {
       "id": "bss-ica",
@@ -287,9 +439,9 @@
       "family": "Learning",
       "formula": "Y = AS",
       "use": "Unmix independent signals recorded by multiple sensors.",
-      "known": "Sensor mixtures Y and source count",
-      "unknown": "Mixing matrix A and sources S",
-      "constraints": "A has full column rank. Rows of S are independent sources, at most one Gaussian.",
+      "known": "Y, r",
+      "unknown": "A, S",
+      "constraints": "A has full column rank. Rows of S are independent, at most one Gaussian.",
       "objective": "Center and whiten the observations, then maximize a contrast such as non-Gaussianity.",
       "check": "Sources are identifiable only up to scaling and permutation. Check stability across runs.",
       "task": "Source separation",
@@ -302,7 +454,21 @@
         "language": "Python",
         "code": "from sklearn.decomposition import FastICA\nica = FastICA(n_components=k, random_state=0)\nS = ica.fit_transform(Y.T).T\nA = ica.mixing_"
       },
-      "assumptions": "The mixing matrix stays fixed across samples and there are at least as many sensors as sources in this model."
+      "assumptions": "The mixing matrix stays fixed across samples and there are at least as many sensors as sources in this model.",
+      "loss": "ICA contrast",
+      "symbols": "Y contains sensor mixtures, r is the number of sources, A mixes the r source signals in S. Reconstruction error alone cannot identify independent sources.",
+      "dx": {
+        "formula": "Y = AX",
+        "known": "Y, r",
+        "unknown": "A, X",
+        "loss": "‖Y − AX‖²F",
+        "constraints": "A has full column rank. Rows of X are independent, at most one Gaussian.",
+        "symbols": "Y contains the mixtures. A is the mixing matrix and X = S holds r source signals. The residual checks fit. Identification requires an independence contrast.",
+        "example": {
+          "language": "Python",
+          "code": "from sklearn.decomposition import FastICA\nica = FastICA(n_components=r, random_state=0)\nX = ica.fit_transform(Y.T).T\nA = ica.mixing_"
+        }
+      }
     },
     {
       "id": "sparse-pca",
@@ -311,9 +477,9 @@
       "family": "Sparse",
       "formula": "X ≈ ZVᵀ",
       "use": "Find high-variance components supported on a few variables.",
-      "known": "Centered X, sparsity budget k",
-      "unknown": "Scores Z and loadings V",
-      "constraints": "In the cardinality model, each loading v satisfies ‖v‖₂ = 1 and ‖v‖₀ ≤ k.",
+      "known": "X, r, k",
+      "unknown": "Z, V",
+      "constraints": "X is centered. Each of the r columns v of V satisfies ‖v‖₂ = 1 and ‖v‖₀ ≤ k.",
       "objective": "For one direction maximize vᵀXᵀXv over unit vectors with at most k nonzeros. Relaxations differ.",
       "check": "Check support stability under resampling. Highly correlated features can swap roles.",
       "task": "Column selection",
@@ -326,7 +492,18 @@
         "scope": "In a sparse spiked model the noise level and sparsity control the onset of useful estimation. Thresholds depend on the estimator."
       },
       "example": null,
-      "assumptions": "This is the cardinality-constrained model. Penalized implementations soften the constraint and may return nonorthogonal loadings."
+      "assumptions": "This is the cardinality-constrained model. Penalized implementations soften the constraint and may return nonorthogonal loadings.",
+      "loss": "‖X − ZVᵀ‖²F",
+      "symbols": "X contains samples in rows. Z contains their scores and V contains the loadings. k limits the number of active features per component.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, r, k",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "A is centered. Each of the r columns d of D satisfies ‖d‖₂ = 1 and ‖d‖₀ ≤ k.",
+        "symbols": "A is the transpose of the centered row-sample data. D = V contains sparse directions. X = Zᵀ contains scores.",
+        "objective": "Fit D and X under the column sparsity bounds. For one direction maximize dᵀAAᵀd over unit vectors with at most k nonzeros."
+      }
     },
     {
       "id": "dictionary-learning",
@@ -335,10 +512,10 @@
       "family": "Sparse",
       "formula": "A ≈ DX",
       "use": "Learn recurring atoms that explain each signal with a few coefficients.",
-      "known": "Signals A in columns and atom count r",
-      "unknown": "Dictionary D and codes X",
-      "constraints": "Each atom dⱼ has ‖dⱼ‖₂ ≤ 1. Each column of X is sparse.",
-      "objective": "Alternate sparse coding and dictionary updates for ½‖A − DX‖²F + λ‖X‖₁.",
+      "known": "A, r, k",
+      "unknown": "D, X",
+      "constraints": "Each of r atoms satisfies ‖dⱼ‖₂ = 1. Each code has ‖xᵢ‖₀ ≤ k.",
+      "objective": "Alternate sparse coding with dictionary updates. A penalized alternative uses ½‖A − DX‖²F + λ‖X‖₁ and a unit-ball bound on atoms.",
       "check": "Encode new samples with a fixed dictionary. Check for unused or almost duplicate atoms.",
       "task": "Denoising",
       "keywords": "sparse representation K-SVD image patches wavelets sparse coding",
@@ -350,7 +527,17 @@
         "scope": "The Bayesian random-dictionary model predicts a sample threshold for learning at a prescribed sparsity. This is a model prediction, not a K-SVD guarantee."
       },
       "example": null,
-      "assumptions": "D may be overcomplete. Bounding each atom prevents rescaling it to make the code penalty arbitrarily small."
+      "assumptions": "D may be overcomplete. Bounding each atom prevents rescaling it to make the code penalty arbitrarily small.",
+      "loss": "‖A − DX‖²F",
+      "symbols": "Columns of A are signals. D is the dictionary of r atoms and each column of X is a code. This is the constrained formulation.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, r, k",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "Each of r atoms satisfies ‖dⱼ‖₂ = 1. Each code has ‖xᵢ‖₀ ≤ k.",
+        "symbols": "D contains r dictionary atoms. Each column of X gives coefficients for one column of A."
+      }
     },
     {
       "id": "mmv",
@@ -359,9 +546,9 @@
       "family": "Sparse",
       "formula": "Y = AX + E",
       "use": "Locate sources that share a support across many snapshots.",
-      "known": "A (m × n), Y (m × p), noise bound ε",
-      "unknown": "Coefficients X (n × p)",
-      "constraints": "At most k rows of X are nonzero across all p signals. ‖AX − Y‖F ≤ ε.",
+      "known": "A, Y, ε",
+      "unknown": "X",
+      "constraints": "At most k rows of X are nonzero across all signals. ‖AX − Y‖F ≤ ε.",
       "objective": "Penalize the sum of row norms under a residual bound, or use a joint greedy pursuit.",
       "check": "Assess selected support under noise. Additional snapshots help most when they bring independent information.",
       "task": "Inverse problems",
@@ -374,7 +561,18 @@
         "scope": "The joint-sparse Bayesian model relates recovery behavior to the measurement rate, row sparsity and number of snapshots."
       },
       "example": null,
-      "assumptions": "The columns share a common support budget. Highly coherent sensing columns can defeat support recovery."
+      "assumptions": "The columns share a common support budget. Highly coherent sensing columns can defeat support recovery.",
+      "loss": "‖Y − AX‖²F",
+      "symbols": "A is m × n. The p measurements in Y of size m × p share a sensing map. X is n × p. E = Y − AX is the noise and ε bounds its Frobenius norm.",
+      "computed": "E = Y − AX",
+      "dx": {
+        "formula": "Y = AX",
+        "known": "A, Y, ε",
+        "unknown": "X",
+        "loss": "‖Y − AX‖²F",
+        "constraints": "At most k rows of X are nonzero across all columns. ‖Y − AX‖F ≤ ε.",
+        "symbols": "Unlike source separation, A is known. Y holds p measurement vectors and X holds the p coefficient vectors. The residual absorbs the noise."
+      }
     },
     {
       "id": "mcs",
@@ -383,9 +581,9 @@
       "family": "Low-rank",
       "formula": "b = 𝒜(L) + e",
       "use": "Recover low rank from indirect linear measurements.",
-      "known": "Linear map 𝒜, measurements b and noise bound ε",
-      "unknown": "Matrix L (m × n)",
-      "constraints": "rank(L) ≤ r and ‖𝒜(L) − b‖₂ ≤ ε.",
+      "known": "𝒜, b, ε, r",
+      "unknown": "L",
+      "constraints": "𝒜 is linear, rank(L) ≤ r and ‖𝒜(L) − b‖₂ ≤ ε.",
       "objective": "Minimize nuclear norm subject to a measurement error tolerance or optimize L = UVᵀ.",
       "check": "Test the forward and adjoint pair with an inner product check. Reserve measurements for validation.",
       "task": "Inverse problems",
@@ -398,7 +596,18 @@
         "scope": "For Gaussian measurements, the statistical dimension of the nuclear-norm descent cone predicts a transition in exact convex recovery."
       },
       "example": null,
-      "assumptions": "In the noiseless case the nullspace must exclude nonzero differences of admissible solutions."
+      "assumptions": "In the noiseless case the nullspace must exclude nonzero differences of admissible solutions.",
+      "loss": "‖𝒜(L) − b‖²₂",
+      "symbols": "The operator 𝒜 measures an m × n matrix L. The vector b contains measurements and ε bounds the norm of the errors e.",
+      "computed": "e = b − 𝒜(L)",
+      "dx": {
+        "formula": "𝒜(L) = b",
+        "known": "𝒜, b, ε, r",
+        "unknown": "L",
+        "loss": "‖𝒜(L) − b‖²₂",
+        "constraints": "𝒜 is linear, rank(L) ≤ r and ‖𝒜(L) − b‖₂ ≤ ε.",
+        "symbols": "The unknown is a matrix measured by a linear map. Noise is included in the residual budget."
+      }
     },
     {
       "id": "lora",
@@ -407,9 +616,9 @@
       "family": "Learning",
       "formula": "W′ = W + sBA",
       "use": "Fine-tune a large model with a small trainable update.",
-      "known": "Frozen W (d × k), scale s, rank r and training data",
-      "unknown": "B (d × r), A (r × k)",
-      "constraints": "W stays fixed. rank(W′ − W) ≤ r, usually r ≪ min(d,k).",
+      "known": "W, s, r, data",
+      "unknown": "B, A",
+      "constraints": "W is frozen. B is d × r and A is r × k. rank(W′ − W) ≤ r.",
       "objective": "Minimize task loss with the base weights frozen, using r(d + k) parameters per adapted matrix.",
       "check": "Sweep r at a fixed validation budget and check that merged and unmerged outputs agree.",
       "task": "Model training",
@@ -419,7 +628,10 @@
       "resource_group": "lora",
       "phase_transition": null,
       "example": null,
-      "assumptions": "The update has rank at most r. The full weight can remain full rank."
+      "assumptions": "The update has rank at most r. The full weight can remain full rank.",
+      "loss": "ℒ(W + sBA)",
+      "symbols": "W is the d × k base weight matrix. B and A parameterize the update scaled by s. ℒ is the training loss.",
+      "computed": "W′ = W + sBA"
     },
     {
       "id": "self-attention",
@@ -428,9 +640,9 @@
       "family": "Learning",
       "formula": "S = XW_Q W_KᵀXᵀ",
       "use": "Understand the rank bottleneck in token-to-token scores.",
-      "known": "Tokens X, mask and head width d",
-      "unknown": "W_Q and W_K in training, scores S at inference",
-      "constraints": "rank(S) ≤ d before masking. Tied projections give S ⪰ 0. Softmax normalizes each unmasked row.",
+      "known": "X, M, d",
+      "unknown": "W_Q, W_K",
+      "constraints": "rank(S) ≤ d. Tied projections give S ⪰ 0. P ≥ 0, P1 = 1 and masked entries of P vanish.",
       "objective": "Compute P = softmax_rows(S / √d + M) and apply it to values. Training optimizes task loss.",
       "check": "Distinguish scores from probabilities. The tied-factor recovery transition is model-specific.",
       "task": "Model training",
@@ -443,7 +655,10 @@
         "scope": "A solvable tied low-rank model changes from positional to semantic attention as sample density grows. This analysis covers a specific learning model."
       },
       "example": null,
-      "assumptions": "Unmasked scores have rank at most the head dimension. Row softmax can increase rank."
+      "assumptions": "Unmasked scores have rank at most the head dimension. Row softmax can increase rank.",
+      "loss": "Task loss",
+      "symbols": "During training X contains tokens, M is the additive mask and d is the head width. W_Q and W_K are query and key projections. At inference they are known. Each query must have an allowed key.",
+      "computed": "S = XW_Q W_KᵀXᵀ and P = softmax_rows(S / √d + M)"
     },
     {
       "id": "recommender",
@@ -452,9 +667,9 @@
       "family": "Learning",
       "formula": "R ≈ UVᵀ",
       "use": "Rank unseen items using sparse user interactions.",
-      "known": "Ratings R on Ω or implicit events and rank r",
-      "unknown": "User and item embeddings U, V",
-      "constraints": "Both factors have r columns. rank(UVᵀ) ≤ r. Fit observed ratings or weight implicit events.",
+      "known": "Ω, RΩ, r",
+      "unknown": "U, V",
+      "constraints": "U and V have r columns. rank(UVᵀ) ≤ r. Fit only the observed entries.",
       "objective": "Fit observed ratings with regularization, or optimize a confidence-weighted loss for implicit events.",
       "check": "Use a time-respecting split. Evaluate top-k ranking separately from rating error and test cold starts.",
       "task": "Missing data",
@@ -464,7 +679,17 @@
       "resource_group": "recommender",
       "phase_transition": null,
       "example": null,
-      "assumptions": "Use a loss appropriate for explicit ratings or implicit feedback."
+      "assumptions": "Use a loss appropriate for explicit ratings or implicit feedback.",
+      "loss": "‖PΩ(R − UVᵀ)‖²F",
+      "symbols": "RΩ contains ratings on Ω. U and V are user and item embeddings. PΩ zeros entries outside Ω. The displayed loss is for explicit ratings.",
+      "dx": {
+        "formula": "R = UVᵀ",
+        "known": "Ω, RΩ, r",
+        "unknown": "U, V",
+        "loss": "‖PΩ(R − UVᵀ)‖²F",
+        "constraints": "rank(UVᵀ) ≤ r. Fit observed entries only.",
+        "symbols": "For explicit ratings the data matrix is R, the dictionary is U and the code matrix is Vᵀ. The observations are limited to Ω."
+      }
     },
     {
       "id": "tensor",
@@ -473,9 +698,9 @@
       "family": "Tensor",
       "formula": "T ≈ ∑ⱼ aⱼ ⊗ bⱼ ⊗ cⱼ",
       "use": "Identify shared components across three or more modes.",
-      "known": "Tensor T and component count r",
-      "unknown": "Factor vectors aⱼ, bⱼ, cⱼ",
-      "constraints": "Sum at most r rank-one outer products. Each term has one vector per mode.",
+      "known": "T, r",
+      "unknown": "aⱼ, bⱼ, cⱼ",
+      "constraints": "T̂ is a sum of at most r rank-one outer products, one vector per mode in each term.",
       "objective": "Fit rank-one terms jointly, often with alternating least squares.",
       "check": "Watch for diverging factor norms and cancelling components. A best fixed-rank fit need not exist.",
       "task": "Source separation",
@@ -488,7 +713,17 @@
         "language": "Python",
         "code": "from tensorly.decomposition import parafac\nweights, factors = parafac(T, rank=k, random_state=0)"
       },
-      "assumptions": "Each term is an outer product. Scaling and ordering are ambiguous."
+      "assumptions": "Each term is an outer product. Scaling and ordering are ambiguous.",
+      "loss": "‖T − T̂‖²F",
+      "symbols": "T is the input tensor. The vectors indexed by j give components in the three modes. T̂ denotes the reconstructed tensor.",
+      "dx": {
+        "formula": "T = ∑ⱼ aⱼ ⊗ bⱼ ⊗ cⱼ",
+        "known": "T, r",
+        "unknown": "aⱼ, bⱼ, cⱼ",
+        "loss": "‖T − T̂‖²F",
+        "constraints": "T̂ is a sum of at most r rank-one outer products, one vector per mode in each term.",
+        "symbols": "T is the input tensor. The vectors indexed by j give components in the three modes. T̂ denotes the reconstructed tensor."
+      }
     },
     {
       "id": "tucker",
@@ -497,9 +732,9 @@
       "family": "Tensor",
       "formula": "T ≈ G ×₁ U ×₂ V ×₃ W",
       "use": "Compress a data cube with a different rank along each axis.",
-      "known": "Tensor T and mode ranks (r₁, r₂, r₃)",
-      "unknown": "Core G, bases U, V, W",
-      "constraints": "G has shape r₁ × r₂ × r₃. In the orthogonal form U, V and W have orthonormal columns.",
+      "known": "T, r₁, r₂, r₃",
+      "unknown": "G, U, V, W",
+      "constraints": "G has shape r₁ × r₂ × r₃. In the orthogonal form U, V, W have orthonormal columns.",
       "objective": "Truncate singular spaces of mode unfoldings, then optionally refine by orthogonal iteration.",
       "check": "Check total core storage. The product of the ranks can still be enormous.",
       "task": "Compression",
@@ -512,7 +747,9 @@
         "language": "Python",
         "code": "from tensorly.decomposition import tucker\ncore, factors = tucker(T, rank=ranks)"
       },
-      "assumptions": "Choose mode ranks separately. HOSVD uses orthonormal bases."
+      "assumptions": "Choose mode ranks separately. HOSVD uses orthonormal bases.",
+      "loss": "‖T − T̂‖²F",
+      "symbols": "G is the core. U, V, W are the three mode bases. T̂ is the reconstructed tensor."
     },
     {
       "id": "tensor-train",
@@ -521,9 +758,9 @@
       "family": "Tensor",
       "formula": "T[i₁,…,i_d] ≈ G₁[i₁] ⋯ G_d[i_d]",
       "use": "Compress high-dimensional grids with small unfolding ranks.",
-      "known": "Tensor T and bond rank budgets rⱼ",
-      "unknown": "Cores Gⱼ (rⱼ₋₁ × nⱼ × rⱼ)",
-      "constraints": "Boundary ranks are 1. At each cut j, the unfolding of the approximation has rank ≤ rⱼ.",
+      "known": "T, rⱼ",
+      "unknown": "Gⱼ",
+      "constraints": "Core j has shape rⱼ₋₁ × nⱼ × rⱼ. End ranks equal one. Each unfolding at cut j has rank ≤ rⱼ.",
       "objective": "TT-SVD truncates successive unfoldings. TT-cross samples entries when full enumeration is impossible.",
       "check": "Track the largest bond and validate on independent entries. Count parameters as Σ rⱼ₋₁ nⱼ rⱼ.",
       "task": "Compression",
@@ -536,7 +773,9 @@
         "language": "Python",
         "code": "from tensorly.decomposition import tensor_train\ncores = tensor_train(T, rank=k)"
       },
-      "assumptions": "Ranks across successive bipartitions must stay moderate. Axis ordering matters."
+      "assumptions": "Ranks across successive bipartitions must stay moderate. Axis ordering matters.",
+      "loss": "‖T − T̂‖²F",
+      "symbols": "T̂ is the reconstruction. Each Gⱼ[iⱼ] is a matrix slice of core Gⱼ. The rⱼ bound internal bond dimensions."
     },
     {
       "id": "randnla",
@@ -545,8 +784,8 @@
       "family": "Low-rank",
       "formula": "A ≈ QŨΣVᵀ",
       "use": "Estimate leading singular directions with few passes over large data.",
-      "known": "Products with real A and Aᵀ, rank k, oversampling",
-      "unknown": "Q, Ũ, Σ and V",
+      "known": "A, Aᵀ, k, p",
+      "unknown": "Q, Ũ, Σ, V",
       "constraints": "Q, Ũ and V have orthonormal columns. Σ is nonnegative diagonal. Keep k singular values.",
       "objective": "Sketch the range with random probes. Orthogonalize and factor the small projected matrix.",
       "check": "Measure error on independent probes. Power iterations improve separation but add passes.",
@@ -560,7 +799,21 @@
         "language": "Python",
         "code": "from sklearn.utils.extmath import randomized_svd\nU, s, Vh = randomized_svd(A, n_components=k, random_state=0)"
       },
-      "assumptions": "The numerical spectrum should decay enough to support truncation."
+      "assumptions": "The numerical spectrum should decay enough to support truncation.",
+      "loss": "‖A − QŨΣVᵀ‖²F",
+      "symbols": "Only products with A and Aᵀ are required. p is oversampling. Q spans the sketch and Ũ, Σ, V factor the projected matrix.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, Aᵀ, k, p",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "DᵀD = I. XXᵀ is diagonal. D has k columns in the sketched subspace.",
+        "symbols": "D = QŨ and X = ΣVᵀ after truncation. Products with A and Aᵀ suffice. p controls oversampling.",
+        "example": {
+          "language": "Python",
+          "code": "from sklearn.utils.extmath import randomized_svd\nD, s, Vh = randomized_svd(A, n_components=k, n_oversamples=p, random_state=0)\nX = s[:, None] * Vh"
+        }
+      }
     },
     {
       "id": "schur",
@@ -569,9 +822,9 @@
       "family": "Classical",
       "formula": "A = QTQ*",
       "use": "Study stability even when eigenvectors are ill-conditioned.",
-      "known": "Complex A (n × n)",
-      "unknown": "Q and T",
-      "constraints": "Q*Q = I. T is upper triangular.",
+      "known": "A",
+      "unknown": "Q, T",
+      "constraints": "A is square over ℂ. Q*Q = I. T is upper triangular.",
       "objective": "Use unitary similarities. Selected eigenvalues can be reordered to isolate an invariant subspace.",
       "check": "Check AQ ≈ QT and Q*Q ≈ I. Columns of Q are generally Schur vectors rather than individual eigenvectors.",
       "task": "Spectral analysis",
@@ -584,7 +837,9 @@
         "language": "Python",
         "code": "from scipy.linalg import schur\nT, Q = schur(A, output=\"complex\")"
       },
-      "assumptions": "No diagonalizability assumption is needed. A real Schur form allows 2 × 2 blocks."
+      "assumptions": "No diagonalizability assumption is needed. A real Schur form allows 2 × 2 blocks.",
+      "loss": "Exact",
+      "symbols": "Q gives a Schur basis and T represents A in that basis. The star denotes conjugate transpose."
     },
     {
       "id": "polar",
@@ -593,9 +848,9 @@
       "family": "Classical",
       "formula": "A = UP",
       "use": "Separate rigid motion from stretch in a deformation.",
-      "known": "Real A (m × n), m ≥ n",
-      "unknown": "U (m × n), P (n × n)",
-      "constraints": "UᵀU = I and P = Pᵀ ⪰ 0.",
+      "known": "A",
+      "unknown": "U, P",
+      "constraints": "Real A is m × n, m ≥ n. UᵀU = I and P = Pᵀ ⪰ 0.",
       "objective": "P is the positive square root of AᵀA. Obtain U directly from the thin SVD factors.",
       "check": "Check UᵀU and symmetry of P. A square U may include a reflection if proper rotation is required.",
       "task": "Geometry",
@@ -608,7 +863,24 @@
         "language": "Python",
         "code": "from scipy.linalg import polar\nU, P = polar(A)"
       },
-      "assumptions": "P is unique. The isometric extension can be nonunique at deficient rank."
+      "assumptions": "P is unique. The isometric extension can be nonunique at deficient rank.",
+      "loss": "Exact",
+      "symbols": "U is an m × n isometry and P is the n × n stretch.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A",
+        "unknown": "D, X",
+        "loss": "Exact",
+        "constraints": "Real A is m × n, m ≥ n. DᵀD = I. X = Xᵀ ⪰ 0.",
+        "symbols": "D = U is the isometry. X = P is the positive semidefinite stretch.",
+        "assumptions": "X is unique. The isometric extension D can be nonunique at deficient rank.",
+        "objective": "X is the positive square root of AᵀA. Obtain D directly from the thin SVD factors.",
+        "check": "Check DᵀD and symmetry of X. A square D may include a reflection.",
+        "example": {
+          "language": "Python",
+          "code": "from scipy.linalg import polar\nD, X = polar(A)"
+        }
+      }
     },
     {
       "id": "ldl",
@@ -617,9 +889,9 @@
       "family": "Classical",
       "formula": "PᵀAP = LDLᵀ",
       "use": "Factor a saddle-point system while retaining symmetry.",
-      "known": "Real symmetric A (n × n)",
+      "known": "A",
       "unknown": "P, L, D",
-      "constraints": "P permutes indices. L is unit lower triangular. D has symmetric 1 × 1 or 2 × 2 diagonal blocks only.",
+      "constraints": "A = Aᵀ is real. P permutes indices. L is unit lower triangular. D has symmetric 1 × 1 or 2 × 2 diagonal blocks.",
       "objective": "Use Bunch–Kaufman pivoting. The signs of the block eigenvalues give the inertia.",
       "check": "Check the permutation convention. A tiny diagonal entry alone need not imply a singular block.",
       "task": "Linear systems",
@@ -632,7 +904,9 @@
         "language": "Python",
         "code": "from scipy.linalg import ldl\nlu, D, p = ldl(A)\nL = lu[p, :]  # A[p][:, p] = L @ D @ L.conj().T"
       },
-      "assumptions": "Stable symmetric pivoting may use both 1 × 1 and 2 × 2 diagonal blocks."
+      "assumptions": "Stable symmetric pivoting may use both 1 × 1 and 2 × 2 diagonal blocks.",
+      "loss": "Exact",
+      "symbols": "P encodes pivoting, L contains elimination multipliers and D contains the pivots."
     },
     {
       "id": "rrqr",
@@ -641,7 +915,7 @@
       "family": "Classical",
       "formula": "AΠ = QR",
       "use": "Identify redundant columns and select independent measurements.",
-      "known": "Real A (m × n), rank tolerance",
+      "known": "A, tolerance",
       "unknown": "Π, Q, R",
       "constraints": "Π permutes columns. QᵀQ = I. R is upper trapezoidal or triangular.",
       "objective": "Pivot residual columns by norm and inspect the trailing block of R.",
@@ -656,7 +930,22 @@
         "language": "Python",
         "code": "from scipy.linalg import qr\nQ, R, p = qr(A, pivoting=True, mode=\"economic\")\n# A[:, p] = Q @ R"
       },
-      "assumptions": "Pivoting is a heuristic for revealing rank. Ordinary CPQR lacks the strongest rank-revealing guarantees."
+      "assumptions": "Pivoting is a heuristic for revealing rank. Ordinary CPQR lacks the strongest rank-revealing guarantees.",
+      "loss": "Exact",
+      "symbols": "For a real matrix A, the column ordering Π aims to reveal its numerical rank. Q is the basis and R contains the coefficients.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, tolerance",
+        "unknown": "D, X, Π",
+        "loss": "Exact",
+        "constraints": "Π permutes columns. DᵀD = I and XΠ is upper trapezoidal or triangular.",
+        "symbols": "D = Q and X = RΠᵀ. The pivot order Π restores the triangular factor.",
+        "objective": "Pivot columns by remaining norm and inspect the trailing block of XΠ.",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\nfrom scipy.linalg import qr\nD, R, piv = qr(A, pivoting=True, mode=\"economic\")\nX = R[:, np.argsort(piv)]"
+        }
+      }
     },
     {
       "id": "cur",
@@ -665,9 +954,9 @@
       "family": "Low-rank",
       "formula": "A ≈ CUR",
       "use": "Explain a matrix using actual sensors, samples or features.",
-      "known": "A and row and column budgets",
-      "unknown": "Columns C, rows R, coupling U",
-      "constraints": "C and R must be actual columns and rows of A. U links their selected subspaces.",
+      "known": "A, c, r",
+      "unknown": "C, U, R",
+      "constraints": "C and R must be c actual columns and r actual rows of A.",
       "objective": "For fixed selections, U = C†AR† gives a least-squares coupling.",
       "check": "Inspect the sampled intersection for ill-conditioning. Compare its error with truncated SVD at a similar budget.",
       "task": "Column selection",
@@ -680,7 +969,9 @@
         "language": "Python",
         "code": "import numpy as np\nC, R = A[:, cols], A[rows, :]\nU = np.linalg.pinv(C) @ A @ np.linalg.pinv(R)"
       },
-      "assumptions": "Selected rows and columns should span the dominant subspaces."
+      "assumptions": "Selected rows and columns should span the dominant subspaces.",
+      "loss": "‖A − CUR‖²F",
+      "symbols": "U is the c × r coupling between the selected columns and rows."
     },
     {
       "id": "kernel",
@@ -689,9 +980,9 @@
       "family": "Low-rank",
       "formula": "K ≈ CW†Cᵀ",
       "use": "Scale a kernel method using a subset of landmarks.",
-      "known": "PSD kernel K, landmarks J",
-      "unknown": "Feature factor Φ built from C and W",
-      "constraints": "C = K[:,J], W = K[J,J] ⪰ 0. The surrogate ΦΦᵀ = CW†Cᵀ is PSD of rank ≤ the landmark count.",
+      "known": "K, J",
+      "unknown": "Φ",
+      "constraints": "K ⪰ 0. ΦΦᵀ = CW†Cᵀ has rank at most the number of landmarks.",
       "objective": "Factor the landmark Gram block to obtain explicit features without constructing the full kernel.",
       "check": "Compare held-out kernel values across landmark choices and regularization levels.",
       "task": "Compression",
@@ -701,7 +992,18 @@
       "resource_group": "kernel",
       "phase_transition": null,
       "example": null,
-      "assumptions": "C and W are determined by the kernel and J. Form Φ using the inverse square root on the positive eigenspace of W. Discard tiny eigenvalues for numerical stability."
+      "assumptions": "C and W are determined by the kernel and J. Form Φ using the inverse square root on the positive eigenspace of W. Discard tiny eigenvalues for numerical stability.",
+      "loss": "‖K − ΦΦᵀ‖²F",
+      "symbols": "J selects landmark indices from the kernel K. Φ is the feature factor sought by the Nyström approximation. The dagger denotes the pseudoinverse.",
+      "computed": "C = K[:,J] and W = K[J,J]",
+      "dx": {
+        "formula": "K = ΦΦᵀ",
+        "known": "K, J",
+        "unknown": "Φ",
+        "loss": "‖K − ΦΦᵀ‖²F",
+        "constraints": "K ⪰ 0. ΦΦᵀ = CW†Cᵀ has rank ≤ the landmark count.",
+        "symbols": "The two factors are tied. Use Φ as the dictionary and Φᵀ as the codes. J gives the Nyström landmarks."
+      }
     },
     {
       "id": "dmd",
@@ -710,9 +1012,9 @@
       "family": "Low-rank",
       "formula": "Y ≈ ΦΛΦ†X",
       "use": "Identify growing, decaying and oscillating modes from snapshots.",
-      "known": "Snapshot pairs X, Y and mode count r",
-      "unknown": "Modes Φ, eigenvalues Λ",
-      "constraints": "Λ is diagonal. Φ has r columns and the modal propagator has rank ≤ r.",
+      "known": "X, Y, r",
+      "unknown": "Φ, Λ",
+      "constraints": "Λ is diagonal. Φ has r columns. The modal propagator has rank ≤ r.",
       "objective": "Fit Y ≈ KX by least squares and analyze a projection of K onto a truncated singular basis.",
       "check": "Validate multi-step forecasts. Sampling rate can alias oscillations and noise can bias growth rates.",
       "task": "Spectral analysis",
@@ -722,7 +1024,9 @@
       "resource_group": null,
       "phase_transition": null,
       "example": null,
-      "assumptions": "A modal reconstruction presumes a suitable approximately invariant subspace and a diagonalizable reduced map."
+      "assumptions": "A modal reconstruction presumes a suitable approximately invariant subspace and a diagonalizable reduced map.",
+      "loss": "‖Y − ΦΛΦ†X‖²F",
+      "symbols": "X and Y contain paired snapshots. The columns of Φ are modes and the entries on the diagonal of Λ are their eigenvalues."
     },
     {
       "id": "wiener-hopf",
@@ -731,9 +1035,9 @@
       "family": "Operators",
       "formula": "G(z) = G₋(z) D(z) G₊(z)",
       "use": "Solve half-line convolution and boundary problems by splitting a matrix symbol.",
-      "known": "Square symbol G(z) on the unit circle",
-      "unknown": "G₋, G₊ and integers κⱼ",
-      "constraints": "G₊ and G₊⁻¹ are analytic inside the circle, G₋ and G₋⁻¹ outside. D = diag(z^κⱼ).",
+      "known": "G(z)",
+      "unknown": "G₋, G₊, κⱼ",
+      "constraints": "G is square and nonsingular. G₊ and its inverse are analytic inside the circle, G₋ and its inverse outside. D = diag(z^κⱼ), κⱼ ∈ ℤ.",
       "objective": "Match G on the circle in the stated order. For a Laurent polynomial, clear negative powers, factor the polynomial and shift all indices back. The factorization is canonical when all partial indices vanish.",
       "check": "Check analyticity, inverse domains and winding of det G. Winding gives only the sum of indices. Pointwise LU loses this information.",
       "task": "Boundary problems",
@@ -752,7 +1056,10 @@
         "epsilon_nonzero": "G₋ = [[1/z,−1/ε],[ε,0]], G₊ = [[1,z/ε],[0,1]], D = I. Both determinants are 1. Noise gain on the recovered first sample is 1/|ε|.",
         "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9257591/"
       },
-      "assumptions": "Assume G is Hölder-continuous and nonsingular on the contour. The exterior domain includes infinity. Factor order matters."
+      "assumptions": "Assume G is Hölder-continuous and nonsingular on the contour. The exterior domain includes infinity. Factor order matters.",
+      "loss": "Exact on the circle",
+      "symbols": "G(z) is given on the unit circle. The exterior includes infinity. The integers κⱼ are partial indices and define the middle factor.",
+      "computed": "D(z) = diag(z^κⱼ)"
     },
     {
       "id": "qz",
@@ -761,9 +1068,9 @@
       "family": "Classical",
       "formula": "Q*AZ = S,  Q*BZ = T",
       "use": "Analyze a generalized eigenproblem without inverting B.",
-      "known": "Square pair A, B of the same size",
+      "known": "A, B",
       "unknown": "Q, Z, S, T",
-      "constraints": "Q and Z are unitary. S and T are upper triangular over ℂ.",
+      "constraints": "A and B are square of equal size. Q and Z are unitary. S and T are upper triangular over ℂ.",
       "objective": "Use homogeneous eigenvalue pairs (Sᵢᵢ,Tᵢᵢ) for the complex triangular form.",
       "check": "A zero denominator can mean an infinite eigenvalue. Check both residuals before forming ratios.",
       "task": "Spectral analysis",
@@ -776,7 +1083,9 @@
         "language": "Python",
         "code": "from scipy.linalg import qz\nS, T, Q, Z = qz(A, B, output=\"complex\")"
       },
-      "assumptions": "A regular pencil has determinant polynomial that is not identically zero. B may be singular."
+      "assumptions": "A regular pencil has determinant polynomial that is not identically zero. B may be singular.",
+      "loss": "Exact pair",
+      "symbols": "The left and right bases Q and Z simultaneously transform A and B to S and T."
     },
     {
       "id": "hessenberg",
@@ -785,9 +1094,9 @@
       "family": "Classical",
       "formula": "A = QHQ*",
       "use": "Reduce the work of subsequent eigenvalue iterations.",
-      "known": "Square A (n × n)",
-      "unknown": "Q and H",
-      "constraints": "Q*Q = I. Hᵢⱼ = 0 for i > j + 1.",
+      "known": "A",
+      "unknown": "Q, H",
+      "constraints": "A is square. Q*Q = I. Hᵢⱼ = 0 for i > j + 1.",
       "objective": "Apply Householder similarities as a precursor to the QR eigenvalue algorithm.",
       "check": "Check Q*AQ against H. A Hessenberg diagonal alone does not give the spectrum.",
       "task": "Spectral analysis",
@@ -800,7 +1109,9 @@
         "language": "Python",
         "code": "from scipy.linalg import hessenberg\nH, Q = hessenberg(A, calc_q=True)"
       },
-      "assumptions": "Entries below the first subdiagonal vanish. Hermitian input yields tridiagonal structure up to roundoff."
+      "assumptions": "Entries below the first subdiagonal vanish. Hermitian input yields tridiagonal structure up to roundoff.",
+      "loss": "Exact",
+      "symbols": "Q changes basis, and H represents A in that basis."
     },
     {
       "id": "id",
@@ -809,8 +1120,8 @@
       "family": "Low-rank",
       "formula": "A ≈ A[:,J] X",
       "use": "Keep a representative subset of columns and interpolate the rest.",
-      "known": "A (m × n) and rank r or tolerance",
-      "unknown": "Column indices J, weights X",
+      "known": "A, r",
+      "unknown": "J, X",
       "constraints": "J selects r columns and X[:,J] = Iᵣ. The approximation has rank ≤ r.",
       "objective": "Use a rank-revealing factorization to build a skeleton and solve for coefficients.",
       "check": "Check the residual on discarded columns and the maximum coefficient magnitude.",
@@ -824,7 +1135,22 @@
         "language": "Python",
         "code": "from scipy.linalg.interpolative import interp_decomp\nidx, proj = interp_decomp(A, k)\nJ = idx[:k]"
       },
-      "assumptions": "Selected columns reproduce themselves. Large interpolation weights amplify perturbations."
+      "assumptions": "Selected columns reproduce themselves. Large interpolation weights amplify perturbations.",
+      "loss": "‖A − A[:,J]X‖²F",
+      "symbols": "J indexes the skeleton columns. X contains interpolation weights. A tolerance can replace the prescribed rank.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, r",
+        "unknown": "J, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "D = A[:,J], with r selected columns. X[:,J] = Iᵣ.",
+        "symbols": "J selects the skeleton. Once J is chosen, D is fixed. X gives interpolation weights.",
+        "computed": "D = A[:,J]",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\nfrom scipy.linalg.interpolative import interp_decomp\nidx, proj = interp_decomp(A, r)\nJ = idx[:r]\nD = A[:, J]\nX = np.c_[np.eye(r), proj][:, np.argsort(idx)]"
+        }
+      }
     },
     {
       "id": "spcp",
@@ -833,9 +1159,9 @@
       "family": "Sparse",
       "formula": "A = L + S + N",
       "use": "Recover low rank in the presence of outliers and diffuse noise.",
-      "known": "A and noise bound δ",
-      "unknown": "L, S and residual N",
-      "constraints": "L has low rank, S is entrywise sparse and ‖N‖F ≤ δ.",
+      "known": "A, δ",
+      "unknown": "L, S",
+      "constraints": "L is low rank, S is entrywise sparse and ‖A − L − S‖F ≤ δ.",
       "objective": "Minimize ‖L‖* + λ‖S‖₁ subject to the residual bound.",
       "check": "Calibrate δ from a noise estimate. Too small a value forces background noise into the model.",
       "task": "Denoising",
@@ -845,7 +1171,10 @@
       "resource_group": "spcp",
       "phase_transition": null,
       "example": null,
-      "assumptions": "Assume sufficiently distinct low-rank and sparse components and a defensible estimate of the dense noise bound."
+      "assumptions": "Assume sufficiently distinct low-rank and sparse components and a defensible estimate of the dense noise bound.",
+      "loss": "‖L‖* + λ‖S‖₁",
+      "symbols": "L and S represent background and outliers. δ bounds the noise. λ > 0 balances the two penalties.",
+      "computed": "N = A − L − S"
     },
     {
       "id": "spectral-factorization",
@@ -854,9 +1183,9 @@
       "family": "Operators",
       "formula": "H = G* S G",
       "use": "Build a stable whitening filter from a multichannel spectrum.",
-      "known": "Coercive Hermitian rational spectrum H",
-      "unknown": "Transfer matrix G and constant S",
-      "constraints": "S = S* ≻ 0. G is stable and minimum-phase, normalized to identity at infinity in continuous time.",
+      "known": "H",
+      "unknown": "G, S",
+      "constraints": "H is coercive, Hermitian and rational. S = S* ≻ 0 is constant. G is stable and minimum-phase. G(∞) = I.",
       "objective": "Match the spectrum across frequencies while imposing causality. A constant Cholesky factor of S can be absorbed into G.",
       "check": "Check stability of the factor and its inverse. Independent Cholesky factors at each frequency need not give a causal filter.",
       "task": "Signal processing",
@@ -869,7 +1198,9 @@
         "language": "MATLAB",
         "code": "[G,S] = spectralfact(H);"
       },
-      "assumptions": "Use the boundary conjugate transpose and normalize G at infinity in continuous time."
+      "assumptions": "Use the boundary conjugate transpose and normalize G at infinity in continuous time.",
+      "loss": "Exact spectrum",
+      "symbols": "G is the transfer factor, normalized to identity at infinity in this continuous-time convention. S is the innovation covariance."
     },
     {
       "id": "inner-outer",
@@ -878,9 +1209,9 @@
       "family": "Operators",
       "formula": "G = QO",
       "use": "Separate phase behavior from an invertible part for model matching.",
-      "known": "Stable proper rational G",
-      "unknown": "Inner Q and outer O",
-      "constraints": "Q*Q = I on the boundary. O has full normal row rank and no unstable zeros.",
+      "known": "G",
+      "unknown": "Q, O",
+      "constraints": "G is stable, proper and rational. Q*Q = I on the boundary. O has full normal row rank and no unstable zeros.",
       "objective": "Compute a compressed inner factor with as many columns as the normal rank of G.",
       "check": "Check boundary zeros and relative degree before attempting a stable proper inverse.",
       "task": "Control",
@@ -893,7 +1224,9 @@
         "language": "Julia",
         "code": "using DescriptorSystems\nGi, Go, info = giofac(sys)\nQ = Gi[:, 1:info.nrank]"
       },
-      "assumptions": "The number of columns of Q equals the normal rank of G in the compressed form."
+      "assumptions": "The number of columns of Q equals the normal rank of G in the compressed form.",
+      "loss": "Exact",
+      "symbols": "Q is the inner factor and O the outer factor. The star indicates the adjoint on the stability boundary."
     },
     {
       "id": "coprime",
@@ -902,9 +1235,9 @@
       "family": "Operators",
       "formula": "G = NM⁻¹",
       "use": "Represent a plant by stable factors for robust control.",
-      "known": "Proper rational plant G",
-      "unknown": "Stable factors N and M",
-      "constraints": "The factors are right coprime. N*N + M*M = I on the stability boundary.",
+      "known": "G",
+      "unknown": "N, M",
+      "constraints": "G is proper rational. N and M are stable and right coprime. N*N + M*M = I on the stability boundary.",
       "objective": "Normalize a right fraction while preserving its transfer function.",
       "check": "Check GM ≈ N away from poles and test the normalization. Do not assume M⁻¹ is stable.",
       "task": "Control",
@@ -917,18 +1250,20 @@
         "language": "Julia",
         "code": "using DescriptorSystems\nN, M = gnrcf(sys)"
       },
-      "assumptions": "Right coprimeness means there are stable X, Y with XN + YM = I."
+      "assumptions": "Right coprimeness means there are stable X, Y with XN + YM = I.",
+      "loss": "Exact",
+      "symbols": "N and M form the numerator and denominator of a normalized right fraction."
     },
     {
       "id": "butterfly",
       "short": "Butterfly",
       "name": "Butterfly Factorization",
       "family": "Structured",
-      "formula": "K ≈ Uᴸ ⋯ M ⋯ Vᴸ*",
+      "formula": "K ≈ Uₗ ⋯ M ⋯ Vₗ*",
       "use": "Apply large oscillatory integral transforms rapidly.",
-      "known": "Operator K or paired products with K and K*",
-      "unknown": "A sequence of sparse matrix factors",
-      "constraints": "Complementary tree blocks have low numerical rank. At bounded ranks each level uses O(n) nonzeros.",
+      "known": "K, trees",
+      "unknown": "Uⱼ, M, Vⱼ",
+      "constraints": "Factors are sparse. Complementary tree blocks have low numerical rank.",
       "objective": "Interpolate across paired levels. At fixed bounded ranks, application takes O(n log n) for square n × n operators.",
       "check": "Sample block ranks at several levels. Include setup cost when estimating break-even for repeated transforms.",
       "task": "Fast operators",
@@ -938,7 +1273,9 @@
       "resource_group": "fast-solvers",
       "phase_transition": null,
       "example": null,
-      "assumptions": "Complementary row and column tree blocks should have small numerical rank."
+      "assumptions": "Complementary row and column tree blocks should have small numerical rank.",
+      "loss": "‖K − K̂‖F",
+      "symbols": "K may be accessed through products with K and K*. Uⱼ and Vⱼ are transfer factors, M the middle factor and K̂ their assembled product."
     },
     {
       "id": "hss",
@@ -947,9 +1284,9 @@
       "family": "Structured",
       "formula": "Aᵢⱼ ≈ UᵢBᵢⱼVⱼ*",
       "use": "Compress dense interactions by reusing bases on a tree.",
-      "known": "A and a hierarchical index partition",
-      "unknown": "Bases Uᵢ, Vⱼ, couplings Bᵢⱼ and diagonal leaves",
-      "constraints": "Nested bases compress off-diagonal block rows and columns. Diagonal leaves may be dense.",
+      "known": "A, partition",
+      "unknown": "Uᵢ, Vⱼ, Bᵢⱼ",
+      "constraints": "Bases must be nested. Off-diagonal block rows and columns have low numerical rank.",
       "objective": "Construct nested bases and reuse them for matrix products or a structured factorization.",
       "check": "Track ranks and residuals under refinement. Geometry and index ordering can make or break compression.",
       "task": "Fast operators",
@@ -959,7 +1296,9 @@
       "resource_group": "fast-solvers",
       "phase_transition": null,
       "example": null,
-      "assumptions": "At every level the off-diagonal block rows and columns should have low numerical rank."
+      "assumptions": "At every level the off-diagonal block rows and columns should have low numerical rank.",
+      "loss": "Block residual",
+      "symbols": "Uᵢ and Vⱼ are block bases. Bᵢⱼ couples them. Dense diagonal leaves are copied from A, not fitted."
     },
     {
       "id": "ilu",
@@ -968,9 +1307,9 @@
       "family": "Sparse",
       "formula": "PAQ ≈ LU",
       "use": "Precondition a large sparse nonsymmetric system.",
-      "known": "Sparse A, fill budget and drop tolerance",
-      "unknown": "P, Q and sparse L, U",
-      "constraints": "P and Q are permutations. L and U are triangular with restricted fill.",
+      "known": "A, fill, tolerance",
+      "unknown": "P, Q, L, U",
+      "constraints": "A is sparse. P and Q permute rows and columns. L and U are triangular with restricted fill.",
       "objective": "Apply an approximate inverse by triangular solves inside a Krylov iteration.",
       "check": "Measure total setup and solve time together with the true residual. A small drop tolerance can exhaust memory.",
       "task": "Linear systems",
@@ -980,7 +1319,9 @@
       "resource_group": "fast-solvers",
       "phase_transition": null,
       "example": null,
-      "assumptions": "Some problems require reordering or diagonal shifts before dropping small entries."
+      "assumptions": "Some problems require reordering or diagonal shifts before dropping small entries.",
+      "loss": "‖PAQ − LU‖F",
+      "symbols": "Fill budget and drop tolerance control which entries survive in the incomplete factors. The residual is diagnostic."
     },
     {
       "id": "takagi",
@@ -989,9 +1330,9 @@
       "family": "Structured",
       "formula": "A = UΣUᵀ",
       "use": "Decompose complex symmetric couplings with a single unitary basis.",
-      "known": "Complex symmetric A (n × n)",
-      "unknown": "U and Σ",
-      "constraints": "Aᵀ = A, U*U = I. Σ is diagonal and nonnegative. Reconstruct with Uᵀ.",
+      "known": "A",
+      "unknown": "U, Σ",
+      "constraints": "A is complex symmetric, Aᵀ = A. U*U = I. Σ is diagonal and nonnegative.",
       "objective": "Construct a unitary congruence with the singular values on the diagonal.",
       "check": "Check U*U ≈ I but reconstruct with Uᵀ. A Hermitian eigensolver alone generally gives a different result.",
       "task": "Spectral analysis",
@@ -1001,7 +1342,9 @@
       "resource_group": null,
       "phase_transition": null,
       "example": null,
-      "assumptions": "Symmetry uses an ordinary transpose even for complex entries."
+      "assumptions": "Symmetry uses an ordinary transpose even for complex entries.",
+      "loss": "Exact",
+      "symbols": "U contains the Takagi vectors and Σ the singular values. The last factor uses an ordinary transpose."
     },
     {
       "id": "williamson",
@@ -1010,9 +1353,9 @@
       "family": "Structured",
       "formula": "V = SDSᵀ",
       "use": "Find symplectic normal modes of a covariance matrix.",
-      "known": "Real V (2n × 2n), symplectic form Ω",
-      "unknown": "S and D",
-      "constraints": "V = Vᵀ ≻ 0, SΩSᵀ = Ω. D is positive diagonal with paired entries.",
+      "known": "V, Ω",
+      "unknown": "S, D",
+      "constraints": "V = Vᵀ ≻ 0 is real, SΩSᵀ = Ω. D is positive diagonal with paired entries.",
       "objective": "Reduce the positive quadratic form by symplectic congruence.",
       "check": "Check reconstruction and symplecticity separately. Paired coordinates and grouped coordinates use different Ω.",
       "task": "Spectral analysis",
@@ -1022,7 +1365,9 @@
       "resource_group": null,
       "phase_transition": null,
       "example": null,
-      "assumptions": "SΩSᵀ = Ω for the chosen symplectic form Ω. Fix a coordinate ordering."
+      "assumptions": "SΩSᵀ = Ω for the chosen symplectic form Ω. Fix a coordinate ordering.",
+      "loss": "Exact",
+      "symbols": "V is 2n × 2n. Ω specifies the symplectic form, S changes coordinates and D contains the symplectic eigenvalues."
     },
     {
       "id": "kronecker",
@@ -1031,8 +1376,8 @@
       "family": "Structured",
       "formula": "A ≈ ∑ᵢ Bᵢ ⊗ Cᵢ",
       "use": "Exploit separability across physical axes or sensor arrays.",
-      "known": "A, block dimensions and term budget r",
-      "unknown": "Pairs of matrices Bᵢ, Cᵢ",
+      "known": "A, shapes, r",
+      "unknown": "Bᵢ, Cᵢ",
       "constraints": "Each Bᵢ ⊗ Cᵢ has the size of A. The rearranged approximation has rank ≤ r.",
       "objective": "Stack vectorized blocks as rows and truncate the SVD of this rearranged matrix.",
       "check": "Verify the index convention by applying both operators to a test vector. A different reshape changes the rank.",
@@ -1043,7 +1388,9 @@
       "resource_group": "binary-mf",
       "phase_transition": null,
       "example": null,
-      "assumptions": "After rearranging the entries the matrix should be close to low rank."
+      "assumptions": "After rearranging the entries the matrix should be close to low rank.",
+      "loss": "‖A − Â‖²F",
+      "symbols": "The shapes fix block dimensions. Â sums at most r Kronecker products of the fitted pairs Bᵢ, Cᵢ."
     },
     {
       "id": "kmedians",
@@ -1052,9 +1399,9 @@
       "family": "Learning",
       "formula": "A ≈ HC",
       "use": "Cluster data with less sensitivity to extreme coordinates.",
-      "known": "Samples A (m × n), cluster count k",
-      "unknown": "Labels H (m × k), centers C (k × n)",
-      "constraints": "H is binary with one 1 per row. Centers are coordinatewise medians for the ℓ₁ loss.",
+      "known": "A, k",
+      "unknown": "H, C",
+      "constraints": "Hᵢⱼ ∈ {0, 1} and H1 = 1. Centers are coordinatewise medians of assigned samples.",
       "objective": "Minimize entrywise absolute deviations. Alternate assignment and per-coordinate median updates.",
       "check": "Distinguish medians from medoids, which must be observed samples. Check tie handling and empty groups.",
       "task": "Clustering",
@@ -1064,7 +1411,17 @@
       "resource_group": "kmeans",
       "phase_transition": null,
       "example": null,
-      "assumptions": "The coordinatewise median minimizes the sum of absolute deviations within a fixed cluster."
+      "assumptions": "The coordinatewise median minimizes the sum of absolute deviations within a fixed cluster.",
+      "loss": "‖A − HC‖₁",
+      "symbols": "A contains m samples in rows. H is the m × k assignment matrix and C contains k centers. The loss is the sum of absolute entrywise deviations.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, k",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖₁",
+        "constraints": "Xᵢⱼ ∈ {0, 1} and 1ᵀX = 1ᵀ. Centers are coordinatewise medians.",
+        "symbols": "Transpose the row-sample data. D = Cᵀ stores k centers and X = Hᵀ has one assignment per sample. The loss is entrywise absolute deviation."
+      }
     },
     {
       "id": "spectral-clustering",
@@ -1073,9 +1430,9 @@
       "family": "Learning",
       "formula": "LU = UΛ",
       "use": "Find groups connected by strong graph affinities.",
-      "known": "Graph Laplacian L and cluster count k",
-      "unknown": "Embedding U, eigenvalues Λ and labels",
-      "constraints": "For symmetric L, UᵀU = I. Use k low-eigenvalue directions and one cluster label per vertex.",
+      "known": "L, k",
+      "unknown": "U, Λ, labels",
+      "constraints": "L is symmetric. UᵀU = I. Use k smallest eigenvalues and one label per vertex.",
       "objective": "Select Laplacian eigenvectors and cluster their embedded rows, with normalization appropriate to the chosen Laplacian.",
       "check": "Inspect disconnected components and sensitivity to neighborhood scale before interpreting clusters.",
       "task": "Clustering",
@@ -1085,7 +1442,9 @@
       "resource_group": "kmeans",
       "phase_transition": null,
       "example": null,
-      "assumptions": "The affinity graph should encode meaningful local similarity."
+      "assumptions": "The affinity graph should encode meaningful local similarity.",
+      "loss": "tr(UᵀLU)",
+      "symbols": "L is the graph Laplacian. U embeds vertices using the eigenvalues in Λ. The loss describes the relaxed embedding step."
     },
     {
       "id": "subspace-clustering",
@@ -1094,8 +1453,8 @@
       "family": "Sparse",
       "formula": "A ≈ AX",
       "use": "Group samples lying on a union of linear subspaces.",
-      "known": "Samples in columns of A",
-      "unknown": "Coefficient matrix X and group labels",
+      "known": "A",
+      "unknown": "X",
       "constraints": "diag(X) = 0. Each column of X is sparse.",
       "objective": "Find sparse representations and apply spectral clustering to the symmetrized absolute coefficients.",
       "check": "Look for connections across subspaces and disconnected pieces within each group.",
@@ -1106,7 +1465,18 @@
       "resource_group": "subspace-clustering",
       "phase_transition": null,
       "example": null,
-      "assumptions": "Samples come from a union of subspaces. A zero diagonal prevents trivial self-copying."
+      "assumptions": "Samples come from a union of subspaces. A zero diagonal prevents trivial self-copying.",
+      "loss": "‖A − AX‖²F",
+      "symbols": "A contains samples in columns. X gives self-representation coefficients. A graph derived from X yields group labels.",
+      "computed": "Group labels from the affinity graph of X",
+      "dx": {
+        "formula": "A = AX",
+        "known": "A",
+        "unknown": "X",
+        "loss": "‖A − AX‖²F",
+        "constraints": "diag(X) = 0. Each column of X is sparse.",
+        "symbols": "The dictionary is A itself. Each column of X represents one sample using the others."
+      }
     },
     {
       "id": "graph-matching",
@@ -1115,8 +1485,8 @@
       "family": "Structured",
       "formula": "A ≈ PBPᵀ",
       "use": "Align corresponding nodes across two networks.",
-      "known": "Adjacency matrices A and B (n × n)",
-      "unknown": "Alignment P (n × n)",
+      "known": "A, B",
+      "unknown": "P",
       "constraints": "P is binary with one 1 per row and per column. Known node pairs can fix entries.",
       "objective": "Minimize ‖A − PBPᵀ‖²F, a quadratic assignment problem.",
       "check": "Check against trusted node pairs. Graph automorphisms can make exact labels ambiguous.",
@@ -1133,7 +1503,22 @@
         "language": "Python",
         "code": "from scipy.optimize import quadratic_assignment\nresult = quadratic_assignment(A, B, options={\"maximize\": True})\npermutation = result.col_ind"
       },
-      "assumptions": "One-to-one vertex correspondence. Seeded variants fix known pairs."
+      "assumptions": "One-to-one vertex correspondence. Seeded variants fix known pairs.",
+      "loss": "‖A − PBPᵀ‖²F",
+      "symbols": "A and B are the two n × n adjacency matrices. P aligns vertices across graphs.",
+      "dx": {
+        "formula": "A = XBXᵀ",
+        "known": "A, B",
+        "unknown": "X",
+        "loss": "‖A − XBXᵀ‖²F",
+        "constraints": "Xᵢⱼ ∈ {0, 1}, X1 = 1 and Xᵀ1 = 1.",
+        "symbols": "X = P is the permutation aligning vertices of two observed graphs. B is given in pairwise matching.",
+        "objective": "Minimize ‖A − XBXᵀ‖²F, a quadratic assignment problem.",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\nfrom scipy.optimize import quadratic_assignment\np = quadratic_assignment(A, B, options={\"maximize\": True}).col_ind\nX = np.eye(len(p))[p]"
+        }
+      }
     },
     {
       "id": "gen-mf",
@@ -1142,9 +1527,9 @@
       "family": "Low-rank",
       "formula": "W ⊙ A ≈ W ⊙ UVᵀ",
       "use": "Fit a low-rank model when observations differ in reliability.",
-      "known": "Data A, residual weights W ≥ 0 and rank r",
-      "unknown": "U and V with r columns",
-      "constraints": "rank(UVᵀ) ≤ r. Entries with Wᵢⱼ = 0 do not enter the loss.",
+      "known": "W, W ⊙ A, r",
+      "unknown": "U, V",
+      "constraints": "W ≥ 0. rank(UVᵀ) ≤ r. Zero weights exclude entries from the loss.",
       "objective": "Minimize ‖W ⊙ (A − UVᵀ)‖²F.",
       "check": "Check errors by weight group. A single SVD of the weighted data generally solves a different problem.",
       "task": "Missing data",
@@ -1154,7 +1539,18 @@
       "resource_group": "gen-mf",
       "phase_transition": null,
       "example": null,
-      "assumptions": "Set weights to zero for missing entries. For inverse-variance fitting use inverse standard deviations as residual multipliers."
+      "assumptions": "Set weights to zero for missing entries. For inverse-variance fitting use inverse standard deviations as residual multipliers.",
+      "loss": "‖W ⊙ (A − UVᵀ)‖²F",
+      "symbols": "W contains residual weights. Only entries of A with positive weights need to be observed. U and V each have r columns.",
+      "dx": {
+        "formula": "W ⊙ L = W ⊙ UVᵀ",
+        "known": "W, W ⊙ L, r",
+        "unknown": "U, V",
+        "loss": "‖W ⊙ (L − UVᵀ)‖²F",
+        "constraints": "W ≥ 0. rank(UVᵀ) ≤ r. Only entries with positive weights contribute.",
+        "symbols": "L denotes the data, U is the dictionary and Vᵀ the codes. The mask and observed values are both needed.",
+        "objective": "Minimize ‖W ⊙ (L − UVᵀ)‖²F on the observed entries."
+      }
     },
     {
       "id": "archetypal",
@@ -1163,9 +1559,9 @@
       "family": "Learning",
       "formula": "A ≈ ABX",
       "use": "Explain samples as mixtures of extreme profiles in the data.",
-      "known": "Data A in columns and archetype count r",
-      "unknown": "Weights B, X and profiles AB",
-      "constraints": "B and X are nonnegative. Each column of each matrix sums to one.",
+      "known": "A, r",
+      "unknown": "B, X",
+      "constraints": "B, X ≥ 0 and each column of each factor sums to one.",
       "objective": "Minimize squared reconstruction error by alternating convex-combination fits.",
       "check": "Inspect whether outliers dominate extreme profiles. Resample to check stability.",
       "task": "Source separation",
@@ -1175,7 +1571,18 @@
       "resource_group": "archetypal",
       "phase_transition": null,
       "example": null,
-      "assumptions": "Profiles AB lie in the convex hull of the data. The fitted samples lie in the convex hull of the profiles."
+      "assumptions": "Profiles AB lie in the convex hull of the data. The fitted samples lie in the convex hull of the profiles.",
+      "loss": "‖A − ABX‖²F",
+      "symbols": "Columns of A are data points. B selects convex mixtures of those points. X expresses samples as mixtures of the resulting archetypes.",
+      "computed": "D = AB",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, r",
+        "unknown": "B, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "D = AB. B, X ≥ 0 and each column of both matrices sums to one.",
+        "symbols": "D contains r archetypes. Each is a convex combination of the data. X expresses data columns as convex combinations of archetypes."
+      }
     },
     {
       "id": "binary-mf",
@@ -1184,9 +1591,9 @@
       "family": "Structured",
       "formula": "A ≈ BX",
       "use": "Recover binary features behind real-valued mixtures.",
-      "known": "Data A (m × n) and dimension r",
-      "unknown": "B (m × r), X (r × n)",
-      "constraints": "Bᵢⱼ ∈ {0,1}. X is real-valued. Use ordinary matrix multiplication.",
+      "known": "A, r",
+      "unknown": "B, X",
+      "constraints": "Bᵢⱼ ∈ {0, 1}. X is real-valued. Use ordinary matrix multiplication.",
       "objective": "Minimize reconstruction error with a discrete restriction on B.",
       "check": "Check identifiability and the intended arithmetic. Rounding unconstrained factors can destroy the fit.",
       "task": "Source separation",
@@ -1196,7 +1603,18 @@
       "resource_group": "binary-mf",
       "phase_transition": null,
       "example": null,
-      "assumptions": "A Boolean product would instead combine factors with logical OR and AND."
+      "assumptions": "A Boolean product would instead combine factors with logical OR and AND.",
+      "loss": "‖A − BX‖²F",
+      "symbols": "For m × n data, B is m × r and X is r × n. B encodes membership and X gives component profiles.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, r",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "Dᵢⱼ ∈ {0, 1}. X is real-valued. Use ordinary matrix multiplication.",
+        "symbols": "D = B is the m × r membership matrix. X gives the r × n component profiles.",
+        "objective": "Minimize reconstruction error with a discrete restriction on D."
+      }
     },
     {
       "id": "autoencoders",
@@ -1205,9 +1623,9 @@
       "family": "Learning",
       "formula": "X ≈ D(E(X))",
       "use": "Learn a compact nonlinear representation from examples.",
-      "known": "Training samples X and latent dimension k",
-      "unknown": "Encoder E and decoder D parameters",
-      "constraints": "E maps each sample to k coordinates. A linear bottleneck gives a map of rank at most k.",
+      "known": "X, k",
+      "unknown": "E, D",
+      "constraints": "E maps each sample to k coordinates. A linear bottleneck gives rank at most k.",
       "objective": "Minimize reconstruction loss. A linear bottleneck with squared loss can recover the principal subspace.",
       "check": "Compare held-out error against PCA at the same dimension and check robustness to shifted inputs.",
       "task": "Model training",
@@ -1217,7 +1635,18 @@
       "resource_group": "autoencoders",
       "phase_transition": null,
       "example": null,
-      "assumptions": "Prevent an identity map by restricting capacity or by regularization."
+      "assumptions": "Prevent an identity map by restricting capacity or by regularization.",
+      "loss": "‖X − D(E(X))‖²F",
+      "symbols": "The unknowns are the parameters of encoder E and decoder D. X contains training samples.",
+      "computed": "Latent codes E(X) and reconstructions D(E(X))",
+      "dx": {
+        "formula": "X = D(E(X))",
+        "known": "X, k",
+        "unknown": "E, D",
+        "loss": "‖X − D(E(X))‖²F",
+        "constraints": "E maps each sample to k coordinates. A linear bottleneck gives rank at most k.",
+        "symbols": "The unknowns are the parameters of encoder E and decoder D. X contains training samples."
+      }
     },
     {
       "id": "nonconvex",
@@ -1226,8 +1655,8 @@
       "family": "Low-rank",
       "formula": "M = UVᵀ",
       "use": "Optimize a rank-constrained model without storing a dense iterate.",
-      "known": "Loss on M (m × n) and rank r",
-      "unknown": "U (m × r), V (n × r)",
+      "known": "ℒ, r",
+      "unknown": "U, V",
       "constraints": "rank(UVᵀ) ≤ r. Neither factor is required to be orthogonal.",
       "objective": "Optimize the loss over factors by gradient or alternating updates.",
       "check": "Check gradient norms, fit across initializations and the relative scaling of the factors. Guarantees rely on the measurement model.",
@@ -1238,7 +1667,10 @@
       "resource_group": "nonconvex",
       "phase_transition": null,
       "example": null,
-      "assumptions": "Invertible changes of latent basis leave the product unchanged."
+      "assumptions": "Invertible changes of latent basis leave the product unchanged.",
+      "loss": "ℒ(UVᵀ)",
+      "symbols": "ℒ is a given loss on m × n matrices. U and V have sizes m × r and n × r. Their product parameterizes the model.",
+      "computed": "M = UVᵀ"
     },
     {
       "id": "plsi",
@@ -1247,9 +1679,9 @@
       "family": "Learning",
       "formula": "P(w∣d) = Σₖ P(w∣k) P(k∣d)",
       "use": "Describe document counts as mixtures of word distributions.",
-      "known": "Word counts per document and topic count",
-      "unknown": "P(w∣k) and P(k∣d)",
-      "constraints": "Both factors are nonnegative. Probabilities sum to one over w for each k and over k for each d.",
+      "known": "Counts, r",
+      "unknown": "P(w∣k), P(k∣d)",
+      "constraints": "Both factors are nonnegative. Probabilities sum to one over w for each topic k and over k for each document d.",
       "objective": "Maximize multinomial log likelihood, often by expectation maximization.",
       "check": "Monitor held-out likelihood. New documents require an inference step for their topic proportions.",
       "task": "Source separation",
@@ -1259,7 +1691,18 @@
       "resource_group": null,
       "phase_transition": null,
       "example": null,
-      "assumptions": "A document is a mixture of topics. The word distribution conditional on a topic is shared across documents."
+      "assumptions": "A document is a mixture of topics. The word distribution conditional on a topic is shared across documents.",
+      "loss": "Multinomial NLL",
+      "symbols": "The counts pair words w and documents d. r is the topic count. The loss is negative log likelihood under the conditional word distribution.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, r",
+        "unknown": "D, X",
+        "loss": "KL(A ∥ DX)",
+        "constraints": "D, X ≥ 0. 1ᵀD = 1ᵀ and 1ᵀX = 1ᵀ. A has probability columns.",
+        "symbols": "A contains empirical word frequencies per document. D contains P(w∣k) and X contains P(k∣d) for r topics. Weight each document’s KL by its token count for the multinomial likelihood.",
+        "objective": "Fit topic probabilities by expectation maximization. For each column minimize KL from the empirical word distribution to its fitted mixture, weighted by document length."
+      }
     }
   ]
 }

@@ -25,6 +25,33 @@ const formula=m=>'<div class="formula '+(m.formula.length>18?'long':'')+'">'+'<s
 let methods=[], resources={}, byId={}, indexes={}, family='',view='list',selected=[],loaded=false;
 const search=$('#q'),dialog=$('#dialog'),panel=$('#panel');
 const searchParams=new URLSearchParams(location.search);
+let records=[],notation=searchParams.get('notation')==='dx'?'dx':'standard';
+function setNotation(mode){
+  notation=mode;
+  methods=records.map(m=>inNotation(m,mode));
+  byId=Object.fromEntries(methods.map(m=>[m.id,m]));
+  $$('[data-notation]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.notation===mode)));
+  $('#notationNote').hidden=mode!=='dx';
+}
+function notationChoice(){
+  return '<div class="notation inPanel">'+$('#notation').innerHTML+'</div>';
+}
+function changeNotation(mode){
+  if(mode===notation||!loaded)return;
+  const opened=dialog.open;
+  const prior=opened?dialog.scrollTop:0;
+  setNotation(mode);
+  render();
+  if(opened){
+    route();
+    dialog.scrollTop=prior;
+    dialog.querySelector('[data-notation="'+mode+'"]')?.focus({preventScroll:true});
+  }
+}
+function evidence(m){
+  return m.phase_transition?'<a class="evidence" href="#'+m.id+'" data-phase="'+m.id+'" aria-label="Phase transition for '+esc(m.short)+'">Phase transition</a>':'';
+}
+let jumpToEvidence=false;
 function tile(m){
   const key=methods.indexOf(m);
   let squares='';
@@ -46,30 +73,30 @@ function add(m){
   const chosen=selected.includes(m.id),msg=(chosen?'Remove '+m.short+' from':'Add '+m.short+' to')+' comparison';
   return '<button class="icon add" data-add="'+m.id+'" aria-label="'+msg+'" title="'+msg+'" aria-pressed="'+chosen+'">'+icon(chosen?'check':'plus')+'</button>';
 }
-const visibleFields={known:'Known',unknown:'Unknown',constraints:'Constraints'};
+const visibleFields={loss:'Loss / error',known:'Known',unknown:'Unknown',constraints:'Constraints'};
 const sensingIds=['compressed-sensing','mmv','mcs'];
-const pretty=value=>esc(value).replace(/_([QKd])/g,'<sub>$1</sub>').replace(/z\^κⱼ/g,'z<sup>κⱼ</sup>');
+const pretty=value=>esc(value).replace(/‖²F/g,'‖<sup>2</sup><sub>F</sub>').replace(/‖F/g,'‖<sub>F</sub>').replace(/‖²₂/g,'‖<sup>2</sup><sub>2</sub>').replace(/softmax_rows/g,'softmax<sub>rows</sub>').replace(/_([QKd])/g,'<sub>$1</sub>').replace(/z\^κⱼ/g,'z<sup>κⱼ</sup>');
 const subtitle=m=>m.id==='compressed-sensing'?'Single measurement vector (SMV)':esc(m.name);
 function card(m){
   const facts=Object.entries(visibleFields).map(([field,label])=>'<dt>'+label+'</dt><dd>'+pretty(m[field])+'</dd>').join('');
-  return '<article class="card" '+color(m)+'><div class="card-top">'+tile(m)+'<div class="card-main"><h3><a class="open" href="#'+m.id+'">'+esc(m.short)+'</a></h3><div class="subtitle">'+subtitle(m)+'</div></div>'+add(m)+'</div>'+formula(m)+'<dl class="facts">'+facts+'</dl><p class="desc">'+esc(m.use)+'</p><div class="card-end">'+badge(m)+'<span class="task">'+m.task+'</span></div></article>';
+  return '<article class="card" '+color(m)+'><div class="card-top">'+tile(m)+'<div class="card-main"><h3><a class="open" href="#'+m.id+'">'+esc(m.short)+'</a></h3><div class="subtitle">'+subtitle(m)+'</div></div>'+add(m)+'</div>'+formula(m)+'<dl class="facts">'+facts+'</dl><p class="desc">'+esc(m.use)+'</p><div class="card-end">'+badge(m)+(evidence(m)||'<span class="task">'+m.task+'</span>')+'</div></article>';
 }
 function quickTable(matches){
-  const rows=matches.map(m=>'<tr '+color(m)+'><th scope="row"><a class="methodLink" href="#'+m.id+'">'+tile(m)+'<span><b>'+esc(m.short)+'</b><span class="subtitle">'+subtitle(m)+'</span></span></a></th><td class="expression">'+formula(m)+'</td>'+
+  const rows=matches.map(m=>'<tr '+color(m)+'><th scope="row"><a class="methodLink" href="#'+m.id+'">'+tile(m)+'<span><b>'+esc(m.short)+'</b><span class="subtitle">'+subtitle(m)+'</span></span></a>'+evidence(m)+'</th><td class="expression">'+formula(m)+'</td>'+
   Object.entries(visibleFields).map(([key,title])=>'<td class="field '+key+'"><span class="field-label">'+title+'</span><span>'+pretty(m[key])+'</span></td>').join('')+
   '<td class="pick">'+add(m)+'</td></tr>').join('');
-  return '<table class="quick" aria-label="Matrix methods, knowns, unknowns and constraints"><thead><tr><th scope="col">Method</th><th scope="col">Model</th><th scope="col">Known</th><th scope="col">Unknown</th><th scope="col">Constraints</th><th scope="col" aria-label="Add to comparison"></th></tr></thead><tbody>'+rows+'</tbody></table>';
+  return '<table class="quick" aria-label="Matrix methods, knowns, unknowns and constraints"><thead><tr><th scope="col">Method</th><th scope="col">Form</th><th scope="col">Loss / error</th><th scope="col">Known</th><th scope="col">Unknown</th><th scope="col">Constraints</th><th scope="col" aria-label="Add to comparison"></th></tr></thead><tbody>'+rows+'</tbody></table>';
 }
 function queryUrl(){
   const url=new URL(location.href);
-  const fields={q:search.value,family,task:$('#task').value,sort:$('#sort').value,phase:$('#phase').checked?'1':'',code:$('#examples').checked?'1':'',view:view==='grid'?'grid':''};
+  const fields={notation:notation==='dx'?'dx':'',q:search.value,family,task:$('#task').value,sort:$('#sort').value,phase:$('#phase').checked?'1':'',code:$('#examples').checked?'1':'',view:view==='grid'?'grid':''};
   for(let [k,v] of Object.entries(fields)) v?url.searchParams.set(k,v):url.searchParams.delete(k);
   return url;
 }
-function findMethods({value='',group='',task='',phase=false,examples=false,sort=''}){
+function findMethods({value='',group='',task='',phase=false,examples=false,sort='',pool=methods}){
   const q=plain(value.replace(/factori[sz]ation/ig,'factorization').replace(/compressive sensing/ig,'compressed sensing'));
   const words=q.split(' ').filter(x=>!['a','of','the','for','to','my','with','and','is'].includes(x));
-  const matches=methods.filter(m=>(!group||m.family===group)&&(!task||m.task===task)&&(!phase||m.phase_transition)&&(!examples||m.example)&&(q==='cs'?m.id==='compressed-sensing':words.every(w=>indexes[m.id].includes(w))));
+  const matches=pool.filter(m=>(!group||m.family===group)&&(!task||m.task===task)&&(!phase||m.phase_transition)&&(!examples||m.example)&&(q==='cs'?m.id==='compressed-sensing':(q==='a dx'||q==='dx')?plain(m.formula)==='a dx'||plain(m.dx?.formula)==='a dx'||plain(records.find(r=>r.id===m.id)?.dx?.formula)==='a dx':words.every(w=>indexes[m.id].includes(w))));
   const score=m=>+(m.id==='compressed-sensing'&&['cs','compressed sensing','sparse recovery','basis pursuit'].includes(q))*20+(plain(m.formula)===q)*12+ +(plain(m.short)===q)*10+Number(plain(m.name).includes(q))*5+Number(plain(m.short).startsWith(q))*3+Number(plain(m.task+' '+m.keywords).includes(q));
   if(sort)matches.sort((a,b)=>(sort==='family'?a.family.localeCompare(b.family):0)||a.short.localeCompare(b.short));
   else if(q)matches.sort((a,b)=>score(b)-score(a));
@@ -125,9 +152,11 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('click',e=>{
   if(!e.target.closest('#menu'))menu(false);
+  if(e.target.closest('[data-phase]'))jumpToEvidence=true;
   const b=e.target.closest('button');
   if(!b)return;
   const d=b.dataset;
+  if('notation' in d)changeNotation(d.notation);
   if('family' in d){
     if(plain(search.value)==='compressed sensing')search.value='';
     family=d.family;render();
@@ -147,10 +176,10 @@ document.addEventListener('click',e=>{
 });
 async function start(){
   const res=await Promise.all(['methods','resources'].map(async name=>(await fetch(name+'.json')).json()));
-  methods=res[0].methods;resources=res[1];byId=Object.fromEntries(methods.map(m=>[m.id,m]));
-  for(let m of methods){
+  records=res[0].methods;resources=res[1];setNotation(notation);
+  for(let m of records){
     let extras=(resources[m.resource_group]?.items||[]).map(r=>r.name+' '+r.languages.join(' ')).join(' ');
-    indexes[m.id]=plain([m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.assumptions,m.example?.language,extras].join(' '));
+    indexes[m.id]=plain([m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.loss,m.symbols,m.computed,m.dx?.formula,m.dx?.constraints,m.dx?.symbols,m.dx?.loss,m.assumptions,m.example?.language,extras].join(' '));
   }
   $('#families').innerHTML=['',...Object.keys(families)].map(f=>'<button class="chip" data-family="'+f+'" style="--accent:'+families[f]+'">'+(f?'<span class="dot"></span>'+f:'All methods')+'</button>').join('');
   $('#families button').insertAdjacentHTML('afterend','<button class="chip" data-sensing>Compressed sensing</button>');
@@ -195,7 +224,7 @@ function closePanel(){
 }
 dialog.oncancel=e=>{e.preventDefault();closePanel()};
 dialog.onclick=e=>{if(e.target===dialog){const a=dialog.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePanel()}};
-const labels={...visibleFields,assumptions:'Assumptions',objective:'How to solve',check:'What to check'};
+const labels={...visibleFields,computed:'Computed',symbols:'Symbols',assumptions:'Assumptions',objective:'How to solve',check:'What to check'};
 function links(m){
   const entries=[external(m.reference,'Reference · '+labelUrl(m.reference))];
   if(m.implementation&&m.implementation!==m.reference)entries.push(external(m.implementation,(m.id==='wiener-hopf'?'Polynomial case':'Implementation')+' · '+labelUrl(m.implementation)));
@@ -204,18 +233,22 @@ function links(m){
 }
 const related=(items)=>items.map(r=>'<div class="resource">'+external(r.url,r.name)+'<span>'+esc([r.description,...r.languages].filter(Boolean).join(' · ')||labelUrl(r.url))+'</span></div>').join('');
 function showMethod(m){
-  let group=resources[m.resource_group],details=Object.entries(labels).map(([k,v])=>'<dt>'+v+'</dt><dd>'+pretty(m[k])+'</dd>').join('');
+  let group=resources[m.resource_group],details=Object.entries(labels).filter(([k])=>m[k]).map(([k,v])=>'<dt>'+v+'</dt><dd>'+pretty(m[k])+'</dd>').join('');
   let example=m.example?'<section class="block"><div class="row"><h3>'+m.example.language+' example</h3>'+copyBtn('snippet','Copy code')+'</div><pre id="snippet">'+esc(m.example.code)+'</pre></section>':'';
   let more=group?.items.length?'<details class="block"><summary>'+group.items.length+' related resources · '+esc(group.title)+'</summary>'+related(group.items)+'</details>':'';
   const actions='<div class="actions">'+add(m)+'<button class="text-btn" data-add="'+m.id+'">Compare</button><button class="btn" data-copy="link">'+icon('link')+'Copy link</button>'+copyBtn('json','Copy JSON')+'</div>';
   modal(esc(m.name),'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task,
-    '<p class="lead">'+esc(m.use)+'</p><div '+color(m)+'>'+formula(m)+'</div>'+actions+
+    '<p class="lead">'+esc(m.use)+'</p>'+notationChoice()+'<div '+color(m)+'>'+formula(m)+'</div>'+actions+
     '<dl>'+details+'</dl>'+(m.id==='wiener-hopf'?whDemo():'')+
     (sensingIds.includes(m.id)?'<a class="out" href="#compare=compressed-sensing,mmv,mcs">Compare compressed sensing, MMV and matrix sensing</a>':'')+
     (m.id==='compressed-sensing'?sensingDemo():'')+
     (['svd','randnla','pca'].includes(m.id)?'<a href="#lab" class="btn primary">Try truncated SVD in the lab</a>':'')+
-    (m.phase_transition?'<section class="block note"><h3>Phase transition</h3><p>'+esc(m.phase_transition.scope)+'</p>'+external(m.phase_transition.evidence,'Research paper')+'</section>':'')+
+    (m.phase_transition?'<section class="block note" id="phaseStudy"><h3>Phase transition</h3><p>'+esc(m.phase_transition.scope)+'</p>'+external(m.phase_transition.evidence,'Research paper')+'</section>':'')+
     example+'<section class="block"><h3>Further reading and software</h3>'+links(m)+'</section>'+more);
+  if(jumpToEvidence){
+    jumpToEvidence=false;
+    $('#phaseStudy')?.scrollIntoView({block:'center'});
+  }
   if(m.id==='compressed-sensing')startSensing();
   if(m.id==='wiener-hopf'){
     const update=()=>{
@@ -268,10 +301,11 @@ function comparePanel(){
   const cols=selected.map(k=>byId[k]);
   history.replaceState(null,'',location.pathname+location.search+'#compare'+(selected.length?'='+selected.join(','):''));
   const opts=methods.filter(m=>!selected.includes(m.id)).sort((a,b)=>a.short.localeCompare(b.short)).map(m=>'<option value="'+m.id+'">'+esc(m.short)+' · '+esc(m.name)+'</option>').join('');
-  const head='<p class="lead">Compare up to three methods by the evidence you have and the result you need.</p><div class="actions">'+(cols.length<3?'<select id="choose" aria-label="Add a method"><option value="">Add a method…</option>'+opts+'</select>':'')+
+  const head='<p class="lead">Compare up to three methods by the evidence you have and the result you need.</p>'+notationChoice()+'<div class="actions">'+(cols.length<3?'<select id="choose" aria-label="Add a method"><option value="">Add a method…</option>'+opts+'</select>':'')+
   (cols.length?copyBtn('compare','Copy JSON')+'<button class="btn" data-copy="link">'+icon('link')+'Copy link</button><button class="text-btn" data-clear>Clear</button>':'<button id="sample" class="text-btn">Try SVD, NMF and RPCA</button>')+'</div>';
-  const fields={formula:'Model',...visibleFields,use:'Use for',...labels,phase_transition:'Transition',reference:'Resources'};
-  const body=cols.length?'<div class="scroll"><table><thead><tr><th>Method</th>'+cols.map(m=>'<th><div class="row"><a class="out" href="#'+m.id+'">'+esc(m.short)+'</a><button class="icon" data-add="'+m.id+'" aria-label="Remove '+esc(m.short)+'">'+icon('x')+'</button></div>'+badge(m)+'</th>').join('')+'</tr></thead><tbody>'+Object.entries(fields).map(([key,title])=>'<tr><th>'+title+'</th>'+cols.map(m=>'<td>'+(key==='phase_transition'?(m.phase_transition?esc(m.phase_transition.scope)+' '+external(m.phase_transition.evidence,'Study'):'No scoped result listed'):key==='reference'?links(m):pretty(m[key]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'';
+  const fields={formula:'Form',...visibleFields,use:'Use for',...labels,phase_transition:'Transition',reference:'Resources'};
+  if(!cols.some(m=>m.computed))delete fields.computed;
+  const body=cols.length?'<div class="scroll"><table><thead><tr><th>Method</th>'+cols.map(m=>'<th><div class="row"><a class="out" href="#'+m.id+'">'+esc(m.short)+'</a><button class="icon" data-add="'+m.id+'" aria-label="Remove '+esc(m.short)+'">'+icon('x')+'</button></div>'+badge(m)+'</th>').join('')+'</tr></thead><tbody>'+Object.entries(fields).map(([key,title])=>'<tr><th>'+title+'</th>'+cols.map(m=>'<td>'+(key==='phase_transition'?(m.phase_transition?esc(m.phase_transition.scope)+' '+external(m.phase_transition.evidence,'Study'):'No scoped result listed'):key==='reference'?links(m):pretty(m[key]||'—'))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'';
   modal('Compare methods','Comparison',head+body,'wide');
   if($('#choose'))$('#choose').onchange=e=>{if(e.target.value)switchSelected(e.target.value)};
   if($('#sample'))$('#sample').onclick=()=>{selected=['svd','nmf','rpca'];updateTray();comparePanel()};
@@ -279,8 +313,8 @@ function comparePanel(){
 function showAgents(){
   const path=location.hostname.endsWith('chatgpt.site')?'https://raw.githubusercontent.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/codex/matrix-jungle-explorer/methods.json':new URL('methods.json',location.href).href;
   modal('For agents','Machine-readable reference',
-  '<p class="lead">Read the same records used by the explorer. Each method has a stable ID, mathematical form, assumptions, validation advice and sources.</p>'+
-  '<div class="datafiles">'+[['methods.json',methods.length+' method records · v1.1'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
+  '<p class="lead">Read the same records used by the explorer. Each record has a stable ID. For the A = DX view, overlay the optional <code>dx</code> fields on the standard record. Both browser tools accept <code>notation</code> set to <code>standard</code> or <code>dx</code>.</p>'+
+  '<div class="datafiles">'+[['methods.json',methods.length+' method records · v1.2'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
   '<section class="block"><div class="row"><h3>Retrieve Wiener–Hopf</h3>'+copyBtn('query','Copy')+'</div><pre id="query">'+esc("curl -fsSL '"+path+"' | jq '.methods[] | select(.id == \"wiener-hopf\")'")+'</pre><p>For more papers and software, use the method’s <code>resource_group</code> as a key in <code>resources.json</code>. A null phase transition means this guide has no scoped entry for that method.</p></section>'+
   '<section class="block"><h3>Browser tools</h3><p>Browsers with WebMCP can call <code>search_methods</code> and <code>get_methods</code> while this page is open. Both are read-only. Use the JSON files for an independent client.</p></section>'+
   '<section class="block"><h3>Deep links</h3><p>Append a method ID to the page URL as a fragment, as in <a class="out" href="#wiener-hopf">#wiener-hopf</a>. A comparison also has a shareable URL.</p></section>');
@@ -311,13 +345,13 @@ function showPhases(){
   startSpike();
 }
 function showLab(){
-  modal('SVD reconstruction','Interactive lab','<p class="lead">Change the number of singular values kept in Aₖ. Height shows magnitude. Green marks positive entries and blue marks negative ones.</p>'+
+  modal('SVD reconstruction','Interactive lab',(notation==='dx'?'<p class="math">Aₖ = DX, D = Uₖ, X = ΣₖVₖᵀ</p>':'<p class="math">Aₖ = UₖΣₖVₖᵀ</p>')+'<p class="lead">Change the number of singular values kept in Aₖ. Height shows magnitude. Green marks positive entries and blue marks negative ones.</p>'+
     '<canvas id="surface" width="1320" height="780" role="img" aria-label="Matrix approximation"></canvas>'+
     '<div class="slider"><label for="k">Rank <b id="klabel"></b></label><input type="range" id="k" min="1" max="32" value="'+rankInput.value+'"></div>'+
     '<div id="metrics" class="stats" aria-live="polite"></div><p class="explain" id="explain"></p><button class="text-btn" id="downloadMatrix">Download reconstruction as CSV</button>'+
     '<details class="block"><summary>Try your own matrix</summary><p>Paste a rectangular array of 2 to 64 rows and columns. Use commas, tabs or spaces between real numbers, one row per line. All computations stay in this browser.</p>'+
     '<textarea id="array" rows="4" spellcheck="false" maxlength="180000" aria-label="Matrix values">1, 2, 3, 4\n2, 4, 6, 8\n0, 1, 0, 1\n3, 6, 9, 12</textarea><div class="actions"><button id="analyze" class="btn primary">Compute SVD</button><button class="btn" id="restore">Restore demo</button></div><p role="alert" id="issue"></p></details>'+
-    '<details class="block"><summary>How the numbers are calculated</summary><p>The demo uses a synthetic 32 × 32 height field. A one-sided Jacobi SVD gives the singular vectors and singular values. Energy is the retained sum of squared singular values divided by the total. Relative error is ‖A − Aₖ‖F / ‖A‖F. The factors store k(m + n + 1) numbers, including a vector of singular values, compared with mn in A.</p><a class="out" href="#svd">Read the SVD entry</a></details>');
+    '<details class="block"><summary>How the numbers are calculated</summary><p>The demo uses a synthetic 32 × 32 height field. A one-sided Jacobi SVD gives the singular vectors and singular values. Energy is the retained sum of squared singular values divided by the total. Relative error is ‖A − Aₖ‖F / ‖A‖F. '+(notation==='dx'?'The two factors D and X store k(m + n) numbers.':'The factors store k(m + n + 1) numbers including a vector of singular values.')+' Compare this with mn entries in A.</p><a class="out" href="#svd">Read the SVD entry</a></details>');
   let model=demo;
   const slider=$('#k');
   function draw(){
@@ -326,6 +360,7 @@ function showLab(){
     slider.style.setProperty('--pos',(k-1)/(model.count-1)*100+'%');$('#klabel').textContent=k+' / '+model.count;
     const pct=v=>v<.001&&v>0?'<0.001%':v.toFixed(3)+'%';
     const dense=model.m*model.n;
+    if(notation==='dx')out.size=k*(model.m+model.n);
     $('#metrics').innerHTML=[['Energy kept',pct(out.energy)],['Relative error',esc(pct(out.error*100))],['Factor entries',out.size+' / '+dense]].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('');
     $('#explain').textContent=model.m+' × '+model.n+' matrix. '+(out.size<dense?'The factors save '+(dense-out.size)+' entries.':out.size===dense?'The storage counts are equal.':'The factors use '+(out.size-dense)+(out.size-dense===1?' more entry':' more entries')+' than the original.');
     if(model===demo){rankInput.value=k;drawRank()}
@@ -343,6 +378,8 @@ function showLab(){
 }
 function route(){
   if(!loaded)return;
+  const mode=new URLSearchParams(location.search).get('notation')==='dx'?'dx':'standard';
+  if(mode!==notation){setNotation(mode);render()}
   const hash=location.hash.slice(1);
   if(Object.hasOwn(byId,hash))return showMethod(byId[hash]);
   if(hash==='compare'||hash.startsWith('compare=')){

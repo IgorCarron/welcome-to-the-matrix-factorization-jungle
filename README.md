@@ -4,7 +4,7 @@
 
 ## Method explorer
 
-The table and cards show the model, known inputs, unknowns and constraints for every entry. The default order puts familiar methods first, starting with SVD, PCA, QR, LU, Cholesky and eigendecomposition. This is an editorial order. The JSON array uses the same order.
+The notation control switches between standard symbols and the original A = DX convention. Try `?notation=dx#compare=svd,nmf,dictionary-learning`. The table and cards show the form, loss or error, known inputs, unknowns and constraints. Open a row for symbol definitions, computed quantities, recovery assumptions and the solver objective. The JSON uses standard fields with optional `dx` overrides. Both WebMCP tools accept `notation` set to `standard` or `dx`. The default order puts familiar methods first, starting with SVD, PCA, QR, LU, Cholesky and eigendecomposition. This is an editorial order. The JSON array uses the same order.
 
 Open `#compressed-sensing` for a sparse vector example. Use `#compare=compressed-sensing,mmv,mcs` to compare sparse vectors, shared row support and low-rank matrix sensing.
 

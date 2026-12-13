@@ -45,7 +45,7 @@ const tools={};
 const mock={
   document:{ modelContext:{registerTool:t=>{tools[t.name]=t}} },
   window:{addEventListener(){}}, AbortController, console,
-  methods, byId:Object.fromEntries(methods.map(m=>[m.id,m])),
+  records:methods, methods, byId:Object.fromEntries(methods.map(m=>[m.id,m])),
   indexes:Object.fromEntries(methods.map(m=>[m.id,(m.name+' '+m.keywords).toLowerCase()]))
 };
 const app=read('app.js');
@@ -66,4 +66,13 @@ for (const query of ['compressed sensing','compressive sensing']){
 }
 await assert.rejects(tools.get_methods.execute({ids:['not-a-method']}));
 await assert.rejects(tools.search_methods.execute({query:'',unknown:true}));
+const dx=await tools.get_methods.execute({ids:['svd','nmf','kmeans'],notation:'dx'});
+for(const m of dx.methods) {
+  assert.equal(m.formula,'A = DX');
+  assert.equal(m.unknown,'D, X');
+  assert.ok(m.loss && m.constraints && m.symbols);
+}
+assert.equal((await tools.search_methods.execute({query:'A = DX',notation:'dx'})).results[0].id,'svd');
+await assert.rejects(tools.get_methods.execute({ids:['svd'],notation:'invalid'}));
+assert.equal((await tools.get_methods.execute({ids:['svd']})).methods[0].unknown,'U, Σ, V');
 console.log('Catalog links, SVD reconstructions and mock agent calls passed.');

@@ -54,7 +54,13 @@ function startSpike(){
   };
   ratio.oninput=spike.oninput=update;update();
 }
+function inNotation(record,mode='standard'){
+  if(!['standard','dx'].includes(mode))throw Error('Use standard or dx notation.');
+  const {dx,...source}=record;
+  return {...source,...(mode==='dx'?dx:{}),notation:mode};
+}
 function registerAgentTools(){
+  const scheme={type:'string',enum:['standard','dx'],description:'Use standard symbols or the A = DX convention. Defaults to standard.'};
   const registry=document.modelContext || navigator.modelContext;
   if(typeof registry?.registerTool!=='function')return;
   const controller=new AbortController();
@@ -68,14 +74,14 @@ function registerAgentTools(){
     try{Promise.resolve(registry.registerTool(def,{signal:controller.signal})).catch(e=>console.warn(e))}catch(e){console.warn(e)}
   };
   register('search_methods','Search the Advanced Matrix Factorization Jungle catalog by method, engineering problem, keywords or formula. Returns matching IDs in relevance order without changing the open page.',
-    {query:{type:'string',minLength:1,maxLength:160},family:{type:'string',enum:Object.keys(families)}},['query'],({query,family})=>{
+    {notation:scheme,query:{type:'string',minLength:1,maxLength:160},family:{type:'string',enum:Object.keys(families)}},['query'],({query,family,notation})=>{
       if(typeof query!=='string'||!query.trim()||query.length>160||(family!==undefined&&(typeof family!=='string'||!Object.hasOwn(families,family))))throw Error('Provide a query and a valid optional family.');
-      const matches=findMethods({value:query,group:family});
-      return {total:matches.length,results:matches.map(({id,short,name,family,formula,known,unknown,constraints,use})=>({id,short,name,family,formula,known,unknown,constraints,use}))};
+      const matches=findMethods({value:query,group:family,pool:records.map(m=>inNotation(m,notation))});
+      return {total:matches.length,results:matches.map(({id,short,name,family,formula,loss,known,unknown,constraints,computed,symbols,notation,use})=>({id,short,name,family,formula,loss,known,unknown,constraints,computed,symbols,notation,use}))};
     });
   register('get_methods','Read up to three Advanced Matrix Factorization Jungle methods for comparison. Includes knowns, unknowns, limitations, sources, and any scoped phase-transition evidence.',
-    {ids:{type:'array',items:{type:'string',enum:allIds},minItems:1,maxItems:3,uniqueItems:true}},['ids'],({ids})=>{
+    {notation:scheme,ids:{type:'array',items:{type:'string',enum:allIds},minItems:1,maxItems:3,uniqueItems:true}},['ids'],({ids,notation})=>{
       if(!Array.isArray(ids)||ids.length<1||ids.length>3||new Set(ids).size!==ids.length||ids.some(i=>typeof i!=='string'||!allIds.includes(i)))throw Error('Use one to three distinct known method IDs.');
-      return {methods:ids.map(i=>byId[i])};
+      return {methods:ids.map(i=>inNotation(records.find(m=>m.id===i),notation))};
     });
 }
