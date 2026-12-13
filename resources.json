@@ -2003,6 +2003,27 @@
         "url": "https://arxiv.org/abs/2511.07773",
         "more": [],
         "languages": []
+      },
+      {
+        "name": "FMM3D",
+        "url": "https://fmm3d.readthedocs.io/en/latest/python.html",
+        "description": "Laplace, Helmholtz and Stokes kernels with direct reference evaluations",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "H2Lib",
+        "url": "https://github.com/H2Lib/H2Lib",
+        "description": "Hierarchical matrices and nested bases",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "GMRES",
+        "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.gmres.html",
+        "description": "SciPy preconditioning and true residual test",
+        "more": [],
+        "languages": []
       }
     ]
   },

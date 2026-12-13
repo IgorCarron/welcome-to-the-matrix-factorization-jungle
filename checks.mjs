@@ -16,6 +16,10 @@ const archive = read('archive.html');
 for(const m of methods) {
   for(const k of ['known','unknown','constraints','assumptions']) assert.ok(m[k]?.trim(),m.id+' missing '+k);
   for (const k of required) assert.ok(Object.hasOwn(m,k), m.id+' missing '+k);
+  for(const view of [m,{...m,...m.dx}]){
+    for(const symbol of (view.known+', '+view.unknown).split(', '))assert.ok(view.roles[symbol]?.trim(),m.id+' missing role for '+symbol);
+  }
+  for(const fig of m.figures||[]) assert.ok(existsSync(base+fig.src));
   if(m.resource_group) {
     assert.ok(resources[m.resource_group]);
     assert.ok(archive.includes('id="'+m.resource_group+'"'));
@@ -49,7 +53,7 @@ const mock={
   indexes:Object.fromEntries(methods.map(m=>[m.id,(m.name+' '+m.keywords).toLowerCase()]))
 };
 const app=read('app.js');
-runInNewContext(app.slice(app.indexOf('const families='),app.indexOf('const esc='))+
+runInNewContext(app.slice(app.indexOf('const fastTitle='),app.indexOf('const esc='))+
   app.slice(app.indexOf('const plain='),app.indexOf('const color='))+
   app.slice(app.indexOf('function findMethods'),app.indexOf('function render('))+
   read('guide.js')+'\nregisterAgentTools();',mock);
@@ -75,4 +79,22 @@ for(const m of dx.methods) {
 assert.equal((await tools.search_methods.execute({query:'A = DX',notation:'dx'})).results[0].id,'svd');
 await assert.rejects(tools.get_methods.execute({ids:['svd'],notation:'invalid'}));
 assert.equal((await tools.get_methods.execute({ids:['svd']})).methods[0].unknown,'U, Σ, V');
+for(const query of ['FMM','Fast Multipole Methods']){
+  const out=await tools.search_methods.execute({query});
+  assert.equal(out.results[0].id,'fmm');
+  assert.ok(out.results.some(m=>m.id==='ifmm'));
+}
+const category=await tools.search_methods.execute({query:'Preconditioners & Fast Multipole Methods'});
+assert.equal(category.total,10);
+for(const notation of ['standard','dx']){
+  const [pca,fmm]= (await tools.get_methods.execute({ids:['pca','fmm'],notation})).methods;
+  assert.equal(pca.roles.r,'number of components to keep');
+  assert.match(fmm.short,/Multipole/);
+  assert.equal(fmm.figures.length,2);
+}
+for(const query of ['preconditioner','preconditioners']){
+  const out=await tools.search_methods.execute({query});
+  assert.ok(out.results.some(m=>m.id==='ilu'));
+  assert.ok(out.results.some(m=>m.id==='spai'));
+}
 console.log('Catalog links, SVD reconstructions and mock agent calls passed.');

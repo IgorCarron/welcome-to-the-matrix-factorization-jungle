@@ -38,6 +38,46 @@
     ]
   },
   {
+    "task": "Preconditioners & Fast Multipole Methods",
+    "options": [
+      {
+        "condition": "Evaluate a dense kernel product",
+        "reason": "FMM evaluates the field directly from sources. H² reuses nested bases. Compare with independent block factors when the nesting assumption fails.",
+        "methods": [
+          "fmm",
+          "h2",
+          "h-matrix"
+        ]
+      },
+      {
+        "condition": "Solve a dense integral equation",
+        "reason": "Use FMM for the matrix-vector product and IFMM to approximate the inverse. Compare the total time for setup and repeated solves.",
+        "methods": [
+          "ifmm",
+          "fmm",
+          "h2"
+        ]
+      },
+      {
+        "condition": "Precondition a sparse positive definite matrix",
+        "reason": "Check positive pivots with incomplete Cholesky. Block Jacobi is useful when local subproblems must run independently.",
+        "methods": [
+          "icc",
+          "block-jacobi"
+        ]
+      },
+      {
+        "condition": "Precondition a nonsymmetric system",
+        "reason": "Compare incomplete LU solves with an explicit sparse approximate inverse and independent block solves. Include the setup time and monitor the original residual.",
+        "methods": [
+          "ilu",
+          "spai",
+          "block-jacobi"
+        ]
+      }
+    ]
+  },
+  {
     "task": "Recover a signal from compressed measurements",
     "options": [
       {

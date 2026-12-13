@@ -34,6 +34,8 @@ Know of a decomposition or factorization technique or an implementation or a pha
 
 ### Topics Covered
 
+- **[Preconditioners & Fast Multipole Methods](./#fast-solvers)** — FMM, inverse FMM, ILU, incomplete Cholesky, block Jacobi, SPAI, H-matrices, H², HSS and butterfly factorization
+
 - **Robust PCA & Stable PCA** - Separating low-rank from sparse components
 - **Matrix Completion** - Netflix problem and nuclear norm minimization
 - **Dictionary Learning** - Sparse coding and learned representations
