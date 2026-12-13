@@ -69,8 +69,9 @@
       },
       {
         "condition": "Strongly scattering transport",
-        "reason": "Compare a diffusion correction with a hierarchy that coarsens the full operator. Check the diffusion approximation near voids and material changes.",
+        "reason": "Block LDU gives the scalar flux Schur complement. Use a diffusion correction to precondition the reduced system or consider multigrid. Check behavior near voids and interfaces.",
         "methods": [
+          "schur-pc",
           "dsa",
           "amg"
         ]

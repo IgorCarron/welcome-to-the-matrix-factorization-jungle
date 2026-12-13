@@ -75,16 +75,17 @@ function registerAgentTools(){
   };
   const filters=Object.fromEntries(pcKeys.map(k=>['pc_'+k,{type:'string',enum:[...new Set(records.filter(r=>r.preconditioner).map(r=>r.preconditioner[k]))]}]));
   register('search_methods','Search the Advanced Matrix Factorization Jungle catalog by method, engineering problem, keywords or formula. Returns matching IDs in relevance order without changing the open page.',
-    {...filters,goal:{type:'string',enum:goals},notation:scheme,query:{type:'string',minLength:1,maxLength:160},family:{type:'string',enum:Object.keys(families)}},['query'],({query,family,notation,goal,...options})=>{
+    {...filters,scope:{type:'string',enum:Object.keys(scopes),description:'matrix for matrix products, tensor for tensor and Kronecker products, related for other methods. Defaults to all.'},goal:{type:'string',enum:goals},notation:scheme,query:{type:'string',minLength:1,maxLength:160},family:{type:'string',enum:Object.keys(families)}},['query'],({query,family,notation,goal,scope,...options})=>{
       if(typeof query!=='string'||!query.trim()||query.length>160||(family!==undefined&&(typeof family!=='string'||!Object.hasOwn(families,family))))throw Error('Provide a query and a valid optional family.');
       if(goal!==undefined&&!goals.includes(goal))throw Error('Invalid objective.');
+      if(scope!==undefined&&!Object.hasOwn(scopes,scope))throw Error('Invalid mathematical scope.');
       const pc={};
       for(const [key,value] of Object.entries(options)){
         if(!filters[key]?.enum.includes(value))throw Error('Invalid preconditioner filter.');
         pc[key.slice(3)]=value;
       }
-      const matches=findMethods({value:query,pc,goal,group:family,pool:records.map(m=>inNotation(m,notation))});
-      return {total:matches.length,results:matches.map(({id,short,name,family,formula,loss,known,unknown,roles,indices,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation})=>({id,short,name,family,formula,loss,known,unknown,roles,indices,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation}))};
+      const matches=findMethods({value:query,pc,goal,scope,group:family,pool:records.map(m=>inNotation(m,notation))});
+      return {total:matches.length,results:matches.map(({id,short,name,family,scope,form_kind,factor_target,formula,loss,known,unknown,roles,indices,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation})=>({id,short,name,family,scope,form_kind,factor_target,formula,loss,known,unknown,roles,indices,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation}))};
     });
   register('get_methods','Read up to three Advanced Matrix Factorization Jungle methods for comparison. Includes knowns, unknowns, limitations, sources, and any scoped phase-transition evidence.',
     {notation:scheme,ids:{type:'array',items:{type:'string',enum:allIds},minItems:1,maxItems:3,uniqueItems:true}},['ids'],({ids,notation})=>{

@@ -18,7 +18,13 @@ function icon(key){
 $$('[data-icon]').forEach(n=>n.outerHTML=icon(n.dataset.icon));
 const fastTitle='Preconditioners & Fast Multipole Methods';
 const fastQuery=q=>['fast solvers','preconditioners fast multipole methods','preconditioners and fast multipole methods','preconditioners fmm','preconditioners and fmm'].includes(q);
-const goals=['Factorize','Invert','Precondition','Accelerate application'];
+const goals=['Factorize','Invert','Precondition','Accelerate application','Decompose','Model','Cluster','Align'];
+const scopes={
+  matrix:'The factors reproduce or approximate the target named below each equation. A target can be a whole matrix, a block or a matrix function.',
+  tensor:'These forms use tensor contractions, outer products or Kronecker products.',
+  related:'These equations describe recovery problems, additive decompositions, learned models and solver operations.',
+  all:'Each equation names its target or its role. Search covers all three groups.'
+};
 const pcQuery=q=>['precondition','preconditioner','preconditioners','preconditioning','preconditionners','preconditionner'].includes(q);
 const fnQuery=q=>['matrix functions','matrices of functions','matrix of functions','matrix valued functions','matrix valued function','function matrices','matrix function factorizations'].includes(q);
 const mpQuery=q=>['fmm','multipole','fast multipole','fast multipole method','fast multipole methods'].includes(q);
@@ -36,11 +42,34 @@ function formulaText(value){
 }
 const indexKey=m=>m.indices?'<span class="indexKey">'+Object.entries(m.indices).map(([k,desc])=>
   '<span><b>'+esc(k)+'</b> '+esc(desc)+'</span>').join('')+'</span>':'';
-const formula=m=>'<div class="formula '+(m.formula.length>18?'long':'')+'"><span>'+formulaText(m.formula)+'</span>'+indexKey(m)+'</div>';
+const formLabel=m=>'<span class="formLabel scope-'+m.scope+'">'+(m.scope==='matrix'?'Target · '+esc(m.factor_target):esc(m.form_kind))+'</span>';
+function formBody(m){
+  if(m.id==='block-triangular')return 'M = '+matrix2([['F','0'],['C','Ŝ']]);
+  if(m.id==='dsa')return m.formula.split(',  ').map(x=>'<span class="equationLine">'+esc(x)+'</span>').join('');
+  return formulaText(m.formula);
+}
+const formula=m=>'<div class="formula '+(m.formula.length>18?'long':'')+'"><span>'+formBody(m)+'</span>'+indexKey(m)+formLabel(m)+'</div>';
 let methods=[], resources={}, byId={}, indexes={}, family='',view='list',selected=[],loaded=false;
 const search=$('#q'),dialog=$('#dialog'),panel=$('#panel');
 const searchParams=new URLSearchParams(location.search);
 search.value=searchParams.get('q')||'';
+let scopeChoice=Object.hasOwn(scopes,searchParams.get('scope'))?searchParams.get('scope'):'';
+function chooseScope(all){
+  const showAll=search.value.trim()||family||$('#goal').value||$('#task').value||$('#phase').checked||$('#examples').checked;
+  const first=all[0]?.scope;
+  const singleGroup=first&&all.every(m=>m.scope===first);
+  const scope=scopeChoice||(showAll?(singleGroup?first:'all'):'matrix');
+  const counts={all:all.length,matrix:0,tensor:0,related:0};
+  for(const m of all)counts[m.scope]++;
+  for(const b of $$('[data-scope]')){
+    const name=b.dataset.scope;
+    b.setAttribute('aria-pressed',String(name===scope));
+    b.querySelector('span').textContent=counts[name];
+    b.disabled=counts[name]===0&&name!=='all';
+  }
+  $('#scopeHint').textContent=scopes[scope];
+  return scope==='all'?all:all.filter(m=>m.scope===scope);
+}
 let pendingControl=null;
 let records=[],notation=searchParams.get('notation')==='dx'?'dx':'standard';
 function setNotation(mode){
@@ -94,7 +123,7 @@ const visibleFields={loss:'Loss / error',known:'Known',unknown:'Unknown',constra
 const sensingIds=['compressed-sensing','mmv','mcs'];
 const pretty=value=>esc(value).replace(/‖²F/g,'‖<sup>2</sup><sub>F</sub>').replace(/‖F/g,'‖<sub>F</sub>').replace(/‖²₂/g,'‖<sup>2</sup><sub>2</sub>').replace(/softmax_rows/g,'softmax<sub>rows</sub>').replace(/_([QKd])/g,'<sub>$1</sub>').replace(/z\^κⱼ/g,'z<sup>κⱼ</sup>');
 function explain(m,key){
-  if(key==='formula'&&m.indices)return formulaText(m.formula)+indexKey(m);
+  if(key==='formula')return formBody(m)+indexKey(m)+formLabel(m);
   if(key==='goals')return m.goals.map(esc).join(' · ');
   if(key==='pc')return pcDetails(m);
 
@@ -102,7 +131,7 @@ function explain(m,key){
   if(key!=='known'&&key!=='unknown')return pretty(m[key]||'—');
   return m[key].split(', ').map(symbol=>'<span class="term"><b>'+pretty(symbol)+'</b> '+esc(m.roles[symbol])+'</span>').join('');
 }
-const subtitle=m=>m.id==='fmm'?'Kernel product · FMM':m.id==='ifmm'?'Approximate solve · IFMM':m.id==='compressed-sensing'?'Single measurement vector (SMV)':esc(m.name);
+const subtitle=m=>m.id==='dsa'?'Particle transport · DSA':m.id==='fmm'?'Kernel product · FMM':m.id==='ifmm'?'Approximate solve · IFMM':m.id==='compressed-sensing'?'Single measurement vector (SMV)':esc(m.name);
 function pcDetails(m){
   const p=m.preconditioner;
   if(!p)return '—';
@@ -142,19 +171,23 @@ function clearPC(){
 }
 function queryUrl(){
   const url=new URL(location.href);
-  const fields={goal:$('#goal').value,...Object.fromEntries(pcKeys.map(k=>['pc-'+k,pcActive()?$('#pc-'+k).value:''])),notation:notation==='dx'?'dx':'',q:search.value,family,task:$('#task').value,sort:$('#sort').value,phase:$('#phase').checked?'1':'',code:$('#examples').checked?'1':'',view:view==='grid'?'grid':''};
+  const fields={scope:scopeChoice,goal:$('#goal').value,...Object.fromEntries(pcKeys.map(k=>['pc-'+k,pcActive()?$('#pc-'+k).value:''])),notation:notation==='dx'?'dx':'',q:search.value,family,task:$('#task').value,sort:$('#sort').value,phase:$('#phase').checked?'1':'',code:$('#examples').checked?'1':'',view:view==='grid'?'grid':''};
   for(let [k,v] of Object.entries(fields)) v?url.searchParams.set(k,v):url.searchParams.delete(k);
   return url;
 }
-function findMethods({value='',group='',task='',goal='',pc={},phase=false,examples=false,sort='',pool=methods}){
+function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=false,examples=false,sort='',pool=methods}){
   const q=plain(value.replace(/factori[sz]ation/ig,'factorization').replace(/compressive sensing/ig,'compressed sensing'));
   const words=q.split(' ').filter(x=>!['a','of','the','for','to','my','with','and','is'].includes(x));
   const topic=fastQuery(q);
   const intent=goals.find(g=>plain(g)===q);
+  const scopeQuery={'matrix factorization':'matrix','matrix factorizations':'matrix','factorization':'matrix','factorizations':'matrix','related methods':'related','tensor and kronecker':'tensor','tensor kronecker':'tensor','all methods':'all'};
+  const requestedScope=Object.hasOwn(scopeQuery,q)?scopeQuery[q]:null;
   const pre=pcQuery(q)||goal==='Precondition'||Object.values(pc).some(Boolean);
   const uses=m=>{
+    if(scope!=='all'&&m.scope!==scope)return false;
     if(goal&&!m.goals.includes(goal))return false;
     if(pre&&(!m.preconditioner||pcKeys.some(k=>pc[k]&&m.preconditioner[k]!==pc[k])))return false;
+    if(requestedScope)return requestedScope==='all'||requestedScope===m.scope;
     if(intent)return m.goals.includes(intent);
     if(topic)return m.resource_group==='fast-solvers';
     if(pcQuery(q))return true;
@@ -171,7 +204,7 @@ function findMethods({value='',group='',task='',goal='',pc={},phase=false,exampl
   else if(mpQuery(q))matches.sort((a,b)=>a.multipole.order-b.multipole.order);
   else if(fnQuery(q))matches.sort((a,b)=>a.function_order-b.function_order);
   else if(pre&&(!q||pcQuery(q)))matches.sort((a,b)=>a.preconditioner.order-b.preconditioner.order);
-  else if(q&&!topic&&!intent)matches.sort((a,b)=>score(b)-score(a));
+  else if(q&&!topic&&!intent&&!requestedScope)matches.sort((a,b)=>score(b)-score(a));
   return matches;
 }
 function render(){
@@ -188,7 +221,8 @@ function render(){
   const fast=fastQuery(plain(search.value))&&!family;
   $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.hasAttribute('data-sensing')?sensing:el.hasAttribute('data-pc')?pc:el.hasAttribute('data-multipole')?multi:el.hasAttribute('data-functions')?functions:el.dataset.family===family&&!sensing&&!fast&&!multi&&!functions&&(!pc||!!family)));
   $$('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view));
-  const matches=findMethods({goal,pc:picked,value:search.value,group:family,task:$('#task').value,phase:$('#phase').checked,examples:$('#examples').checked,sort:$('#sort').value});
+  const candidates=findMethods({goal,pc:picked,value:search.value,group:family,task:$('#task').value,phase:$('#phase').checked,examples:$('#examples').checked,sort:$('#sort').value});
+  const matches=chooseScope(candidates);
   const results=$('#results');
   results.className='results '+view;
   results.innerHTML=matches.length?(view==='list'?quickTable(matches):matches.map(card).join('')):'<section class="noresult"><h3>No matching methods</h3><p>Try a shorter query or clear the selected filters.</p><button class="text-btn" data-reset>Show all methods</button></section>';
@@ -196,7 +230,7 @@ function render(){
   $('#num').textContent=matches.length;
   const summary=$('#summary');summary.hidden=!(count||search.value||family);
   summary.innerHTML='<span>'+[search.value?'“'+esc(search.value)+'”':'',family,goal,$('#task').value,$('#phase').checked?'Phase transition':'',$('#examples').checked?'Code example':''].filter(Boolean).join(' · ')+'</span><button class="text-btn" data-reset>Clear all</button>';
-  if(sensing&&matches.length===3)summary.insertAdjacentHTML('beforeend','<a class="text-btn" href="#compare='+sensingIds.join(',')+'">Compare all three</a>');
+  if(sensing&&candidates.length===3)summary.insertAdjacentHTML('beforeend','<a class="text-btn" href="#compare='+sensingIds.join(',')+'">Compare all three</a>');
   if(pc&&!family&&!$('#task').value&&!$('#phase').checked&&!$('#examples').checked&&(!search.value||pcQuery(plain(search.value))))summary.hidden=true;
   if(functions){
     summary.innerHTML=functionTopic();
@@ -212,13 +246,13 @@ function render(){
       '<p>The fast multipole method evaluates a dense kernel product. The inverse fast multipole method approximates a solve. Preconditioners aim to reduce the work of an iterative solver.</p>'+
       '<div class="resourceLinks"><a class="out" href="#compare=fmm,ifmm,h2">Compare multipole methods and H²</a><a class="out" href="#compare=ilu,icc,spai">Compare sparse preconditioners</a><a class="out" href="archive.html#fast-solvers">Original section and figures</a><a class="out" href="#preconditioners">All preconditioners</a></div></div>';
   }
-  if((fast||search.value.trim())&&matches.some(m=>m.id==='fmm')&&(fast||/multipole|\bfmm\b/i.test(search.value))){
+  if((fast||search.value.trim())&&candidates.some(m=>m.id==='fmm')&&(fast||/multipole|\bfmm\b/i.test(search.value))){
     summary.insertAdjacentHTML('beforeend',multipoleFigures(byId.fmm)+(multi?multipoleFamily() : ''));
   }
   history.replaceState(history.state,'',queryUrl());
 }
-function reset(){
-  clearPC();$('#goal').value='';search.value='';family='';$('#task').value='';$('#sort').value='';$('#phase').checked=$('#examples').checked=false;render();
+function reset(scope=''){
+  scopeChoice=scope;clearPC();$('#goal').value='';search.value='';family='';$('#task').value='';$('#sort').value='';$('#phase').checked=$('#examples').checked=false;render();
 }
 function updateTray(){
   const n=selected.length;
@@ -239,8 +273,8 @@ function menu(show){$('#menu').setAttribute('aria-expanded',show);$('#nav').clas
 $('#menu').onclick=()=>menu(!$('#nav').classList.contains('show'));
 $('#backTop').onclick=()=>{window.scrollTo(0,0);search.focus({preventScroll:true})};
 $('#filtersBtn').onclick=e=>{const box=$('#filters');box.hidden=!box.hidden;e.currentTarget.setAttribute('aria-expanded',!box.hidden)};
-$('#filters').onchange=render;
-search.oninput=render;$('#emptySearch').onclick=()=>{search.value='';render();search.focus()};
+$('#filters').onchange=e=>{if(['goal','task'].includes(e.target.id))scopeChoice='';render()};
+search.oninput=()=>{scopeChoice='';render()};$('#emptySearch').onclick=()=>{scopeChoice='';search.value='';render();search.focus()};
 search.onkeydown=e=>{if(e.key==='Enter'){const m=$('#results a');if(m)m.click()}};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')menu(false);
@@ -257,13 +291,15 @@ document.addEventListener('click',e=>{
     return;
   }
   if('notation' in d)changeNotation(d.notation);
+  if('scope' in d){scopeChoice=d.scope;render()}
   if('family' in d){
-    if(!d.family){reset();return}
+    scopeChoice='';
+    if(!d.family){family='';render();return}
     if(plain(search.value)==='compressed sensing'||fastQuery(plain(search.value))||mpQuery(plain(search.value))||fnQuery(plain(search.value)))search.value='';
     family=d.family;render();
   }
   if('shift' in d)drawShift(+d.shift);
-  if('pcReset' in d){clearPC();family='';render()}
+  if('pcReset' in d){scopeChoice='';clearPC();family='';render()}
   if('sensing' in d||'pc' in d||'multipole' in d||'functions' in d){
     const wasOn=b.getAttribute('aria-pressed')==='true';
     reset();
@@ -275,7 +311,7 @@ document.addEventListener('click',e=>{
     $('#catalog').scrollIntoView();
   }
   if('view' in d){view=d.view;render()}
-  if('reset' in d)reset();
+  if('reset' in d)reset('all');
   if('add' in d)switchSelected(d.add);
   if('clear' in d){selected=[];updateTray();if(dialog.open)comparePanel()}
   if('close' in d)closePanel();
@@ -286,9 +322,9 @@ async function start(){
   records=res[0].methods;resources=res[1];setNotation(notation);
   for(let m of records){
     let extras=(resources[m.resource_group]?.items||[]).map(r=>r.name+' '+r.languages.join(' ')).join(' ');
-    indexes[m.id]=plain([m.goals.join(' '),m.multipole?.choice,m.preconditioner?.group,m.preconditioner?.system,m.preconditioner?.access,m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.loss,m.symbols,m.computed,...Object.values(m.roles),...Object.values(m.dx?.roles||{}),m.dx?.formula,m.dx?.constraints,m.dx?.symbols,m.dx?.loss,m.assumptions,m.example?.language,extras].join(' '));
+    indexes[m.id]=plain([m.form_kind,m.factor_target,m.goals.join(' '),m.multipole?.choice,m.preconditioner?.group,m.preconditioner?.system,m.preconditioner?.access,m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.loss,m.symbols,m.computed,...Object.values(m.roles),...Object.values(m.dx?.roles||{}),m.dx?.formula,m.dx?.constraints,m.dx?.symbols,m.dx?.loss,m.assumptions,m.example?.language,extras].join(' '));
   }
-  $('#families').innerHTML=['',...Object.keys(families)].map(f=>'<button class="chip" data-family="'+f+'" style="--accent:'+families[f]+'">'+(f?'<span class="dot"></span>'+f:'All methods')+'</button>').join('');
+  $('#families').innerHTML=['',...Object.keys(families)].map(f=>'<button class="chip" data-family="'+f+'" style="--accent:'+families[f]+'">'+(f?'<span class="dot"></span>'+f:'All families')+'</button>').join('');
   for(let t of [...new Set(methods.map(m=>m.task))].sort())$('#task').add(new Option(t,t));
   family=Object.hasOwn(families,searchParams.get('family'))?searchParams.get('family'):'';
   view=searchParams.get('view')==='grid'?'grid':'list';
@@ -332,7 +368,7 @@ function closePanel(){
 }
 dialog.oncancel=e=>{e.preventDefault();closePanel()};
 dialog.onclick=e=>{if(e.target===dialog){const a=dialog.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePanel()}};
-const labels={...visibleFields,goals:'Objective',pc:'Preconditioning',computed:'Computed',symbols:'Symbols',assumptions:'Assumptions',objective:'How to solve',check:'What to check'};
+const labels={...visibleFields,form_kind:'Form type',factor_target:'Factorization target',goals:'Objective',pc:'Preconditioning',computed:'Computed',symbols:'Symbols',assumptions:'Assumptions',objective:'How to solve',check:'What to check'};
 function links(m){
   const entries=[external(m.reference,m.citation)];
   if(m.implementation&&m.implementation!==m.reference)entries.push(external(m.implementation,(m.id==='wiener-hopf'?'Polynomial case':'Implementation')+' · '+m.software));
@@ -367,13 +403,29 @@ function fastLinks(m){
   if(m.preconditioner||m.multipole)return '<section class="block resourceLinks"><a class="out" href="#preconditioners">Preconditioner explorer</a><a class="out" href="#multipole">Fast Multipole Methods</a></section>';
   return m.resource_group==='fast-solvers'?'<section class="block"><a class="out" href="#fast-solvers">'+esc(fastTitle)+'</a></section>':'';
 }
+function matrix2(rows){
+  return '<span class="matrix blockMatrix">'+rows.flat().map(cell=>'<span>'+esc(cell)+'</span>').join('')+'</span>';
+}
+function blockIdentity(m){
+  const b=m.block_identity;
+  if(!b)return '';
+  const row=key=>b[key].map(r=>r.join(', ')).join(' then ');
+  const alt='Block rows '+row('matrix')+' equal the product of matrices with block rows '+['lower','diagonal','upper'].map(row).join(' times ')+'.';
+  const ref=m;
+  return '<section class="block note elimination"><h3>'+esc(b.heading)+'</h3><p>'+esc(b.intro)+'</p>'+
+    '<div class="math product" role="img" aria-label="'+esc(alt)+'"><span>'+matrix2(b.matrix)+' = </span><span>'+
+    matrix2(b.lower)+matrix2(b.diagonal)+matrix2(b.upper)+'</span></div>'+
+    '<div class="schurLine">'+esc(b.schur)+'</div><p>'+esc(b.note)+'</p>'+
+    '<div class="resourceLinks"><a class="out" href="#'+esc(b.related)+'">'+esc(b.link)+'</a></div>'+
+    '<small class="credit">'+external(ref.reference,ref.citation)+'</small></section>';
+}
 function showMethod(m){
   let group=resources[m.resource_group],details=Object.entries(labels).filter(([k])=>m[k]||k==='pc'&&m.preconditioner).map(([k,v])=>'<dt>'+v+'</dt><dd>'+explain(m,k)+'</dd>').join('');
   let example=m.example?'<section class="block"><div class="row"><h3>'+m.example.language+' example</h3>'+copyBtn('snippet','Copy code')+'</div><pre id="snippet">'+esc(m.example.code)+'</pre></section>':'';
   let more=group?.items.length?'<details class="block"><summary>'+group.items.length+' related resources · '+esc(group.title)+'</summary>'+related(group.items)+'</details>':'';
   const actions='<div class="actions">'+add(m)+'<button class="text-btn" data-add="'+m.id+'">Compare</button><button class="btn" data-copy="link">'+icon('link')+'Copy link</button>'+copyBtn('json','Copy JSON')+'</div>';
   modal(esc(m.name),'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task,
-    '<p class="lead">'+esc(m.use)+'</p>'+notationChoice()+'<div '+color(m)+'>'+formula(m)+'</div>'+actions+
+    '<p class="lead">'+esc(m.use)+'</p>'+notationChoice()+'<div '+color(m)+'>'+formula(m)+'</div>'+actions+blockIdentity(m)+
     (m.function_order||m.id==='ldu'?'<div class="resourceLinks"><a class="out" href="#matrix-functions">Matrices of functions · Explore the shifts</a><a class="out" href="#compare=ldu,wiener-hopf,smith">Compare LDU, Wiener–Hopf &amp; Smith</a></div>':'')+
     (m.multipole?'<div class="resourceLinks familyJump"><a class="out" href="#multipole">Browse all 8 multipole entries →</a><a class="out" href="#compare=fmm,kernel-independent-multipole,black-box-multipole">Compare three forward methods</a></div>':'')+
     multipoleFigures(m)+(m.multipole?multipoleFamily(m):'')+'<dl>'+details+'</dl>'+(m.id==='smith-mcmillan'?smithExample():'')+(m.id==='wiener-hopf'?whDemo():'')+
@@ -485,6 +537,7 @@ function comparePanel(){
   (cols.length?copyBtn('compare','Copy JSON')+'<button class="btn" data-copy="link">'+icon('link')+'Copy link</button><button class="text-btn" data-clear>Clear</button>':'<button id="sample" class="text-btn">Try SVD, NMF and RPCA</button>')+'</div>';
   const fields={formula:'Form',...visibleFields,use:'Use for',...labels,phase_transition:'Transition',reference:'Resources'};
   if(!cols.some(m=>m.preconditioner))delete fields.pc;
+  if(!cols.some(m=>m.factor_target))delete fields.factor_target;
   if(!cols.some(m=>m.computed))delete fields.computed;
   const body=cols.length?'<div class="scroll"><table><thead><tr><th>Method</th>'+cols.map(m=>'<th><div class="row"><a class="out" href="#'+m.id+'">'+esc(m.short)+'</a><button class="icon" data-add="'+m.id+'" aria-label="Remove '+esc(m.short)+'">'+icon('x')+'</button></div>'+badge(m)+'</th>').join('')+'</tr></thead><tbody>'+Object.entries(fields).map(([key,title])=>'<tr><th>'+title+'</th>'+cols.map(m=>'<td>'+(key==='phase_transition'?(m.phase_transition?esc(m.phase_transition.scope)+' '+external(m.phase_transition.evidence,m.phase_citation):'No scoped result listed'):key==='reference'?links(m):explain(m,key))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'';
   modal('Compare methods','Comparison',head+body,'wide');
@@ -494,8 +547,8 @@ function comparePanel(){
 function showAgents(){
   const path=location.hostname.endsWith('chatgpt.site')?'https://raw.githubusercontent.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/codex/matrix-jungle-explorer/methods.json':new URL('methods.json',location.href).href;
   modal('For agents','Machine-readable reference',
-  '<p class="lead">Read the same records used by the explorer. The roles object explains each input and output symbol. The optional <code>indices</code> object identifies labels on blocks and factors. Each record has a stable ID. For the A = DX view, overlay the optional <code>dx</code> fields on the standard record. For preconditioners, filter <code>goals</code> by Precondition and inspect <code>preconditioner</code> for system, access and cost. Both browser tools accept <code>notation</code> set to <code>standard</code> or <code>dx</code>.</p>'+
-  '<div class="datafiles">'+[['methods.json',methods.length+' method records · v1.4'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['credits.json','Image provenance and source links'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
+  '<p class="lead">Read the same records used by the explorer. Use <code>scope</code> to separate matrix products, tensor products and related methods. For matrix factorizations, request <code>scope</code> set to <code>matrix</code> and check <code>factor_target</code>. The roles object explains each input and output symbol. The optional <code>indices</code> object identifies labels on blocks and factors. Each record has a stable ID. For the A = DX view, overlay the optional <code>dx</code> fields on the standard record. For preconditioners, filter <code>goals</code> by Precondition and inspect <code>preconditioner</code> for system, access and cost. Both browser tools accept <code>notation</code> set to <code>standard</code> or <code>dx</code>.</p>'+
+  '<div class="datafiles">'+[['methods.json',methods.length+' method records · v1.5'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['credits.json','Image provenance and source links'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
   '<section class="block"><div class="row"><h3>Retrieve Wiener–Hopf</h3>'+copyBtn('query','Copy')+'</div><pre id="query">'+esc("curl -fsSL '"+path+"' | jq '.methods[] | select(.id == \"wiener-hopf\")'")+'</pre><p>For more papers and software, use the method’s <code>resource_group</code> as a key in <code>resources.json</code>. A null phase transition means this guide has no scoped entry for that method.</p></section>'+
   '<section class="block"><h3>Browser tools</h3><p>Browsers with WebMCP can call <code>search_methods</code> and <code>get_methods</code> while this page is open. Both are read-only. Use the JSON files for an independent client.</p></section>'+
   '<section class="block"><h3>Deep links</h3><p>Append a method ID to the page URL as a fragment, as in <a class="out" href="#wiener-hopf">#wiener-hopf</a>. A comparison also has a shareable URL.</p></section>');

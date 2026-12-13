@@ -4,16 +4,26 @@
 
 ## Catalog
 
-- [Methods](./methods.json) — Version 1.4, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 1.5, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
 - [Original notes](./archive.html) — Long-form discussion, diagrams and bibliographies from the original edition.
 
+## Mathematical form
+
+The landing view uses scope=matrix. For a strict list, filter methods.json by scope equal to "matrix", or call search_methods with {"query":"all methods","scope":"matrix"}. Search defaults to all scopes. Every record provides scope, form_kind and factor_target. Merge dx over the record before reading a target or formula in that notation.
+
+- matrix covers products representing a given matrix, pencil, matrix function, inverse, sketch or identified block, exactly or approximately. Some products fit observed entries. A block approximation only represents the specified block.
+- tensor covers tensor decompositions and Kronecker products.
+- related covers additive decompositions, inverse problems, parameterized models, solver actions and other methods. These records have a null factor_target. An internal product or solve alone does not establish a factorization of the system.
+
+Use {"query":"preconditioners","scope":"matrix"} for preconditioners with an explicit matrix factorization. The correction in dsa acts on a residual. Its block_identity gives a separate exact factorization of the coupled transport system, in the order lower, diagonal, upper. See schur-pc for the general identity.
+
 ## Recommendation protocol
 
 1. Establish observations, target, missingness, structure and noise. Filter by task and constraints. Distinguish loss, approximation and exact identity.
-2. Return id, formula, loss, known, unknown, roles, constraints, computed (if present), symbols, assumptions, objective, check and reference. Include at least one failure condition. A null implementation indicates no separate primary software link.
+2. Return id, scope, form_kind, factor_target, formula, loss, known, unknown, roles, constraints, computed (if present), symbols, assumptions, objective, check and reference. Include at least one failure condition. A null implementation indicates no separate primary software link.
 3. Use phase_transition.scope and evidence together. A null value means no scoped result recorded in this catalog. Never infer a universal threshold. Example code assumes the inputs named in the entry.
 4. For a matrix symbol on the half-line, retrieve wiener-hopf (also Hopf–Wiener). Preserve factor order and analytic domains. See worked_example. For positive spectral densities also consider spectral-factorization.
 5. For compressed sensing retrieve compressed-sensing for one sparse vector, mmv for a row-sparse matrix and mcs for a low-rank matrix. Each record supplies its known data, unknown variables, explicit constraints and separate recovery assumptions.
@@ -30,9 +40,9 @@ Use ./#matrix-functions or search_methods with query "matrices of functions". So
 
 ## Preconditioners
 
-Use ./#preconditioners or query "preconditioners". The optional preconditioner object has group, system, access, gpu, setup, apply, build, action and order. The first six map to WebMCP filters prefixed by pc_ such as pc_access. For example, {"query":"preconditioners","pc_access":"Matrix-free","pc_setup":"Low"}. Cost tiers and parallelism classify the listed variant qualitatively. Treat them as estimates. Check actual library support, null spaces, operator access, residual and setup amortization. Matrix-free can still require transpose products or a supplied coarse basis.
+Use ./#preconditioners to browse the full topic. For matrix factorizations alone use ./?goal=Precondition&scope=matrix#catalog or query "preconditioners". The optional preconditioner object has group, system, access, gpu, setup, apply, build, action and order. The first six map to WebMCP filters prefixed by pc_ such as pc_access. For example, {"query":"preconditioners","pc_access":"Matrix-free","pc_setup":"Low"}. Cost tiers and parallelism classify the listed variant qualitatively. Treat them as estimates. Check actual library support, null spaces, operator access, residual and setup amortization. Matrix-free can still require transpose products or a supplied coarse basis.
 
-The goals array supports multiple objectives among Factorize, Invert, Precondition and Accelerate application. Invert includes inverse problems, approximate inverses and solves using factors. Use goal for an optional single objective. Present each item of constraint_lines on a separate line in either notation. A line states one condition, including conditions that shared a sentence in the original prose.
+The goals array supports Factorize, Invert, Precondition, Accelerate application, Decompose, Model, Cluster and Align. Factorize includes matrix and tensor records. Invert includes inverse problems, approximate inverses and solves using factors. Use goal for an optional single objective. Present each item of constraint_lines on a separate line in either notation. A line states one condition, including conditions that shared a sentence in the original prose.
 
 ## Attribution
 

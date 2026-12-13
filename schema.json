@@ -8,7 +8,7 @@
   ],
   "properties": {
     "version": {
-      "const": "1.4"
+      "const": "1.5"
     },
     "methods": {
       "type": "array",
@@ -39,7 +39,10 @@
           "roles",
           "goals",
           "citation",
-          "constraint_lines"
+          "constraint_lines",
+          "scope",
+          "form_kind",
+          "factor_target"
         ],
         "properties": {
           "id": {
@@ -312,6 +315,23 @@
                   "type": "string",
                   "minLength": 1
                 }
+              },
+              "form_kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "factor_target": {
+                "type": "string",
+                "minLength": 1
+              },
+              "indices": {
+                "description": "Index symbols used to select blocks or factors, with a description for each symbol.",
+                "type": "object",
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string",
+                  "minLength": 1
+                }
               }
             },
             "additionalProperties": false
@@ -399,7 +419,11 @@
                 "Factorize",
                 "Precondition",
                 "Invert",
-                "Accelerate application"
+                "Accelerate application",
+                "Decompose",
+                "Model",
+                "Cluster",
+                "Align"
               ]
             },
             "uniqueItems": true
@@ -582,9 +606,163 @@
               "type": "string",
               "minLength": 1
             }
+          },
+          "scope": {
+            "enum": [
+              "matrix",
+              "tensor",
+              "related"
+            ],
+            "description": "Matrix products fit a named matrix, matrix function, sketch, inverse or block. Tensor and Kronecker products are separate. Related methods solve other problems."
+          },
+          "factor_target": {
+            "description": "Object factored by this entry, or null for a related method.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "form_kind": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the equation represents."
+          },
+          "block_identity": {
+            "type": "object",
+            "description": "Related exact LDU identity. The ordered product lower × diagonal × upper equals matrix.",
+            "properties": {
+              "heading": {
+                "type": "string",
+                "minLength": 1
+              },
+              "intro": {
+                "type": "string",
+                "minLength": 1
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1
+              },
+              "related": {
+                "type": "string",
+                "minLength": 1
+              },
+              "link": {
+                "type": "string",
+                "minLength": 1
+              },
+              "schur": {
+                "type": "string",
+                "minLength": 1
+              },
+              "matrix": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "lower": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "diagonal": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "upper": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            },
+            "required": [
+              "heading",
+              "intro",
+              "note",
+              "related",
+              "link",
+              "schur",
+              "matrix",
+              "lower",
+              "diagonal",
+              "upper"
+            ],
+            "additionalProperties": false
           }
         },
-        "additionalProperties": false
+        "additionalProperties": false,
+        "if": {
+          "properties": {
+            "scope": {
+              "const": "related"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "factor_target": {
+              "type": "null"
+            },
+            "goals": {
+              "not": {
+                "contains": {
+                  "const": "Factorize"
+                }
+              }
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "factor_target": {
+              "type": "string",
+              "minLength": 1
+            },
+            "goals": {
+              "contains": {
+                "const": "Factorize"
+              }
+            }
+          }
+        }
       }
     }
   },

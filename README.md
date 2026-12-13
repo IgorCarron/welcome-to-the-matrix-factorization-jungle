@@ -4,6 +4,10 @@
 
 ## Method explorer
 
+The default [matrix factorization view](./?scope=matrix#catalog) names the target of each exact or approximate product. Targets include matrix functions, measured entries, blocks, inverses and sketches. [Tensor and Kronecker products](./?scope=tensor#catalog) have their own view. [Related methods](./?scope=related#catalog) include inverse problems, additive decompositions, parameterized models and solver operations. Search covers the [whole catalog](./?scope=all#catalog). The scope controls narrow any topic, including [preconditioners that explicitly factor a matrix](./?goal=Precondition&scope=matrix#catalog).
+
+[Diffusion synthetic acceleration](./?q=dsa#dsa) illustrates the distinction between an additive correction and the [exact block LDU factorization](./#schur-pc) of the coupled system.
+
 The notation control switches between standard symbols and the original A = DX convention. Try `?notation=dx#compare=svd,nmf,dictionary-learning`. The table and cards show the form, loss or error, known inputs, unknowns and constraints. Open a row for symbol definitions, computed quantities, recovery assumptions and the solver objective. The JSON uses standard fields with optional `dx` overrides. Both WebMCP tools accept `notation` set to `standard` or `dx`. The default order puts familiar methods first, starting with SVD, PCA, QR, LU, Cholesky and eigendecomposition. This is an editorial order. The JSON array uses the same order.
 
 Open `#compressed-sensing` for a sparse vector example. Use `#compare=compressed-sensing,mmv,mcs` to compare sparse vectors, shared row support and low-rank matrix sensing.
@@ -19,7 +23,7 @@ The [preconditioner explorer](./#preconditioners) filters by method family, syst
 ## For agents and maintainers
 
 - [Source index](credits.html) and [image metadata](credits.json) identify original authors, works, figures and publishers. Keep each caption paired with the specific source version. Unconfirmed files are linked only in the provenance section.
-- Every method has a citation and goals. In both notation modes render each entry of `constraint_lines` on its own line. Split independent restrictions even when one sentence covers several. Keep the plain `constraints` text for search.
+- Every method has a citation, goals, a mathematical scope and a form type. Use the scope field (matrix, tensor or related) and factor_target in JSON or pass scope to search_methods. A related method has a null factorization target. In both notation modes render each entry of `constraint_lines` on its own line. Split independent restrictions even when one sentence covers several. Keep the plain `constraints` text for search.
 
 - [methods.json](methods.json) contains the searchable records and examples. Keep IDs stable for links and comparisons.
 - [schema.json](schema.json) describes the versioned catalog. A missing phase-transition entry means there is no scoped result recorded here.

@@ -161,3 +161,45 @@ for(const notation of ['standard','dx']){
   assert.match(m.symbols,/θ indexes the cone/);
 }
 console.log('Verified directional multipole indices in both notations.');
+
+// A solver goal alone must never qualify a method as a matrix factorization.
+const matrixIds = new Set(('svd pca qr lu cholesky eigen nmf kmeans bss-ica sparse-pca dictionary-learning recommender randnla schur polar ldl rrqr cur kernel wiener-hopf polynomial-wh smith smith-mcmillan fejer-riesz spectral-factorization inner-outer coprime blaschke-potapov ldu fmm kernel-independent-multipole black-box-multipole directional-multipole periodic-multipole ilu icc h-matrix h2 hss butterfly qz hessenberg id takagi williamson kmedians gen-mf archetypal binary-mf plsi ilu0 iluk ilut ilutp milu fsai ainv schur-pc h-lu nystrom-pc rpcholesky blendenpik lsrn neural-ic neural-ilu sweeping').split(' '));
+const tensorIds=new Set(['tensor','tensor-train','tucker','kronecker','kronecker-pc']);
+for(const notation of ['standard','dx']){
+  const rows=await queryCatalog('all methods',{notation});
+  assert.equal(rows.length,methods.length);
+  for(const row of rows){
+    const scope=matrixIds.has(row.id)?'matrix':tensorIds.has(row.id)?'tensor':'related';
+    assert.equal(row.scope,scope,row.id);
+    assert.ok(row.form_kind);
+    assert.equal(row.goals.includes('Factorize'),scope!=='related',row.id);
+    assert.equal(!!row.factor_target,scope!=='related',row.id);
+    assert.equal(row.constraint_lines.join(' '),row.constraints);
+    if(scope==='matrix')assert.match(row.formula,/[≈=]/,row.id);
+  }
+  assert.deepEqual(new Set((await queryCatalog('matrix factorizations',{notation})).map(x=>x.id)),matrixIds);
+  const related=await queryCatalog('preconditioners',{scope:'related',notation});
+  const factors=await queryCatalog('preconditioners',{scope:'matrix',notation});
+  const kron=await queryCatalog('preconditioners',{scope:'tensor',notation});
+  assert.equal(related.length+factors.length+kron.length,pc.length);
+  assert.ok(factors.some(m=>m.id==='sweeping')&&factors.some(m=>m.id==='schur-pc'));
+  assert.ok(related.some(m=>m.id==='dsa')&&related.some(m=>m.id==='amg'));
+  assert.equal((await queryCatalog('dsa',{scope:'matrix',notation})).length,0);
+  assert.equal((await queryCatalog('dsa',{scope:'related',notation}))[0].id,'dsa');
+  assert.equal((await queryCatalog('compressed sensing',{scope:'related',notation})).length,3);
+  assert.equal((await queryCatalog('matrices of functions',{scope:'matrix',notation})).length,9);
+  assert.ok((await queryCatalog('Factorize',{notation})).every(x=>x.factor_target));
+}
+await assert.rejects(queryCatalog('preconditioners',{scope:'invalid'}));
+// Evaluate the very entries displayed in each exact block product using noncommuting blocks.
+const times=(A,B)=>A.map(row=>B[0].map((_,j)=>row.reduce((sum,v,i)=>sum+v*B[i][j],0)));
+const minus=(A,B)=>A.map((row,i)=>row.map((x,j)=>x-B[i][j]));
+const I=[[1,0],[0,1]],zero=[[0,0],[0,0]],F=[[1,2],[0,1]],inv=[[1,-2],[0,1]],C=[[0,1],[3,1]],G=[[1,3],[2,1]],D=[[2,0],[5,4]];
+for(const id of ['schur-pc','dsa']){
+  const b=mock.byId[id].block_identity;
+  const terms={'0':zero,I,F,G,C,D,T:F,'−C':minus(zero,C),'−W':minus(zero,G),'−WT⁻¹':minus(zero,times(G,inv)),'−T⁻¹C':minus(zero,times(inv,C)),'CF⁻¹':times(C,inv),'F⁻¹G':times(inv,G),S:minus(D,times(C,times(inv,G))),H:minus(I,times(G,times(inv,C)))};
+  const expand=rows=>rows.flatMap(([l,r])=>terms[l].map((v,i)=>[...v,...terms[r][i]]));
+  assert.deepEqual(times(times(expand(b.lower),expand(b.diagonal)),expand(b.upper)),expand(b.matrix));
+  assert.ok(ids.has(b.related));
+}
+console.log('Verified every classification, agent filtering and both block LDU identities.');
