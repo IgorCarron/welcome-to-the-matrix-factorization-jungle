@@ -2555,11 +2555,11 @@
         "Limit block error to ε."
       ],
       "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
-      "symbols": "θ labels a direction. U and V are target and source bases adapted to that cone. K couples the bases. The star denotes conjugate transpose. A specifies the kernel and geometry. Apply the approximate operator to source strengths q to get potentials u. The requested tolerance is ε.",
+      "symbols": "Aᵢⱼ is the block mapping charges in source box j to potentials in target box i. At each tree level, θ indexes the cone containing the direction from the center of j to the center of i. The box locations determine θ. V* projects the source charges onto the source basis for that cone. K transfers the coefficients to the target basis. U evaluates the potential at the targets. The star denotes conjugate transpose.",
       "objective": "Partition far interactions by direction at each scale. Compress the blocks that satisfy directional separation. Use ordinary near-field evaluation for nearby boxes.",
       "assumptions": "In wavelength units the distance must grow at least on the scale of the squared box width, with suitably narrowing cones. The reference analyzes a two-dimensional Helmholtz kernel.",
       "check": "Check numerical rank across frequency and cone width. At low frequency compare ordinary multipole compression.",
-      "keywords": "FMM fast multipole methods hierarchical kernel summation directional Helmholtz high frequency oscillatory waves defmm Engquist Ying",
+      "keywords": "FMM fast multipole methods hierarchical kernel summation directional Helmholtz high frequency oscillatory waves defmm Engquist Ying cone index theta θ direction wedge",
       "use": "Group oscillatory interactions into directional cones for high-frequency waves.",
       "citation": "Björn Engquist, Lexing Ying · Fast Directional Computation for the High Frequency Helmholtz Kernel in Two Dimensions",
       "reference": "https://arxiv.org/abs/0802.4115",
@@ -2589,12 +2589,17 @@
           "Use parabolic separation.",
           "Limit block error to ε."
         ],
-        "symbols": "X = Vⱼ,θ* projects into the directional source basis. D = Uᵢ,θ Kᵢⱼ,θ translates the coefficients to the target cone. The product represents one distant block. Sum the products and the near field to recover u."
+        "symbols": "Aᵢⱼ is the block mapping charges in source box j to potentials in target box i. At each tree level, θ indexes the cone containing the direction from the center of j to the center of i. The box locations determine θ. For this block and cone, X = Vⱼ,θ* projects the source charges onto the source basis. D = Uᵢ,θ Kᵢⱼ,θ transfers the coefficients and evaluates the potential at the targets. The star denotes conjugate transpose."
       },
       "multipole": {
         "order": 4,
         "group": "Forward products",
         "choice": "High-frequency waves"
+      },
+      "indices": {
+        "i": "target box",
+        "j": "source box",
+        "θ": "cone index for j → i"
       }
     },
     {

@@ -84,7 +84,7 @@ function registerAgentTools(){
         pc[key.slice(3)]=value;
       }
       const matches=findMethods({value:query,pc,goal,group:family,pool:records.map(m=>inNotation(m,notation))});
-      return {total:matches.length,results:matches.map(({id,short,name,family,formula,loss,known,unknown,roles,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation})=>({id,short,name,family,formula,loss,known,unknown,roles,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation}))};
+      return {total:matches.length,results:matches.map(({id,short,name,family,formula,loss,known,unknown,roles,indices,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation})=>({id,short,name,family,formula,loss,known,unknown,roles,indices,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation}))};
     });
   register('get_methods','Read up to three Advanced Matrix Factorization Jungle methods for comparison. Includes knowns, unknowns, limitations, sources, and any scoped phase-transition evidence.',
     {notation:scheme,ids:{type:'array',items:{type:'string',enum:allIds},minItems:1,maxItems:3,uniqueItems:true}},['ids'],({ids,notation})=>{

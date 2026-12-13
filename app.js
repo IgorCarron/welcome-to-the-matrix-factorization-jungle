@@ -29,7 +29,14 @@ const esc=s=>String(s??'').replace(/[<>"'&]/g,k=>({'<':'&lt;','>':'&gt;','"':'&q
 const plain=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9α-ω]+/g,' ').trim();
 const color=m=>'style="--accent:'+families[m.family]+'"';
 const badge=m=>'<span class="badge" '+color(m)+'><span class="dot"></span>'+m.family+'</span>';
-const formula=m=>'<div class="formula '+(m.formula.length>18?'long':'')+'">'+'<span>'+esc(m.formula).replace(/_([QKd])/g,'<sub>$1</sub>')+'</span></div>';
+function formulaText(value){
+  return esc(value).replace(/_([QKd])/g,'<sub>$1</sub>')
+    .replace(/([A-Z])([ᵢⱼ]+)(,θ)(\*)?/g,(_,letter,boxes,cone,star)=>
+      letter+'<sub>'+boxes.replace('ᵢ','i').replace('ⱼ','j')+cone+'</sub>'+(star?'<sup>∗</sup>':''));
+}
+const indexKey=m=>m.indices?'<span class="indexKey">'+Object.entries(m.indices).map(([k,desc])=>
+  '<span><b>'+esc(k)+'</b> '+esc(desc)+'</span>').join('')+'</span>':'';
+const formula=m=>'<div class="formula '+(m.formula.length>18?'long':'')+'"><span>'+formulaText(m.formula)+'</span>'+indexKey(m)+'</div>';
 let methods=[], resources={}, byId={}, indexes={}, family='',view='list',selected=[],loaded=false;
 const search=$('#q'),dialog=$('#dialog'),panel=$('#panel');
 const searchParams=new URLSearchParams(location.search);
@@ -87,6 +94,7 @@ const visibleFields={loss:'Loss / error',known:'Known',unknown:'Unknown',constra
 const sensingIds=['compressed-sensing','mmv','mcs'];
 const pretty=value=>esc(value).replace(/‖²F/g,'‖<sup>2</sup><sub>F</sub>').replace(/‖F/g,'‖<sub>F</sub>').replace(/‖²₂/g,'‖<sup>2</sup><sub>2</sub>').replace(/softmax_rows/g,'softmax<sub>rows</sub>').replace(/_([QKd])/g,'<sub>$1</sub>').replace(/z\^κⱼ/g,'z<sup>κⱼ</sup>');
 function explain(m,key){
+  if(key==='formula'&&m.indices)return formulaText(m.formula)+indexKey(m);
   if(key==='goals')return m.goals.map(esc).join(' · ');
   if(key==='pc')return pcDetails(m);
 
@@ -486,7 +494,7 @@ function comparePanel(){
 function showAgents(){
   const path=location.hostname.endsWith('chatgpt.site')?'https://raw.githubusercontent.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/codex/matrix-jungle-explorer/methods.json':new URL('methods.json',location.href).href;
   modal('For agents','Machine-readable reference',
-  '<p class="lead">Read the same records used by the explorer. The roles object explains each input and output symbol. Each record has a stable ID. For the A = DX view, overlay the optional <code>dx</code> fields on the standard record. For preconditioners, filter <code>goals</code> by Precondition and inspect <code>preconditioner</code> for system, access and cost. Both browser tools accept <code>notation</code> set to <code>standard</code> or <code>dx</code>.</p>'+
+  '<p class="lead">Read the same records used by the explorer. The roles object explains each input and output symbol. The optional <code>indices</code> object identifies labels on blocks and factors. Each record has a stable ID. For the A = DX view, overlay the optional <code>dx</code> fields on the standard record. For preconditioners, filter <code>goals</code> by Precondition and inspect <code>preconditioner</code> for system, access and cost. Both browser tools accept <code>notation</code> set to <code>standard</code> or <code>dx</code>.</p>'+
   '<div class="datafiles">'+[['methods.json',methods.length+' method records · v1.4'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['credits.json','Image provenance and source links'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
   '<section class="block"><div class="row"><h3>Retrieve Wiener–Hopf</h3>'+copyBtn('query','Copy')+'</div><pre id="query">'+esc("curl -fsSL '"+path+"' | jq '.methods[] | select(.id == \"wiener-hopf\")'")+'</pre><p>For more papers and software, use the method’s <code>resource_group</code> as a key in <code>resources.json</code>. A null phase transition means this guide has no scoped entry for that method.</p></section>'+
   '<section class="block"><h3>Browser tools</h3><p>Browsers with WebMCP can call <code>search_methods</code> and <code>get_methods</code> while this page is open. Both are read-only. Use the JSON files for an independent client.</p></section>'+

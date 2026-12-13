@@ -153,3 +153,11 @@ for(const m of methods)for(const v of [m,m.dx].filter(Boolean)){
   for(const line of v.constraint_lines)assert.ok(line.length<=36,m.id+' long constraint: '+line);
 }
 console.log('Verified multipole family navigation and individual Smith–McMillan conditions.');
+for(const notation of ['standard','dx']){
+  const [m]=await queryCatalog('theta',{notation});
+  assert.equal(m.id,'directional-multipole');
+  assert.deepEqual(m.indices,{i:'target box',j:'source box',θ:'cone index for j → i'});
+  assert.equal(m.unknown,'u');
+  assert.match(m.symbols,/θ indexes the cone/);
+}
+console.log('Verified directional multipole indices in both notations.');

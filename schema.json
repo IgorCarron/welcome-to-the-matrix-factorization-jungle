@@ -573,6 +573,15 @@
                 "minLength": 1
               }
             }
+          },
+          "indices": {
+            "description": "Index symbols used to select blocks or factors, with a description for each symbol.",
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1
+            }
           }
         },
         "additionalProperties": false

@@ -22,7 +22,7 @@
 
 ## Notation
 
-Standard records use each method’s usual symbols. For the original comparison convention merge the optional dx object over the base record. Use ./?notation=dx#catalog or ./?notation=dx#compare=svd,nmf,dictionary-learning for the same view in a browser. Both WebMCP tools accept notation set to standard or dx. The unknown field lists variables. Use roles to explain each symbol inline, including the requested number r of components in PCA. Resolve figures[].src relative to this guide. See constraints for their restrictions, computed for dependent outputs and symbols for definitions. The form names the model. A fitted product need not reproduce the observations exactly. Loss may be a diagnostic residual. Use objective for the actual optimization problem.
+Standard records use each method’s usual symbols. For the original comparison convention merge the optional dx object over the base record. Use ./?notation=dx#catalog or ./?notation=dx#compare=svd,nmf,dictionary-learning for the same view in a browser. Both WebMCP tools accept notation set to standard or dx. The unknown field lists variables. Use indices when present to identify the labels on individual blocks or factors. Use roles to explain each input and output inline, including the requested number r of components in PCA. Resolve figures[].src relative to this guide. See constraints for their restrictions, computed for dependent outputs and symbols for definitions. The form names the model. A fitted product need not reproduce the observations exactly. Loss may be a diagnostic residual. Use objective for the actual optimization problem.
 
 ## Matrices of functions
 
