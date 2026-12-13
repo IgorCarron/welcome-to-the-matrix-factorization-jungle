@@ -98,3 +98,48 @@ for(const query of ['preconditioner','preconditioners']){
   assert.ok(out.results.some(m=>m.id==='spai'));
 }
 console.log('Catalog links, SVD reconstructions and mock agent calls passed.');
+
+const queryCatalog=async (query,params={})=>(await tools.search_methods.execute({query,...params})).results;
+const pc=await queryCatalog('preconditioners');
+assert.equal(pc.length,55);
+assert.equal(new Set(pc.map(m=>m.preconditioner.group)).size,12);
+assert.equal(pc[0].id,'jacobi');
+assert.ok(pc.every(m=>m.goals.includes('Precondition')&&m.citation&&m.reference));
+assert.deepEqual(Array.from(await queryCatalog('preconditioners',{pc_access:'Matrix-free',pc_setup:'Low'}),m=>m.id),['neumann','chebyshev']);
+assert.deepEqual(Array.from(await queryCatalog('Precondition',{pc_group:'Physics-based methods'}),m=>m.id),['dsa','shifted-laplacian','sweeping','ams','calderon']);
+assert.ok((await queryCatalog('Accelerate application')).some(m=>m.id==='fmm'));
+await assert.rejects(queryCatalog('preconditioners',{pc_setup:'N/A'}));
+const functions=await queryCatalog('matrices of functions');
+assert.equal(functions.length,9);
+assert.equal(functions[0].id,'wiener-hopf');
+assert.equal(functions[1].id,'polynomial-wh');
+assert.equal(mock.byId['wiener-hopf'].toeplitz.plus,'block lower triangular');
+for(const notation of ['standard','dx']){
+  const [rec]=(await tools.get_methods.execute({ids:['recommender'],notation})).methods;
+  assert.deepEqual(Array.from(rec.constraint_lines),['U and V have r columns.','rank(UVᵀ) ≤ r.','Fit only the observed entries.']);
+}
+for(const m of methods){
+  assert.ok(m.citation&&m.goals.length);
+  if(m.phase_transition)assert.ok(m.phase_citation);
+  for(const record of [m,{...m,...m.dx}]){
+    assert.equal(record.constraint_lines.join(' '),record.constraints);
+    assert.ok(record.constraint_lines.every(x=>x.trim()&&!/\.\s+/.test(x)));
+  }
+  for(const f of m.figures||[])assert.ok(f.source&&f.credit&&f.work);
+}
+const credits=data('credits').images;
+const archiveImages=[...archive.matchAll(/<img src="([^"]+)"/g)].map(v=>v[1]);
+assert.deepEqual(archiveImages.sort(),credits.filter(e=>e.displayed).map(e=>e.file).sort());
+for(const c of credits){
+  assert.ok(existsSync(base+c.file));
+  if(c.displayed)assert.ok(c.authors&&archive.includes(c.source));
+  assert.ok(read('credits.html').includes(c.source));
+}
+const tiles={};
+runInNewContext(app.slice(app.indexOf('function toeplitzTiles'),app.indexOf('function drawShift')),tiles);
+for(let k=-2;k<=2;k++){
+  const cells=[...tiles.toeplitzTiles('middle',k).matchAll(/fill="([^"]+)"/g)];
+  assert.equal(cells.length,36);
+  cells.forEach(([_,fill],i)=>assert.equal(fill==='currentColor',Math.floor(i/6)-i%6===k));
+}
+console.log('Verified operator shifts, source links, constraints, topic counts and preconditioner filters.');

@@ -1,0 +1,244 @@
+{
+  "images": [
+    {
+      "file": "images/fmm-h2matrix.png",
+      "title": "The inverse fast multipole method: using a fast approximate direct solver as a preconditioner for dense linear systems",
+      "authors": "Pieter Coulier, Hadi Pouransari, Eric Darve",
+      "source": "https://arxiv.org/pdf/1508.01835#page=5",
+      "location": "Figures 3 and 4 · H² decomposition and quadtree",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/fmm-multipole.png",
+      "title": "The Fast Multipole Method",
+      "authors": "Per-Gunnar Martinsson, University of Texas at Austin",
+      "source": "https://users.oden.utexas.edu/~pgm/Teaching/2022_fast_algorithms/2022_04_M397C_fmm.pdf#page=8",
+      "location": "Slide 8 · 14 April 2022 · Logarithmic kernel",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/jun-lu-figure1.png",
+      "title": "Matrix Decomposition and Applications",
+      "authors": "Jun Lu",
+      "source": "https://arxiv.org/pdf/2201.00145#page=6",
+      "location": "Figure 1 · Matrix decomposition world map",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/jun-lu-figure2.png",
+      "title": "Matrix Decomposition and Applications",
+      "authors": "Jun Lu",
+      "source": "https://arxiv.org/pdf/2201.00145#page=7",
+      "location": "Figure 2 · World map under conditions",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/51a584a8a9383240d5de8b1e2e61208464ca33f7.jpg",
+      "title": "Relax, no need to round: integrality of clustering formulations",
+      "authors": "Pranjal Awasthi, Afonso S. Bandeira, Moses Charikar, Ravishankar Krishnaswamy, Soledad Villar, Rachel Ward",
+      "source": "https://arxiv.org/pdf/1408.4045v1#page=11",
+      "location": "Figures 1 and 2 · Clustering relaxations · version 1",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/20cabf3059fc637f139a40d1e582b74b4ad4b6d8.jpg",
+      "title": "Robust and Efficient Subspace Segmentation via Least Squares Regression",
+      "authors": "Can-Yi Lu, Hai Min, Zhong-Qiu Zhao, Lin Zhu, De-Shuang Huang, Shuicheng Yan",
+      "source": "https://arxiv.org/pdf/1404.6736#page=6",
+      "location": "Table 1 · Block diagonal criteria",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/d80a9763b6db8a8b6a03aa81e57faf2a2d193271.jpg",
+      "title": "Bilinear Generalized Approximate Message Passing",
+      "authors": "Jason T. Parker, Philip Schniter, Volkan Cevher",
+      "source": "https://arxiv.org/pdf/1310.2632#page=20",
+      "location": "Figure 8 · Robust PCA",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/0623d607aeade6df935dcd1228ed882669374ea9.JPG",
+      "title": "Sparse PCA via Covariance Thresholding",
+      "authors": "Yash Deshpande, Andrea Montanari",
+      "source": "https://arxiv.org/pdf/1311.5179v2#page=8",
+      "location": "Figure 2 · Sparse PCA support recovery · version 2",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/krzakala-phase-diagram.png",
+      "title": "Statistical physics-based reconstruction in compressed sensing",
+      "authors": "Florent Krzakala, Marc Mézard, François Sausset, Yifan Sun, Lenka Zdeborová",
+      "source": "https://arxiv.org/pdf/1109.4424#page=3",
+      "location": "Figure 2 · Compressed sensing",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/692b36be2b6b4004b2bdb8d5bee4ba890b4b76de.jpg",
+      "title": "CGIHT: conjugate gradient iterative hard thresholding for compressed sensing and matrix completion",
+      "authors": "Jeffrey D. Blanchard, Jared Tanner, Ke Wei",
+      "source": "https://doi.org/10.1093/imaiai/iav011",
+      "location": "Figure 5(a) · One and ten measurement vectors",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/429c9652f2aa4aa1cc0cf01b60795070312e2f40.jpg",
+      "title": "Graph Matching: Relax at Your Own Risk",
+      "authors": "Vince Lyzinski, Donniell Fishkind, Marcelo Fiori, Joshua T. Vogelstein, Carey E. Priebe, Guillermo Sapiro",
+      "source": "https://arxiv.org/pdf/1405.3133v1#page=6",
+      "location": "Figure 3 · Permutation recovery · version 1",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/07234dca9af8b98c1edc465c5925d0e06c3aa6d2.jpg",
+      "title": "Phase Transitions in Sparse PCA",
+      "authors": "Thibault Lesieur, Florent Krzakala, Lenka Zdeborova",
+      "source": "https://arxiv.org/pdf/1503.00338#page=4",
+      "location": "Figure 2 · Density versus noise in sparse PCA",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/4be46a769226ae46b0afb46b915e46c3a31013e2.JPG",
+      "title": "Mirror, mirror, who’s the sparsest of them all?",
+      "authors": "Igor Carron",
+      "source": "https://nuit-blanche.blogspot.com/2011/09/mirror-mirror-whos-sparsest-of-them-all.html",
+      "location": "Nuit Blanche · Sketch published 25 September 2011",
+      "category": "Figures",
+      "displayed": true
+    },
+    {
+      "file": "images/3e46e3e8341df9377740f5586f479105a6bbd0fd.jpg",
+      "title": "Matrix Computations",
+      "authors": "Gene H. Golub, Charles F. Van Loan",
+      "source": "https://www.press.jhu.edu/books/title/10678/matrix-computations",
+      "location": "Johns Hopkins University Press",
+      "category": "Book covers",
+      "displayed": true
+    },
+    {
+      "file": "images/67881c3707f399dfa864cc4f9eaa4453a241f9ce.jpg",
+      "title": "Convex Optimization",
+      "authors": "Stephen Boyd, Lieven Vandenberghe",
+      "source": "https://web.stanford.edu/~boyd/cvxbook/",
+      "location": "Cambridge University Press",
+      "category": "Book covers",
+      "displayed": true
+    },
+    {
+      "file": "images/1a9dcc50c2500cda1137a0bdac654084865ac884.jpg",
+      "title": "Topics in Matrix Analysis",
+      "authors": "Roger A. Horn, Charles R. Johnson",
+      "source": "https://www.cambridge.org/core/books/topics-in-matrix-analysis/B988495A235F1C3406EA484A2C477B03",
+      "location": "Cambridge University Press",
+      "category": "Book covers",
+      "displayed": true
+    },
+    {
+      "file": "images/9ea5756c85ffd0056a3f259c7506a267c1ab20a9.jpg",
+      "title": "Nonnegative Matrix and Tensor Factorizations",
+      "authors": "Andrzej Cichocki, Rafał Zdunek, Anh Huy Phan, Shun-ichi Amari",
+      "source": "https://onlinelibrary.wiley.com/doi/book/10.1002/9780470747278",
+      "location": "Wiley",
+      "category": "Book covers",
+      "displayed": true
+    },
+    {
+      "file": "images/c8b5eb30709d1735bb2425a35b5ecfc01e679d1f.jpg",
+      "title": "Optimization Algorithms on Matrix Manifolds",
+      "authors": "P.-A. Absil, Robert Mahony, Rodolphe Sepulchre",
+      "source": "https://press.princeton.edu/books/hardcover/9780691132983/optimization-algorithms-on-matrix-manifolds",
+      "location": "Princeton University Press",
+      "category": "Book covers",
+      "displayed": true
+    },
+    {
+      "file": "images/d740cd9466200eb73aa7d98194be5fd985324057.jpg",
+      "title": "Convex Optimization in Signal Processing and Communications",
+      "authors": "Daniel P. Palomar, Yonina C. Eldar (editors)",
+      "source": "https://www.cambridge.org/core/books/convex-optimization-in-signal-processing-and-communications/8C7F48E6149D2E281624A66050AC1018",
+      "location": "Cambridge University Press",
+      "category": "Book covers",
+      "displayed": true
+    },
+    {
+      "file": "images/ec6637ecf555954d7670d4d44a43b6873ff2290c.jpg",
+      "title": "Optimization for Machine Learning",
+      "authors": "Suvrit Sra, Sebastian Nowozin, Stephen J. Wright (editors)",
+      "source": "https://mitpress.mit.edu/9780262537766/optimization-for-machine-learning/",
+      "location": "MIT Press",
+      "category": "Book covers",
+      "displayed": true
+    },
+    {
+      "file": "images/cac9568e8f9c3a54a6a94f4cfdc5396f0b602742.jpg",
+      "title": "LAPACK Users’ Guide",
+      "authors": "E. Anderson, Z. Bai, C. Bischof, S. Blackford, J. Demmel, J. Dongarra, J. Du Croz, A. Greenbaum, S. Hammarling, A. McKenney, D. Sorensen",
+      "source": "https://www.netlib.org/lapack/lug/",
+      "location": "SIAM",
+      "category": "Book covers",
+      "displayed": true
+    },
+    {
+      "file": "images/junglegreen.jpg",
+      "title": "Jungle photograph",
+      "authors": null,
+      "source": "https://igorcarron.github.io/welcome-to-the-matrix-factorization-jungle/images/junglegreen.jpg",
+      "location": "Photographer unconfirmed",
+      "category": "Unresolved provenance",
+      "displayed": false
+    },
+    {
+      "file": "images/fde51871b928c04ffdeeb49db7fad210a09329f6.jpg",
+      "title": "SCoSaMP recovery plot",
+      "authors": null,
+      "source": "https://igorcarron.github.io/welcome-to-the-matrix-factorization-jungle/images/fde51871b928c04ffdeeb49db7fad210a09329f6.jpg",
+      "location": "Original study and figure unconfirmed",
+      "category": "Unresolved provenance",
+      "displayed": false
+    }
+  ],
+  "sources": [
+    {
+      "authors": "Igor Carron",
+      "title": "Welcome to the Matrix Factorization Jungle · Nuit Blanche, 2011",
+      "source": "https://nuit-blanche.blogspot.com/2011/08/current-jungle-in-matrix-factorization.html"
+    },
+    {
+      "authors": "Igor Carron",
+      "title": "The Advanced Matrix Factorization Jungle · original collection",
+      "source": "https://igorcarron.github.io/welcome-to-the-matrix-factorization-jungle/"
+    },
+    {
+      "authors": "Jinho Baik, Jack W. Silverstein",
+      "title": "Eigenvalues of Large Sample Covariance Matrices of Spiked Population Models",
+      "source": "https://arxiv.org/abs/math/0408165"
+    },
+    {
+      "authors": "DM Sans Project Authors",
+      "title": "DM Sans · SIL Open Font License",
+      "source": "fonts/dm-sans-OFL.txt"
+    },
+    {
+      "authors": "DM Mono Project Authors",
+      "title": "DM Mono · SIL Open Font License",
+      "source": "fonts/dm-mono-OFL.txt"
+    },
+    {
+      "authors": "The MathJax Consortium",
+      "title": "MathJax · equation rendering in the archive",
+      "source": "https://www.mathjax.org/"
+    }
+  ],
+  "methods": "methods.json"
+}

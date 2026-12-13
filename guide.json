@@ -38,6 +38,95 @@
     ]
   },
   {
+    "task": "Choose a preconditioner",
+    "options": [
+      {
+        "condition": "Symmetric positive definite and sparse",
+        "reason": "Start with diagonal scaling. Try incomplete Cholesky for stronger coupling or algebraic multigrid for a diffusion-like system. Use a symmetric positive cycle with conjugate gradients.",
+        "methods": [
+          "jacobi",
+          "icc",
+          "amg"
+        ]
+      },
+      {
+        "condition": "Sparse and nonsymmetric",
+        "reason": "Start with zero fill for a memory baseline. Try threshold dropping or use overlapping local solves if the problem is distributed.",
+        "methods": [
+          "ilu0",
+          "ilut",
+          "ras"
+        ]
+      },
+      {
+        "condition": "Only operator products are available",
+        "reason": "A scaled Neumann polynomial needs a contraction. Use Chebyshev with reliable positive spectral bounds or a coarse projection if slow directions are known.",
+        "methods": [
+          "neumann",
+          "chebyshev",
+          "deflation"
+        ]
+      },
+      {
+        "condition": "Strongly scattering transport",
+        "reason": "Compare a diffusion correction with a hierarchy that coarsens the full operator. Check the diffusion approximation near voids and material changes.",
+        "methods": [
+          "dsa",
+          "amg"
+        ]
+      },
+      {
+        "condition": "Dense kernels with separated interactions",
+        "reason": "First check whether fast multipole products are available. An inverse multipole or hierarchical factorization can supply an approximate solve.",
+        "methods": [
+          "fmm",
+          "ifmm",
+          "h-lu"
+        ]
+      },
+      {
+        "condition": "Incompressible flow",
+        "reason": "Compare the pressure correction built from the momentum diagonal with two approximations to the pressure Schur inverse.",
+        "methods": [
+          "simple",
+          "pcd",
+          "lsc"
+        ]
+      }
+    ]
+  },
+  {
+    "task": "Factor a matrix of functions",
+    "options": [
+      {
+        "condition": "Half-line convolution or boundary conditions",
+        "reason": "Use Wiener–Hopf to separate inside and outside analytic factors. Select its polynomial variant when the coefficient sequence is finite.",
+        "methods": [
+          "wiener-hopf",
+          "polynomial-wh",
+          "ldu"
+        ]
+      },
+      {
+        "condition": "Polynomial divisibility or rational poles",
+        "reason": "Choose Smith for polynomial entries and Smith–McMillan for rational entries. These forms allow polynomial row and column operations.",
+        "methods": [
+          "smith",
+          "smith-mcmillan"
+        ]
+      },
+      {
+        "condition": "A nonnegative frequency spectrum",
+        "reason": "For Laurent polynomials use Fejér–Riesz. For rational spectra choose a stable spectral factor. For a transfer matrix that already exists, consider separating its inner part.",
+        "methods": [
+          "fejer-riesz",
+          "spectral-factorization",
+          "inner-outer"
+        ]
+      }
+    ]
+  },
+  {
     "task": "Preconditioners & Fast Multipole Methods",
     "options": [
       {

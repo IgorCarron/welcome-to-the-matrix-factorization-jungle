@@ -32,7 +32,7 @@ function spikeMarkup(){
     '<div class="slider"><label for="ratio">p / n = <b id="aspect"></b></label><input id="ratio" type="range" min="0.05" max="4" value="0.5" step="0.05"></div>'+
     '<div class="slider"><label for="spike">Spike β = <b id="strength"></b></label><input id="spike" type="range" min="0" max="4" value="2" step="0.05"></div>'+
     '<div id="limit" class="stats" aria-live="polite"></div>'+
-    '<details><summary>Model and threshold</summary><p>As p and n grow with p/n approaching γ, the noise edge is (1 + √γ)². Above β = √γ the top eigenvalue converges to (1 + β)(1 + γ/β). At or below that threshold it stays at the edge. Finite samples fluctuate around these limits.</p>'+external('https://jack.math.ncsu.edu/spike.pdf','Baik and Silverstein · Spiked covariance eigenvalues')+'</details></section>';
+    '<details><summary>Model and threshold</summary><p>As p and n grow with p/n approaching γ, the noise edge is (1 + √γ)². Above β = √γ the top eigenvalue converges to (1 + β)(1 + γ/β). At or below that threshold it stays at the edge. Finite samples fluctuate around these limits.</p>'+external('https://arxiv.org/abs/math/0408165','Baik and Silverstein · Spiked covariance eigenvalues')+'</details></section>';
 }
 function startSpike(){
   const ratio=$('#ratio'), spike=$('#spike');
@@ -73,11 +73,18 @@ function registerAgentTools(){
     }};
     try{Promise.resolve(registry.registerTool(def,{signal:controller.signal})).catch(e=>console.warn(e))}catch(e){console.warn(e)}
   };
+  const filters=Object.fromEntries(pcKeys.map(k=>['pc_'+k,{type:'string',enum:[...new Set(records.filter(r=>r.preconditioner).map(r=>r.preconditioner[k]))]}]));
   register('search_methods','Search the Advanced Matrix Factorization Jungle catalog by method, engineering problem, keywords or formula. Returns matching IDs in relevance order without changing the open page.',
-    {notation:scheme,query:{type:'string',minLength:1,maxLength:160},family:{type:'string',enum:Object.keys(families)}},['query'],({query,family,notation})=>{
+    {...filters,goal:{type:'string',enum:goals},notation:scheme,query:{type:'string',minLength:1,maxLength:160},family:{type:'string',enum:Object.keys(families)}},['query'],({query,family,notation,goal,...options})=>{
       if(typeof query!=='string'||!query.trim()||query.length>160||(family!==undefined&&(typeof family!=='string'||!Object.hasOwn(families,family))))throw Error('Provide a query and a valid optional family.');
-      const matches=findMethods({value:query,group:family,pool:records.map(m=>inNotation(m,notation))});
-      return {total:matches.length,results:matches.map(({id,short,name,family,formula,loss,known,unknown,roles,constraints,computed,symbols,notation,use})=>({id,short,name,family,formula,loss,known,unknown,roles,constraints,computed,symbols,notation,use}))};
+      if(goal!==undefined&&!goals.includes(goal))throw Error('Invalid objective.');
+      const pc={};
+      for(const [key,value] of Object.entries(options)){
+        if(!filters[key]?.enum.includes(value))throw Error('Invalid preconditioner filter.');
+        pc[key.slice(3)]=value;
+      }
+      const matches=findMethods({value:query,pc,goal,group:family,pool:records.map(m=>inNotation(m,notation))});
+      return {total:matches.length,results:matches.map(({id,short,name,family,formula,loss,known,unknown,roles,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,reference,citation})=>({id,short,name,family,formula,loss,known,unknown,roles,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,reference,citation}))};
     });
   register('get_methods','Read up to three Advanced Matrix Factorization Jungle methods for comparison. Includes knowns, unknowns, limitations, sources, and any scoped phase-transition evidence.',
     {notation:scheme,ids:{type:'array',items:{type:'string',enum:allIds},minItems:1,maxItems:3,uniqueItems:true}},['ids'],({ids,notation})=>{

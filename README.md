@@ -10,7 +10,16 @@ Open `#compressed-sensing` for a sparse vector example. Use `#compare=compressed
 
 Browse the seven families, search by formula or application, or use **Help me choose** to compare methods for a specific engineering problem. Try `#wiener-hopf` for the half-line example, `#lab` for an interactive truncated SVD and `#phases` for the spiked covariance model. The [long-form edition](archive.html) retains the original topic notes and figures.
 
+## Engineering topics
+
+Use [Matrices of functions](./#matrix-functions) for the interactive Toeplitz shift, Wiener–Hopf, Smith, Smith–McMillan and spectral factors. [Compare LDU, Wiener–Hopf and Smith](./#compare=ldu,wiener-hopf,smith) to see how triangularity, analyticity and divisibility differ.
+
+The [preconditioner explorer](./#preconditioners) filters by method family, system properties, matrix access, GPU execution pattern, setup cost and application cost. Performance labels are qualitative. The [Fast Multipole Methods](./#multipole) diagrams cover kernel evaluation, hierarchical compression and approximate inversion.
+
 ## For agents and maintainers
+
+- [Source index](credits.html) and [image metadata](credits.json) identify original authors, works, figures and publishers. Keep each caption paired with the specific source version. Unconfirmed files are linked only in the provenance section.
+- Every method has a citation and goals. In both notation modes render each entry of `constraint_lines` on its own line. Keep the plain `constraints` text for search.
 
 - [methods.json](methods.json) contains the searchable records and examples. Keep IDs stable for links and comparisons.
 - [schema.json](schema.json) describes the versioned catalog. A missing phase-transition entry means there is no scoped result recorded here.

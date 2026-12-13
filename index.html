@@ -56,19 +56,33 @@
 <p id="notationNote" hidden>In <b>A = DX</b>, D contains dictionary atoms and X their coefficients. Equality denotes the model. The loss measures fit. Additive, sensing and operator models keep their own forms.</p>
 <div class="topicRow" role="group" aria-label="Featured topics">
 <button class="chip" data-sensing>Compressed sensing</button>
-<button class="chip" data-fast>Preconditioners &amp; Fast Multipole Methods</button>
+<button class="chip" data-pc>Preconditioners</button>
+<button class="chip" data-multipole>Fast Multipole Methods</button>
+<button class="chip" data-functions>Matrices of functions</button>
 </div>
 <div class="families" id="families" role="group" aria-label="Methods by family or topic"></div>
-<div id="filters" hidden><a href="#guide" class="text-btn mobileGuide">Help me choose</a><label>Engineering task<select id="task"><option value="">All tasks</option></select></label><label>Sort by<select id="sort"><option value="">Common methods first</option><option value="az">Name A–Z</option><option value="family">Family</option></select></label>
+<div id="filters" hidden><a href="#guide" class="text-btn mobileGuide">Help me choose</a><label>Objective<select id="goal"><option value="">All objectives</option></select></label><label>Engineering task<select id="task"><option value="">All tasks</option></select></label><label>Sort by<select id="sort"><option value="">Common methods first</option><option value="az">Name A–Z</option><option value="family">Family</option></select></label>
 <label class="check"><input type="checkbox" id="phase">Phase transition</label>
 <label class="check"><input type="checkbox" id="examples">Code example</label>
 <button class="text-btn" data-reset>Reset all</button></div>
+<section id="pcPanel" hidden aria-labelledby="pcHeading">
+<div class="row"><h3 id="pcHeading">Preconditioner explorer</h3><button class="text-btn" data-reset>Show all methods</button></div>
+<p>For Ax = b, build a system M ≈ A that is easy to solve, or an operator B ≈ A⁻¹ that is easy to apply. Compare time to the same true residual.</p>
+<div id="pcFilters"></div>
+<div class="pcLinks"><button class="text-btn" data-pc-reset>Reset selection</button><a class="out" href="#compare=jacobi,icc,amg">Compare Jacobi, incomplete Cholesky &amp; AMG</a><a class="out" href="#multipole">Fast Multipole Methods →</a></div>
+<details><summary>How to read the filters</summary>
+<p><b>System</b> describes the case shown. General allows nonsymmetric systems. Symmetric positive definite refers to the input system. Check that the actual preconditioner preserves the properties your solver needs.</p>
+<p><b>Matrix access</b> describes setup. Matrix-free uses operator products, sometimes transpose products, bounds or a supplied basis. Extra structure means the algorithm needs data such as a diagonal, local blocks, geometry or a kernel. Select Explicit entries for methods that read matrix entries directly.</p>
+<p><b>GPU execution</b> describes parallelism in an application. A triangular sweep has sequential dependencies. Mixed methods combine parallel work and coordination. Actual GPU support depends on the software and hardware.</p>
+<p><b>Setup and application</b> are qualitative engineering estimates. Low includes scaling and simple sparse products. Moderate includes local factors, multiple products or cycles. High includes costly hierarchies, dense sketches and nested solves. Measure on your own matrix, including communication and setup reuse.</p>
+<p>See <a class="out" href="credits.html#preconditioning">sources and classification notes</a>.</p></details>
+</section>
 <div id="summary" hidden></div>
 <div id="results" class="results" aria-busy="true"><p>Loading methods…</p></div>
 <noscript><a href="methods.json">Method records</a> · <a href="archive.html">Read the original guide</a></noscript>
 </section>
 </main>
-<footer><div class="wrap row"><div><a class="brand" href="./"><img src="mark.svg" width="25" alt=""><span>The Advanced Matrix <span class="brand-line">Factorization <span class="jungle">Jungle</span></span></span></a><p>Curated by Igor Carron since 2011</p></div><div class="links"><a href="archive.html">Original edition</a><a href="#lab">SVD lab</a><a href="methods.json">JSON</a><a href="llms.txt">llms.txt</a><a href="https://github.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/issues/new/choose">Contribute</a><button class="icon" id="backTop" aria-label="Back to top"><i data-icon="up"></i></button></div></div></footer>
+<footer><div class="wrap row"><div><a class="brand" href="./"><img src="mark.svg" width="25" alt=""><span>The Advanced Matrix <span class="brand-line">Factorization <span class="jungle">Jungle</span></span></span></a><p>Curated by Igor Carron since 2011</p></div><div class="links"><a href="archive.html">Original edition</a><a href="credits.html">Sources &amp; credits</a><a href="#lab">SVD lab</a><a href="methods.json">JSON</a><a href="llms.txt">llms.txt</a><a href="https://github.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/issues/new/choose">Contribute</a><button class="icon" id="backTop" aria-label="Back to top"><i data-icon="up"></i></button></div></div></footer>
 <aside id="tray" hidden aria-label="Selected methods"></aside>
 <dialog id="dialog" aria-labelledby="modalHeading"><div id="panel"></div></dialog>
 <div id="toast" role="status" hidden></div>

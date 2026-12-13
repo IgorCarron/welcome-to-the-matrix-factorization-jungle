@@ -4,7 +4,7 @@
 
 ## Catalog
 
-- [Methods](./methods.json) — Version 1.3, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 1.4, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
@@ -24,6 +24,20 @@
 
 Standard records use each method’s usual symbols. For the original comparison convention merge the optional dx object over the base record. Use ./?notation=dx#catalog or ./?notation=dx#compare=svd,nmf,dictionary-learning for the same view in a browser. Both WebMCP tools accept notation set to standard or dx. The unknown field lists variables. Use roles to explain each symbol inline, including the requested number r of components in PCA. Resolve figures[].src relative to this guide. See constraints for their restrictions, computed for dependent outputs and symbols for definitions. The form names the model. A fitted product need not reproduce the observations exactly. Loss may be a diagnostic residual. Use objective for the actual optimization problem.
 
-## Preconditioners & Fast Multipole Methods
+## Matrices of functions
 
-Use ./#fast-solvers or filter by resource_group equal to fast-solvers. The method IDs are fmm, ifmm, ilu, icc, block-jacobi, spai, h-matrix, h2, hss and butterfly. Use fmm to evaluate a kernel and ifmm for an approximate solve. See ./archive.html#fast-solvers for the original figures and references.
+Use ./#matrix-functions or search_methods with query "matrices of functions". Sort records with function_order in ascending order. For half-line operators use wiener-hopf and polynomial-wh. Compare with ldu, smith and smith-mcmillan. For spectra use fejer-riesz and spectral-factorization. For transfer matrices consider inner-outer, coprime and blaschke-potapov. The toeplitz object gives the indexing convention and orientation. For T(G)[i,j] = A[i-j], exterior powers give block upper triangular entries and interior powers give block lower triangular entries. Keep the order and shift indices.
+
+## Preconditioners
+
+Use ./#preconditioners or query "preconditioners". The optional preconditioner object has group, system, access, gpu, setup, apply, build, action and order. The first six map to WebMCP filters prefixed by pc_ such as pc_access. For example, {"query":"preconditioners","pc_access":"Matrix-free","pc_setup":"Low"}. Cost tiers and parallelism classify the listed variant qualitatively. Treat them as estimates. Check actual library support, null spaces, operator access, residual and setup amortization. Matrix-free can still require transpose products or a supplied coarse basis.
+
+The goals array supports multiple objectives among Factorize, Invert, Precondition and Accelerate application. Invert includes inverse problems, approximate inverses and solves using factors. Use goal for an optional single objective. Present each item of constraint_lines on a separate line in either notation.
+
+## Attribution
+
+Use citation with reference, software with implementation, and phase_citation with phase_transition.evidence. Some methods also supply sources. Preserve work, source and credit for every figure. See [image provenance](./credits.json) and the [source index](./credits.html). Items marked displayed=false have no confirmed author and are linked only for archival context.
+
+## Fast Multipole Methods and the original combined section
+
+Use ./#multipole for the illustrated topic. For the original combined selection use ./#fast-solvers or filter by resource_group equal to fast-solvers. The method IDs are fmm, ifmm, ilu, icc, block-jacobi, spai, h-matrix, h2, hss and butterfly. Use fmm to evaluate a kernel and ifmm for an approximate solve. See ./archive.html#fast-solvers for the original figures and references.
