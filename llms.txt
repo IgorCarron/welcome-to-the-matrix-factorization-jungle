@@ -1,4 +1,4 @@
-# Matrix Jungle
+# The Advanced Matrix Factorization Jungle
 
 > Igor Carron’s engineering guide to advanced matrix factorization. Resolve the links below relative to this file. No JavaScript or API key is required to parse the files.
 

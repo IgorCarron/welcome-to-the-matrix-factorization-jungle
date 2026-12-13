@@ -288,7 +288,7 @@ function showAgents(){
 function showReferences(){
   const keys=Object.keys(resources).filter(k=>resources[k].items.length);
   const count=keys.reduce((s,k)=>s+resources[k].items.length,0);
-  modal('References','Matrix Jungle · Since 2011','<p class="lead">Search '+count+' paper and software entries from Igor Carron’s collection. Each method also has a primary reference in the explorer.</p>'+
+  modal('References','The Advanced Matrix Factorization Jungle · Since 2011','<p class="lead">Search '+count+' paper and software entries from Igor Carron’s collection. Each method also has a primary reference in the explorer.</p>'+
     '<div class="actions"><a class="btn" href="archive.html">Original edition</a><a class="btn" href="archive.html#self-attention">Attention notes</a><a class="btn" href="https://github.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/issues/new/choose">Suggest a paper</a></div>'+
     '<div class="search">'+icon('search')+'<input type="search" placeholder="Search papers, code or languages…" id="refs" aria-label="Search references"></div><div id="reading"></div>');
   const load=()=>{
