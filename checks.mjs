@@ -1,0 +1,57 @@
+// Run from the repository root with Node 18 or newer.
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+const base = existsSync('dist/index.html') ? 'dist/' : '';
+const read = f => readFileSync(base + f, 'utf8');
+const data = f => JSON.parse(read(f + '.json'));
+const { methods } = data('methods');
+const ids = new Set(methods.map(m => m.id));
+assert.equal(ids.size, methods.length);
+const resources = data('resources');
+const required = data('schema').properties.methods.items.required;
+const archive = read('archive.html');
+for(const m of methods) {
+  for (const k of required) assert.ok(Object.hasOwn(m,k), m.id+' missing '+k);
+  if(m.resource_group) {
+    assert.ok(resources[m.resource_group]);
+    assert.ok(archive.includes('id="'+m.resource_group+'"'));
+  }
+  for(const u of [m.reference,m.implementation,m.phase_transition?.evidence].filter(Boolean)){
+    assert.equal(new URL(u).protocol,'https:');
+  }
+}
+for(const g of data('guide')) for(const r of g.options){
+  assert.ok(r.methods.length>=2&&r.methods.length<=3);
+  assert.ok(r.methods.every(id=>ids.has(id)));
+}
+const math = {};
+runInNewContext(read('rank.js').split('function paint(')[0], math);
+for(const A of [math.exampleMatrix(), [[4,0],[0,3]], [[1,2,3],[2,4,6]], [[1,2],[4,5],[0,3]]]){
+  const sv=math.decompose(A);
+  const norm=M=>Math.hypot(...M.flat());
+  for(let k=1;k<=sv.count;k++){
+    const {data:B,error}=sv.truncate(k);
+    const residual=norm(A.map((r,i)=>r.map((v,j)=>v-B[i][j])))/norm(A);
+    assert.ok(Math.abs(error-residual)<1e-10);
+    if(k===sv.count)assert.ok(residual<1e-10);
+  }
+}
+assert.equal(math.decompose([[4,0],[0,3]]).truncate(1).energy,64);
+const tools={};
+const mock={
+  document:{ modelContext:{registerTool:t=>{tools[t.name]=t}} },
+  window:{addEventListener(){}}, AbortController, console,
+  methods, byId:Object.fromEntries(methods.map(m=>[m.id,m])),
+  indexes:Object.fromEntries(methods.map(m=>[m.id,(m.name+' '+m.keywords).toLowerCase()]))
+};
+const app=read('app.js');
+runInNewContext(app.slice(app.indexOf('const families='),app.indexOf('const esc='))+
+  app.slice(app.indexOf('const plain='),app.indexOf('const color='))+
+  app.slice(app.indexOf('function findMethods'),app.indexOf('function render('))+
+  read('guide.js')+'\nregisterAgentTools();',mock);
+assert.equal((await tools.search_methods.execute({query:'Hopf Wiener'})).results[0].id,'wiener-hopf');
+assert.equal((await tools.get_methods.execute({ids:['wiener-hopf','svd']})).methods[1].id,'svd');
+await assert.rejects(tools.get_methods.execute({ids:['not-a-method']}));
+await assert.rejects(tools.search_methods.execute({query:'',unknown:true}));
+console.log('Catalog links, SVD reconstructions and mock agent calls passed.');

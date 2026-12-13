@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Matrix Jungle method catalog",
+  "type": "object",
+  "required": [
+    "version",
+    "methods"
+  ],
+  "properties": {
+    "version": {
+      "const": "1.0"
+    },
+    "methods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "short",
+          "name",
+          "family",
+          "formula",
+          "use",
+          "known",
+          "unknown",
+          "constraints",
+          "objective",
+          "check",
+          "task",
+          "keywords",
+          "reference",
+          "implementation",
+          "resource_group",
+          "phase_transition",
+          "example"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "short": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "family": {
+            "type": "string",
+            "minLength": 1
+          },
+          "formula": {
+            "type": "string",
+            "minLength": 1
+          },
+          "use": {
+            "type": "string",
+            "minLength": 1
+          },
+          "known": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unknown": {
+            "type": "string",
+            "minLength": 1
+          },
+          "constraints": {
+            "type": "string",
+            "minLength": 1
+          },
+          "objective": {
+            "type": "string",
+            "minLength": 1
+          },
+          "check": {
+            "type": "string",
+            "minLength": 1
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1
+          },
+          "keywords": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "format": "uri"
+          },
+          "implementation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resource_group": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phase_transition": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "evidence",
+                  "scope"
+                ],
+                "properties": {
+                  "evidence": {
+                    "type": "string",
+                    "minLength": 1,
+                    "format": "uri"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "example": {
+            "anyOf": [
+              {
+                "type": "object",
+                "required": [
+                  "language",
+                  "code"
+                ],
+                "properties": {
+                  "language": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "worked_example": {
+            "type": "object",
+            "required": [
+              "symbol",
+              "epsilon_zero",
+              "epsilon_nonzero",
+              "reference"
+            ],
+            "properties": {
+              "symbol": {
+                "type": "string",
+                "minLength": 1
+              },
+              "epsilon_zero": {
+                "type": "string",
+                "minLength": 1
+              },
+              "epsilon_nonzero": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "format": "uri"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,2013 @@
+{
+  "kmeans": {
+    "title": "Spectral Clustering & K-Means",
+    "items": [
+      {
+        "name": "K-Means++",
+        "description": "Arthur, Vassilvitskii — improved seeding",
+        "url": "https://theory.stanford.edu/~sergei/papers/kMeansPP-soda.pdf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Spectral Clustering",
+        "description": "Ng, Jordan, Weiss — paper",
+        "url": "https://papers.nips.cc/paper/2092-on-spectral-clustering-analysis-and-an-algorithm",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "sklearn.cluster.KMeans",
+        "description": "scikit-learn — KMeans(n_clusters=k)",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/cluster/_kmeans.py",
+        "more": [
+          "https://github.com/scikit-learn/scikit-learn"
+        ],
+        "languages": []
+      },
+      {
+        "name": "sklearn.cluster.SpectralClustering",
+        "description": "scikit-learn — graph Laplacian eigenvectors",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/cluster/_spectral.py",
+        "more": [
+          "https://github.com/scikit-learn/scikit-learn"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "subspace-clustering": {
+    "title": "Subspace Clustering",
+    "items": [
+      {
+        "name": "SSC",
+        "description": "Elhamifar, Vidal",
+        "url": "https://arxiv.org/abs/1203.1005",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "LRR",
+        "description": "Liu et al.",
+        "url": "https://arxiv.org/abs/1010.2955",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "LSR",
+        "description": "",
+        "url": "https://canyilu.github.io/publications/2012-ECCV-LSR.pdf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "SMCE",
+        "description": "Sparse Manifold",
+        "url": "https://papers.nips.cc/paper/2011/hash/fc490ca45c00b1249bbe3554a4fdf6fb-Abstract.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "LLE",
+        "description": "Local Linear Embedding",
+        "url": "https://www.science.org/doi/10.1126/science.290.5500.2323",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "SSC-ADMM",
+        "description": "JHU Vision Lab — Elhamifar official",
+        "url": "https://github.com/JHUVisionLab/SSC-using-ADMM",
+        "more": [
+          "http://www.vision.jhu.edu/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "SSC (Becker)",
+        "description": "S. Becker — proximal gradient + ADMM",
+        "url": "https://github.com/stephenbeckr/SSC",
+        "more": [
+          "http://amath.colorado.edu/faculty/becker/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "LRR (Python)",
+        "description": "port from G. Liu's MATLAB",
+        "url": "https://github.com/barbosaaob/lrr",
+        "more": [
+          "https://sites.google.com/site/guangaboratory/"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "nmf": {
+    "title": "Non-Negative Matrix Factorization (NMF)",
+    "items": [
+      {
+        "name": "SPAMS",
+        "description": "J. Mairal (Inria) et al.",
+        "url": "https://github.com/samuelstjean/spams-python",
+        "more": [
+          "https://lear.inrialpes.fr/people/mairal/",
+          "https://thoth.inrialpes.fr/people/mairal/spams/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "HALS",
+        "description": "Gillis, Glineur — Accelerated HALS",
+        "url": "https://arxiv.org/abs/1107.5194",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "ANLS-NMF",
+        "description": "Kim, Park",
+        "url": "https://epubs.siam.org/doi/10.1137/110821172",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "HotTopixx",
+        "description": "Bittorf, Recht, Ré, Tropp NeurIPS 2012",
+        "url": "https://proceedings.neurips.cc/paper/2012/hash/67e103b0761e60683e83c559be18d40c-Abstract.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Near-Separable NMF",
+        "description": "Gillis — robust LP-based",
+        "url": "https://arxiv.org/abs/1302.4385",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Itakura-Saito NMF",
+        "description": "Fevotte",
+        "url": "https://hal.science/hal-00945295",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "K-SVD",
+        "description": "Elad, Aharon",
+        "url": "https://ieeexplore.ieee.org/document/1710377",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Deep NMF",
+        "description": "Trigeorgis et al. CVPR 2014 — multi-layer",
+        "url": "https://ieeexplore.ieee.org/document/7472231",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "sklearn.decomposition.NMF",
+        "description": "scikit-learn — Lee & Seung multiplicative updates",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/decomposition/_nmf.py",
+        "more": [
+          "https://github.com/scikit-learn/scikit-learn"
+        ],
+        "languages": []
+      },
+      {
+        "name": "nmf (Python)",
+        "description": "MUR, ANLS, ADMM, AO-ADMM",
+        "url": "https://github.com/raleng/nmf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "nmflib",
+        "description": "Lee & Seung original KL + Euclidean",
+        "url": "https://github.com/audiofilter/nmflib",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "matrix-completion": {
+    "title": "Matrix Completion",
+    "items": [
+      {
+        "name": "SVT",
+        "description": "Cai, Candès, Shen",
+        "url": "https://arxiv.org/abs/0810.3286",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "TFOCS",
+        "description": "S. Becker, Candès, Grant",
+        "url": "https://github.com/cvxr/TFOCS",
+        "more": [
+          "http://amath.colorado.edu/faculty/becker/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "OptSpace",
+        "description": "Keshavan et al.",
+        "url": "https://arxiv.org/abs/0906.2027",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "LMaFit",
+        "description": "Wen, Yin, Zhang — nonlinear SOR",
+        "url": "https://lmafit.blogs.rice.edu/",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "GRASTA",
+        "description": "He et al. — Grassmannian streaming",
+        "url": "https://arxiv.org/abs/1109.3827",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "LRGeomCG",
+        "description": "Vandereycken",
+        "url": "https://epubs.siam.org/doi/10.1137/110845768",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Matrix ALPS",
+        "description": "Kyrillidis, Cevher 2012",
+        "url": "https://arxiv.org/abs/1203.3864",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "GROUSE",
+        "description": "Balzano, Nowak, Recht — rank-one updates",
+        "url": "https://arxiv.org/abs/1006.4046",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Jellyfish",
+        "description": "Recht, Ré VLDB 2013 — parallel SGD",
+        "url": "https://vldb.org/pvldb/vol6/p1062-recht.pdf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "BiG-AMP",
+        "description": "Parker et al.",
+        "url": "https://arxiv.org/abs/1310.2632",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "SVP",
+        "description": "Meka et al.",
+        "url": "https://arxiv.org/abs/0909.5457",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "RTRMC",
+        "description": "Boumal, Absil — Riemannian trust-region",
+        "url": "https://epubs.siam.org/doi/10.1137/110856897",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "IGMC",
+        "description": "Zhang & Chen ICLR 2020 — GNN inductive",
+        "url": "https://github.com/muhanzhang/IGMC",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "IMC-GAE",
+        "description": "2021 — Graph Autoencoder",
+        "url": "https://arxiv.org/abs/2108.11124",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "ScaledGD",
+        "description": "",
+        "url": "https://arxiv.org/abs/2005.08898",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Matrix-Completion-Methods",
+        "description": "SVT, SVP, TNNR-ADMM",
+        "url": "https://github.com/HauLiang/Matrix-Completion-Methods",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "MatrixCompletion.jl",
+        "description": "OptSpace, OR1MP, SVT",
+        "url": "https://github.com/bethandtownes/MatrixCompletion.jl",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "rpca": {
+    "title": "Robust PCA & Stable PCA",
+    "items": [
+      {
+        "name": "ALM / IALM",
+        "description": "Lin, Chen, Ma 2010",
+        "url": "https://arxiv.org/abs/1009.5055",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "ADMM",
+        "description": "Boyd et al. — Alternating Direction",
+        "url": "https://web.stanford.edu/~boyd/papers/admm_distr_stats.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "GoDec",
+        "description": "Zhou, Tao ICML 2011 — randomized BRP",
+        "url": "https://proceedings.mlr.press/v28/zhou13b.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "GoDec (Rust)",
+        "description": "Rust implementation",
+        "url": "https://github.com/IgorCarron/Algorithms/tree/master/godec",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "DECOLOR",
+        "description": "Zhou, Yang, Yu — contiguous outliers",
+        "url": "https://arxiv.org/abs/1109.0882",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "ReProCS",
+        "description": "Qiu, Vaswani — recursive robust PCA",
+        "url": "https://arxiv.org/abs/1106.3286",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "TGA",
+        "description": "Hauberg et al. CVPR 2014 — Grassmann averages",
+        "url": "https://openaccess.thecvf.com/content_cvpr_2014/html/Hauberg_Grassmann_Averages_for_2014_CVPR_paper.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "SpaRCS",
+        "description": "Waters et al. NeurIPS 2011",
+        "url": "https://proceedings.neurips.cc/paper/2011/hash/0ff8033cf9437c213ee13937b1c4c455-Abstract.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Bayesian RPCA",
+        "description": "Babacan et al. — sparse Bayesian learning",
+        "url": "https://arxiv.org/abs/1102.5288",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "GRASTA",
+        "description": "He et al. — Grassmannian streaming",
+        "url": "https://arxiv.org/abs/1109.3827",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Online RPCA",
+        "description": "Xiao et al. — change point detection",
+        "url": "https://arxiv.org/abs/1702.05698",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Streaming Outlier RPCA",
+        "description": "Diakonikolas et al. 2023 — near-linear",
+        "url": "https://arxiv.org/abs/2305.02544",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "History PCA",
+        "description": "streaming, parameter robust",
+        "url": "https://arxiv.org/abs/1802.05447",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "robust-pca",
+        "description": "Candès et al. ADMM implementation",
+        "url": "https://github.com/dganguli/robust-pca",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "RobustPCA (MATLAB)",
+        "description": "Candès, Wright PCP",
+        "url": "https://github.com/dlaptev/RobustPCA",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "lrslibrary",
+        "description": "A. Sobral — 100+ algorithms for video",
+        "url": "https://github.com/andrewssobral/lrslibrary",
+        "more": [
+          "https://github.com/andrewssobral"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "sparse-pca": {
+    "title": "Sparse PCA",
+    "items": [
+      {
+        "name": "SPAMS",
+        "description": "Mairal, Bach, Ponce — sparse modeling monograph",
+        "url": "https://arxiv.org/abs/1411.3230",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "DSPCA",
+        "description": "d'Aspremont et al. — SDP relaxation",
+        "url": "https://arxiv.org/abs/cs/0406021",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Optimal Sparse PCA",
+        "description": "d'Aspremont, Bach, El Ghaoui 2008",
+        "url": "https://arxiv.org/abs/0707.0705",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Truncated Power",
+        "description": "Yuan, Zhang — sparse eigenvalue",
+        "url": "https://arxiv.org/abs/1112.2679",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Structured Sparse PCA",
+        "description": "Jenatton, Obozinski, Bach AISTATS 2010",
+        "url": "https://arxiv.org/abs/0909.1440",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Sparse Functional PCA",
+        "description": "Allen, Weylandt — joint sparsity+smoothness",
+        "url": "https://arxiv.org/abs/1309.2895",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "sklearn.decomposition.SparsePCA",
+        "description": "scikit-learn — L1 penalty",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/decomposition/_sparse_pca.py",
+        "more": [
+          "https://github.com/scikit-learn/scikit-learn"
+        ],
+        "languages": []
+      },
+      {
+        "name": "spca",
+        "description": "Variable Projection — regular, randomized, robust",
+        "url": "https://github.com/erichson/spca",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "dictionary-learning": {
+    "title": "Dictionary Learning",
+    "items": [
+      {
+        "name": "SPAMS",
+        "description": "Mairal — online",
+        "url": "https://github.com/samuelstjean/spams-python",
+        "more": [
+          "https://lear.inrialpes.fr/people/mairal/",
+          "https://thoth.inrialpes.fr/people/mairal/spams/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "JL-SPCADL",
+        "description": "G. Madhuri, Atul Negi, Kaluri V. Rangarao — Implementation of JLSPCADL: Johnson-Lindenstrauss lemma based optimal projections for discriminative dictionary learning with Modified Supervised PCA",
+        "url": "https://arxiv.org/abs/2308.13991",
+        "more": [
+          "https://github.com/IgorCarron/Algorithms/tree/master/JLSPCADL_arxiv_2308_13991"
+        ],
+        "languages": []
+      },
+      {
+        "name": "K-SVD",
+        "description": "Elad, Aharon 2006",
+        "url": "https://ieeexplore.ieee.org/document/1710377",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Online DL",
+        "description": "Mairal, Bach, Ponce, Sapiro ICML 2009",
+        "url": "https://arxiv.org/abs/0908.0050",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "BPFA",
+        "description": "Zhou, Carin et al. — Beta Process",
+        "url": "https://ieeexplore.ieee.org/document/6065289",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "BiG-AMP",
+        "description": "Parker, Schniter, Cevher",
+        "url": "https://arxiv.org/abs/1310.2632",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Efficient Sparse Coding",
+        "description": "Honglak Lee et al. NeurIPS 2006",
+        "url": "https://papers.nips.cc/paper/2006/hash/2d71b2ae158c7c5912cc0bbde2bb9d95-Abstract.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "sklearn.decomposition.DictionaryLearning",
+        "description": "scikit-learn — online + batch",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/decomposition/_dict_learning.py",
+        "more": [
+          "https://github.com/scikit-learn/scikit-learn"
+        ],
+        "languages": []
+      },
+      {
+        "name": "sparselandtools",
+        "description": "F. Herzog — K-SVD, OMP, MP (archived)",
+        "url": "https://github.com/fubel/sparselandtools",
+        "more": [
+          "https://github.com/fubel"
+        ],
+        "languages": []
+      },
+      {
+        "name": "ksvd-sparse-dictionary",
+        "description": "K-SVD + OMP sensing",
+        "url": "https://github.com/syanga/ksvd-sparse-dictionary",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "K-SVD Toolbox",
+        "description": "M. Elad, Aharon original",
+        "url": "https://github.com/jbhuang0604/SelfSimSR/tree/master/Lib/KSVD",
+        "more": [
+          "https://elad.cs.technion.ac.il/"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "mmv": {
+    "title": "MMV & Compressive Sensing",
+    "items": [
+      {
+        "name": "SA-MUSIC",
+        "description": "Lee, Bresler — subspace-augmented",
+        "url": "https://arxiv.org/abs/1004.3071",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "CS-MUSIC",
+        "description": "Kim et al.",
+        "url": "https://ieeexplore.ieee.org/document/6034731",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "AMP-MMV",
+        "description": "Ziniel, Schniter — Bayesian AMP",
+        "url": "https://arxiv.org/abs/1111.5272",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "T-MSBL",
+        "description": "Zhang, Rao — temporal SBL",
+        "url": "https://arxiv.org/abs/1102.3949",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "REMBO",
+        "description": "Mishali, Eldar",
+        "url": "https://ieeexplore.ieee.org/document/4749291",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "EM-GM-AMP",
+        "description": "Vila, Schniter — Gaussian mixture",
+        "url": "https://arxiv.org/abs/1207.3107",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "AMP-Compressed-Sensing",
+        "description": "Krzakala et al. 2012 — Bayesian optimal",
+        "url": "https://github.com/IgorCarron/AMP-Compressed-Sensing",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "CoSaMP",
+        "description": "Needell, Tropp — iterative greedy",
+        "url": "https://arxiv.org/abs/0803.2392",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "IHT / NIHT",
+        "description": "Blumensath, Davies — hard thresholding",
+        "url": "https://arxiv.org/abs/0805.0510",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "CS-algorithms",
+        "description": "OMP, SP, IHT, CoSaMP, FISTA, ISTA",
+        "url": "https://github.com/Algorithm-and-Toolbox/CS-algorithms",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "sparse_recovery",
+        "description": "BP, OMP, nonnegative variants",
+        "url": "https://github.com/NLPrinceton/sparse_recovery",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "CS C & MATLAB",
+        "description": "OMP, AMP, IHT",
+        "url": "https://github.com/NeuroFan/Compressive_Sensing_C_and_MATLAB",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "ISTA-Net",
+        "description": "Deep unrolled ISTA (CVPR 2018)",
+        "url": "https://github.com/jianzhangcs/ISTA-Net-PyTorch",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Diff-OneBit",
+        "description": "Youming Chen, Zhaoqiang Liu — Implementation of Diff-OneBit algorithm for signal recovery under 1-bit quantization using diffusion model priors",
+        "url": "https://arxiv.org/abs/2511.12471v1",
+        "more": [
+          "https://github.com/IgorCarron/Algorithms/tree/master/Diff_OneBit_arxiv_2511_12471v1"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "bss-ica": {
+    "title": "Blind Source Separation / ICA",
+    "items": [
+      {
+        "name": "ICALab",
+        "description": "ICA Toolbox",
+        "url": "https://www.bsp.brain.riken.jp/ICALAB/",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "FastICA",
+        "description": "Hyvärinen",
+        "url": "https://www.cs.helsinki.fi/u/ahyvarin/papers/NN00new.pdf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "BLISS",
+        "description": "BSS software",
+        "url": "http://www.tsi.enst.fr/~cardoso/guidesepsou.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "DUET",
+        "description": "Sparse Component",
+        "url": "https://www.sciencedirect.com/science/article/pii/S0165168406001204",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "MISEP",
+        "description": "Mutual Information",
+        "url": "https://www.lx.it.pt/~mtf/MISEP_Toolbox.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "sklearn.decomposition.FastICA",
+        "description": "scikit-learn — Hyvärinen & Oja",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/decomposition/_fastica.py",
+        "more": [
+          "https://www.cs.helsinki.fi/u/ahyvarin/",
+          "https://github.com/scikit-learn/scikit-learn"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "autoencoders": {
+    "title": "Linear & Non-Linear Autoencoders",
+    "items": [
+      {
+        "name": "Deep Autoencoders",
+        "description": "Hinton & Salakhutdinov 2006",
+        "url": "https://www.cs.toronto.edu/~hinton/science.pdf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "VAE",
+        "description": "Kingma & Welling — variational",
+        "url": "https://arxiv.org/abs/1312.6114",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Denoising AE",
+        "description": "Vincent et al. — robust features",
+        "url": "https://arxiv.org/abs/1511.06406",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Sparse AE",
+        "description": "sparsity penalty on hidden units",
+        "url": "https://arxiv.org/abs/1312.5663",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "β-VAE",
+        "description": "Higgins et al. — disentangled",
+        "url": "https://arxiv.org/abs/1804.03599",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "VQ-VAE",
+        "description": "van den Oord et al. — discrete codes",
+        "url": "https://arxiv.org/abs/1711.00937",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "sklearn.decomposition.PCA",
+        "description": "scikit-learn — linear AE equivalent",
+        "url": "https://github.com/scikit-learn/scikit-learn/blob/main/sklearn/decomposition/_pca.py",
+        "more": [
+          "https://github.com/scikit-learn/scikit-learn"
+        ],
+        "languages": []
+      },
+      {
+        "name": "PyTorch VAE",
+        "description": "official example",
+        "url": "https://github.com/pytorch/examples/tree/main/vae",
+        "more": [
+          "https://github.com/pytorch/examples"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "self-attention": {
+    "title": "Self-Attention as an Input-Dependent Factorization",
+    "items": [
+      {
+        "name": "Attention Is All You Need",
+        "description": "Vaswani et al. 2017",
+        "url": "https://arxiv.org/abs/1706.03762",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "BERT",
+        "description": "Devlin et al. 2018 — bidirectional encoder and masked-token pretraining",
+        "url": "https://arxiv.org/abs/1810.04805",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "An Introduction to Transformers",
+        "description": "Turner, v6, 20 January 2026 — tokens-as-columns convention",
+        "url": "https://arxiv.org/abs/2304.10557v6",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "A Mathematical Framework for Transformer Circuits",
+        "description": "Elhage et al. 2021 — QK and OV circuits",
+        "url": "https://transformer-circuits.pub/2021/framework/index.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Low-Rank Bottleneck in Multi-head Attention",
+        "description": "Bhojanapalli, Yun, Rawat, Reddi, Kumar ICML 2020",
+        "url": "https://arxiv.org/abs/2002.07028",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Pure Attention Loses Rank Doubly Exponentially",
+        "description": "Dong, Cordonnier, Loukas ICML 2021",
+        "url": "https://arxiv.org/abs/2103.03404",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Phase Transition between Positional and Semantic Learning",
+        "description": "Cui, Behrens, Krzakala, Zdeborová NeurIPS 2024",
+        "url": "https://arxiv.org/abs/2402.03902",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "MQA",
+        "description": "Shazeer 2019 — one shared K, V",
+        "url": "https://arxiv.org/abs/1911.02150",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "GQA",
+        "description": "Ainslie et al. 2023 — grouped K, V",
+        "url": "https://arxiv.org/abs/2305.13245",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "DeepSeek-V2 / MLA",
+        "description": "DeepSeek-AI 2024 — low-rank joint KV compression, decoupled RoPE",
+        "url": "https://arxiv.org/abs/2405.04434",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "RoFormer / RoPE",
+        "description": "Su et al. 2021",
+        "url": "https://arxiv.org/abs/2104.09864",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Linformer",
+        "description": "Wang et al. 2020 — low-rank projection of the sequence dimension",
+        "url": "https://arxiv.org/abs/2006.04768",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Transformers are RNNs",
+        "description": "Katharopoulos et al. 2020 — linear attention",
+        "url": "https://arxiv.org/abs/2006.16236",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Performer",
+        "description": "Choromanski et al. 2020 — random features for the softmax kernel",
+        "url": "https://arxiv.org/abs/2009.14794",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "StreamingLLM",
+        "description": "Xiao et al. 2023 — attention sinks",
+        "url": "https://arxiv.org/abs/2309.17453",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Longformer",
+        "description": "Beltagy, Peters, Cohan 2020 — banded + global support",
+        "url": "https://arxiv.org/abs/2004.05150",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "FlashAttention",
+        "description": "Dao et al. 2022 — block-wise, IO-aware exact attention",
+        "url": "https://arxiv.org/abs/2205.14135",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "flash-attention",
+        "description": "Dao-AILab",
+        "url": "https://github.com/Dao-AILab/flash-attention",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "fast-transformers",
+        "description": "Idiap — linear attention",
+        "url": "https://github.com/idiap/fast-transformers",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "performer-pytorch",
+        "description": "lucidrains",
+        "url": "https://github.com/lucidrains/performer-pytorch",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "streaming-llm",
+        "description": "MIT Han Lab",
+        "url": "https://github.com/mit-han-lab/streaming-llm",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "DeepSeek-V2",
+        "description": "DeepSeek-AI",
+        "url": "https://github.com/deepseek-ai/DeepSeek-V2",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "lora": {
+    "title": "LoRA & Low-Rank Adaptation (LLMs)",
+    "items": [
+      {
+        "name": "LoRA",
+        "description": "Hu et al. 2021 — original paper",
+        "url": "https://arxiv.org/abs/2106.09685",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "QLoRA",
+        "description": "4-bit quantized + LoRA",
+        "url": "https://arxiv.org/abs/2305.14314",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "DoRA",
+        "description": "Weight-Decomposed Low-Rank ICML 2024",
+        "url": "https://arxiv.org/abs/2402.09353",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "AdaLoRA",
+        "description": "adaptive rank allocation",
+        "url": "https://arxiv.org/abs/2303.10512",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "PEFT",
+        "description": "HuggingFace library",
+        "url": "https://github.com/huggingface/peft",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "GaLore",
+        "description": "gradient low-rank projection",
+        "url": "https://arxiv.org/abs/2403.03507",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "LoftQ",
+        "description": "",
+        "url": "https://arxiv.org/abs/2310.08659",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "microsoft/LoRA",
+        "description": "Microsoft Research — pip install loralib",
+        "url": "https://github.com/microsoft/LoRA",
+        "more": [
+          "https://www.microsoft.com/en-us/research/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "LQ-LoRA",
+        "description": "Han Guo, Philip Greengard, Eric P. Xing et al. — Paper: LQ-LoRA: Low-rank Plus Quantized Matrix Decomposition for Efficient Language Model Finetuning",
+        "url": "https://arxiv.org/abs/2311.12023",
+        "more": [
+          "https://arxiv.org/search/?searchtype=author&query=Han%20Guo",
+          "https://arxiv.org/search/?searchtype=author&query=Philip%20Greengard",
+          "https://arxiv.org/search/?searchtype=author&query=Eric%20P.%20Xing",
+          "https://github.com/HanGuo97/lq-lora"
+        ],
+        "languages": []
+      },
+      {
+        "name": "DyLoRA",
+        "description": "Mojtaba Valipour, Mehdi Rezagholizadeh, Ivan Kobyzev et al. — Paper: DyLoRA: Parameter Efficient Tuning of Pre-trained Models using Dynamic Search-Free Low-Rank Adaptation",
+        "url": "https://arxiv.org/abs/2210.07558",
+        "more": [
+          "https://arxiv.org/search/?searchtype=author&query=Mojtaba%20Valipour",
+          "https://arxiv.org/search/?searchtype=author&query=Mehdi%20Rezagholizadeh",
+          "https://arxiv.org/search/?searchtype=author&query=Ivan%20Kobyzev",
+          "https://github.com/huawei-noah/KD-NLP/tree/main/DyLoRA"
+        ],
+        "languages": []
+      },
+      {
+        "name": "SoRA",
+        "description": "Ning Ding, Xingtai Lv, Qiaosen Wang et al. — Paper: Sparse Low-rank Adaptation of Pre-trained Language Models",
+        "url": "https://arxiv.org/abs/2311.11696",
+        "more": [
+          "https://arxiv.org/search/?searchtype=author&query=Ning%20Ding",
+          "https://arxiv.org/search/?searchtype=author&query=Xingtai%20Lv",
+          "https://arxiv.org/search/?searchtype=author&query=Qiaosen%20Wang"
+        ],
+        "languages": []
+      },
+      {
+        "name": "VeRA",
+        "description": "Dawid J. Kopiczko, Tijmen Blankevoort, Yuki M. Asano — Paper: VeRA: Vector-based Random Matrix Adaptation",
+        "url": "https://arxiv.org/abs/2310.11454",
+        "more": [
+          "https://arxiv.org/search/?searchtype=author&query=Dawid%20J.%20Kopiczko",
+          "https://arxiv.org/search/?searchtype=author&query=Tijmen%20Blankevoort",
+          "https://arxiv.org/search/?searchtype=author&query=Yuki%20M.%20Asano"
+        ],
+        "languages": []
+      },
+      {
+        "name": "MoSLoRA",
+        "description": "Taiqiang Wu, Jiahao Wang, Zhe Zhao et al. — Paper: Mixture-of-Subspaces in Low-Rank Adaptation",
+        "url": "https://arxiv.org/abs/2406.11909",
+        "more": [
+          "https://arxiv.org/search/?searchtype=author&query=Taiqiang%20Wu",
+          "https://arxiv.org/search/?searchtype=author&query=Jiahao%20Wang",
+          "https://arxiv.org/search/?searchtype=author&query=Zhe%20Zhao"
+        ],
+        "languages": []
+      },
+      {
+        "name": "Intrinsic Dimension Fine-tuning",
+        "description": "Armen Aghajanyan, Luke Zettlemoyer, Sonal Gupta — Paper: Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning",
+        "url": "https://arxiv.org/abs/2012.13255",
+        "more": [
+          "https://arxiv.org/search/?searchtype=author&query=Armen%20Aghajanyan",
+          "https://arxiv.org/search/?searchtype=author&query=Luke%20Zettlemoyer",
+          "https://arxiv.org/search/?searchtype=author&query=Sonal%20Gupta"
+        ],
+        "languages": []
+      },
+      {
+        "name": "COMPACTER",
+        "description": "Rabeeh Karimi Mahabadi, James Henderson, Sebastian Ruder — Paper: Compacter: Efficient Low-Rank Hypercomplex Adapter Layers",
+        "url": "https://arxiv.org/abs/2106.04647",
+        "more": [
+          "https://arxiv.org/search/?searchtype=author&query=Rabeeh%20Karimi%20Mahabadi",
+          "https://arxiv.org/search/?searchtype=author&query=James%20Henderson",
+          "https://arxiv.org/search/?searchtype=author&query=Sebastian%20Ruder",
+          "https://github.com/rabeehk/compacter"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "tensor": {
+    "title": "Tensor Decomposition & Tensor Networks",
+    "items": [
+      {
+        "name": "CP/PARAFAC",
+        "description": "rank-1 sum decomposition",
+        "url": "https://epubs.siam.org/doi/10.1137/07070111X",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Tucker",
+        "description": "core tensor + factor matrices",
+        "url": "https://epubs.siam.org/doi/10.1137/S0895479898346995",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Tensor Train (TT)",
+        "description": "Oseledets 2011 — linear chain",
+        "url": "https://epubs.siam.org/doi/10.1137/090752286",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Tensor Ring (TR)",
+        "description": "Zhao et al. 2016 — circular",
+        "url": "https://arxiv.org/abs/1606.05535",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Tensor Wheel (TW)",
+        "description": "SIAM 2024 — randomized",
+        "url": "https://epubs.siam.org/doi/10.1137/23M1583934",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Hierarchical Tucker",
+        "description": "tree-structured",
+        "url": "https://epubs.siam.org/doi/10.1137/090764189",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "TT-Toolbox",
+        "description": "I. Oseledets (Skoltech)",
+        "url": "https://github.com/oseledets/TT-Toolbox",
+        "more": [
+          "https://oseledets.github.io/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "TensorLy",
+        "description": "J. Kossaifi et al. — NumPy/PyTorch/JAX",
+        "url": "https://github.com/tensorly/tensorly",
+        "more": [
+          "http://jeankossaifi.com/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "TensorLy-Torch",
+        "description": "deep tensor networks",
+        "url": "https://github.com/tensorly/torch",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Tensorlab",
+        "description": "Vervliet et al. (KU Leuven)",
+        "url": "https://www.tensorlab.net/",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "NTFLAB",
+        "description": "Nonnegative Tensor",
+        "url": "https://www.bsp.brain.riken.jp/ICALAB/NTFLAB/",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Fast NTF",
+        "description": "Kim, Park",
+        "url": "https://www.cc.gatech.edu/~hpark/software/nmf-nnma.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "t3f",
+        "description": "Novikov, Oseledets et al. — TensorFlow TT",
+        "url": "https://github.com/Bihaqo/t3f",
+        "more": [
+          "https://oseledets.github.io/"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "recommender": {
+    "title": "Recommender Systems & Neural MF",
+    "items": [
+      {
+        "name": "ALS",
+        "description": "Alternating Least Squares — classic",
+        "url": "https://dl.acm.org/doi/10.1109/MC.2009.263",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "WRMF",
+        "description": "Hu, Koren, Volinsky 2008 — implicit",
+        "url": "http://yifanhu.net/PUB/cf.pdf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "BPR",
+        "description": "Rendle et al. 2009 — pairwise ranking",
+        "url": "https://arxiv.org/abs/1205.2618",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "NCF / NeuMF",
+        "description": "He et al. 2017 — MLP + GMF",
+        "url": "https://arxiv.org/abs/1708.05031",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "LightFM",
+        "description": "Lyst — hybrid factorization",
+        "url": "https://github.com/lyst/lightfm",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Implicit",
+        "description": "B. Frederickson — GPU ALS/BPR",
+        "url": "https://github.com/benfred/implicit",
+        "more": [
+          "https://www.benfrederickson.com/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "Surprise",
+        "description": "N. Hug — scikit-surprise",
+        "url": "https://github.com/NicolasHug/Surprise",
+        "more": [
+          "https://nicolas-hug.com/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "NeuMF++",
+        "description": "",
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10973760/",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "IGMC",
+        "description": "GNN-based inductive",
+        "url": "https://arxiv.org/abs/1904.12058",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "RecBole",
+        "description": "RUC AI Box — 94 algorithms",
+        "url": "https://github.com/RUCAIBox/RecBole",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "graph-matching": {
+    "title": "Graph Matching",
+    "items": [
+      {
+        "name": "FAQ",
+        "description": "Vogelstein et al. — Fast Approximate QAP",
+        "url": "https://arxiv.org/abs/1112.5507",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "GRAMPA",
+        "description": "Fan et al. — spectral graph matching",
+        "url": "https://arxiv.org/abs/1907.08880",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "SGM",
+        "description": "",
+        "url": "https://arxiv.org/abs/1209.0367",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Erdös-Rényi Phase Transition",
+        "description": "",
+        "url": "https://arxiv.org/abs/2102.00082",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "gen-mf": {
+    "title": "Generalized Matrix Factorization",
+    "items": [
+      {
+        "name": "Weighted Low-Rank",
+        "description": "",
+        "url": "https://arxiv.org/abs/2406.02431",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Weighted MC",
+        "description": "",
+        "url": "https://arxiv.org/abs/2203.16446",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "archetypal": {
+    "title": "Archetypal Analysis",
+    "items": [
+      {
+        "name": "SPAMS Archetypal",
+        "description": "Mairal et al.",
+        "url": "https://arxiv.org/abs/1411.3230",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Original AA",
+        "description": "Cutler, Breiman 1994",
+        "url": "https://www.jstor.org/stable/1269949",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Robust AA",
+        "description": "Chen, Mairal et al. 2014 — outlier handling",
+        "url": "https://arxiv.org/abs/1405.6472",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "py_pcha",
+        "description": "U. Aslak — Principal Convex Hull Analysis",
+        "url": "https://github.com/ulfaslak/py_pcha",
+        "more": [
+          "https://ulfaslak.com/"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "binary-mf": {
+    "title": "Binary Matrix Factorization",
+    "items": [
+      {
+        "name": "Binary Components",
+        "description": "M. Slawski, M. Hein, P. Lutsik — NeurIPS 2013",
+        "url": "https://arxiv.org/abs/1401.6024",
+        "more": [
+          "https://sites.google.com/view/mslawski/home",
+          "https://www.ml.uni-saarland.de/people/hein.htm"
+        ],
+        "languages": []
+      },
+      {
+        "name": "binary_matrix_factorization",
+        "description": "Python implementation",
+        "url": "https://github.com/IgorCarron/Binary-Matrix-Factorization",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "MeDeCom",
+        "description": "DNA methylation deconvolution (Lutsik et al. 2017)",
+        "url": "https://doi.org/10.1186/s12859-019-2865-6",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Boolean MF",
+        "description": "",
+        "url": "https://arxiv.org/abs/2012.03127",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "PROXIMUS",
+        "description": "Koyutürk, Grama — recursive binary partitioning",
+        "url": "https://www.cs.rpi.edu/~zaki/PaperDir/SDM07.pdf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Kronecker Product Factorization",
+        "description": "Yannis Voet, Leonardo De Novellis — Implementation of algorithms for identifying all possible Kronecker product factorizations of binary matrices, including decomposition graph visualization and applications to sparse matrix analysis.",
+        "url": "https://arxiv.org/abs/2510.25292",
+        "more": [
+          "https://github.com/YannisVoet/Kronecker",
+          "https://github.com/IgorCarron/Algorithms/tree/master/Kronecker_Product_Factorization_arxiv_2510_25292"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "mcs": {
+    "title": "Matrix Compressive Sensing (MCS)",
+    "items": [
+      {
+        "name": "Nuclear Norm Min",
+        "description": "Recht, Fazel, Parrilo 2007",
+        "url": "https://arxiv.org/abs/0706.4138",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Matrix ALPS",
+        "description": "Kyrillidis, Cevher 2012",
+        "url": "https://arxiv.org/abs/1203.3864",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "SVP",
+        "description": "Jain, Meka, Dhillon 2009",
+        "url": "https://arxiv.org/abs/0909.5457",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "ADMiRA",
+        "description": "Lee, Bresler 2009",
+        "url": "https://arxiv.org/abs/0905.0044",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "spcp": {
+    "title": "SPCP / Noisy Robust PCA",
+    "items": [
+      {
+        "name": "SPCP",
+        "description": "Zhou et al. — stable PCP",
+        "url": "https://arxiv.org/abs/1001.2363",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Noisy RPCA",
+        "description": "Agarwal, Negahban, Wainwright 2011",
+        "url": "https://arxiv.org/abs/1102.4807",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "GoDec+",
+        "description": "Zhou, Tao 2013",
+        "url": "https://arxiv.org/abs/1309.0302",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "kernel": {
+    "title": "Kernel Factorizations",
+    "items": [
+      {
+        "name": "Nyström",
+        "description": "Williams, Seeger 2001",
+        "url": "https://papers.nips.cc/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Random Features",
+        "description": "Rahimi, Recht NIPS 2007",
+        "url": "https://proceedings.neurips.cc/paper/2007/hash/013a006f03dbc5392effeb8f18fda755-Abstract.html",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Kernel PCA",
+        "description": "Schölkopf, Smola, Müller 1998",
+        "url": "https://www.mlpack.org/papers/kpca.pdf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "FastFood",
+        "description": "Le, Sarlos, Smola 2013",
+        "url": "https://arxiv.org/abs/1408.3060",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Recursive Nyström",
+        "description": "Musco, Musco 2017",
+        "url": "https://arxiv.org/abs/1605.07583",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "CERF",
+        "description": "Jianqiao Wangni, Jingwei Zhuo, Jun Zhu — Paper: Learning Random Fourier Features by Hybrid Constrained Optimization",
+        "url": "https://arxiv.org/abs/1712.02527v1",
+        "more": [
+          "https://arxiv.org/search/?searchtype=author&query=Jianqiao%20Wangni",
+          "https://arxiv.org/search/?searchtype=author&query=Jingwei%20Zhuo",
+          "https://arxiv.org/search/?searchtype=author&query=Jun%20Zhu"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "nonconvex": {
+    "title": "Non-Convex Optimization & Implicit Regularization",
+    "items": [
+      {
+        "name": "Scaled GD (ScaledGD)",
+        "description": "",
+        "url": "https://arxiv.org/abs/2005.08898",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Wirtinger Flow",
+        "description": "Candès et al. 2015 — phase retrieval",
+        "url": "https://arxiv.org/abs/1407.1065",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Reshaped WF",
+        "description": "O(n) sample complexity",
+        "url": "https://arxiv.org/abs/1605.07719",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Burer-Monteiro",
+        "description": "SDP via X=RRT, no spurious minima when r≳√d",
+        "url": "https://arxiv.org/abs/1804.02008",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Riemannian GD",
+        "description": "",
+        "url": "https://arxiv.org/abs/1511.01562",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Alternating Minimization",
+        "description": "provable guarantees post-2015",
+        "url": "https://arxiv.org/abs/1312.0925",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Deep MF Implicit Bias",
+        "description": "rank regularization grows with depth",
+        "url": "https://arxiv.org/abs/1705.09280",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "randnla": {
+    "title": "Randomized Algorithms & Sketching (RandNLA)",
+    "items": [
+      {
+        "name": "Randomized SVD",
+        "description": "Halko, Martinsson, Tropp 2011",
+        "url": "https://arxiv.org/abs/0909.4061",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Frequent Directions",
+        "description": "",
+        "url": "https://arxiv.org/abs/1501.01711",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Sparse JL",
+        "description": "Kane, Nelson 2014",
+        "url": "https://arxiv.org/abs/1012.1577",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "CountSketch",
+        "description": "Clarkson, Woodruff 2017",
+        "url": "https://arxiv.org/abs/1411.4357",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Sketching Survey",
+        "description": "Woodruff 2014",
+        "url": "https://arxiv.org/abs/1609.00048",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "τ-GRA",
+        "description": "Pettie, Wang 2022 — HyperLogLog/PCSA estimators",
+        "url": "https://arxiv.org/abs/2208.10578",
+        "more": [
+          "https://github.com/IgorCarron/Algorithms/tree/master/Tau_GRA_Cardinality_Estimator_arxiv_2208_10578v1"
+        ],
+        "languages": []
+      },
+      {
+        "name": "Improved Compressed Counting",
+        "description": "Ping Li — Implementation of the optimal power estimator for Compressed Counting algorithm to estimate frequency moments and Shannon entropy of data streams",
+        "url": "https://arxiv.org/abs/1205.2632v1",
+        "more": [
+          "https://github.com/IgorCarron/Algorithms/tree/master/Improved_Compressed_Counting_arxiv_1205_2632v1"
+        ],
+        "languages": []
+      }
+    ]
+  },
+  "online": {
+    "title": "Other & Online SVD",
+    "items": [
+      {
+        "name": "RASL",
+        "description": "Batch Alignment",
+        "url": "https://people.eecs.berkeley.edu/~yima/psfile/RASL_PAMI.pdf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "TILT",
+        "description": "Low-rank Textures",
+        "url": "https://arxiv.org/abs/1012.3216",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "BMF",
+        "description": "Miettinen et al. TKDE 2008",
+        "url": "https://ieeexplore.ieee.org/document/4358477",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Archetypal",
+        "description": "SPAMS v2.5",
+        "url": "https://arxiv.org/abs/1411.3230",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "PROPACK",
+        "description": "Lanczos SVD",
+        "url": "http://sun.stanford.edu/~rmunk/PROPACK/",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "BLWS",
+        "description": "Block Lanczos",
+        "url": "https://epubs.siam.org/doi/10.1137/S1064827500372973",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Oja's Algorithm",
+        "description": "J. Math. Biol. 1982",
+        "url": "https://link.springer.com/article/10.1007/BF00275687",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "modern": {
+    "title": "Modern Themes (2015–2024)",
+    "items": []
+  },
+  "gaps": {
+    "title": "Computational-Statistical Gaps",
+    "items": [
+      {
+        "name": "Berthet-Rigollet 2013",
+        "description": "planted clique reduction for sparse PCA",
+        "url": "https://arxiv.org/abs/1304.0828",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Statistical Query Lower Bounds",
+        "description": "Feldman et al. 2012",
+        "url": "https://arxiv.org/abs/1201.1214",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Low-Degree Polynomials",
+        "description": "Hopkins et al. FOCS 2017",
+        "url": "https://arxiv.org/abs/1710.05017",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Sum-of-Squares Hierarchy",
+        "description": "Meka, Potechin, Wigderson 2015",
+        "url": "https://arxiv.org/abs/1503.06447",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Tensor PCA",
+        "description": "Richard, Montanari 2014",
+        "url": "https://arxiv.org/abs/1411.1076",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Community Detection",
+        "description": "Abbe survey 2017",
+        "url": "https://arxiv.org/abs/1703.10146",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "amp": {
+    "title": "Approximate Message Passing (AMP)",
+    "items": [
+      {
+        "name": "GAMP",
+        "description": "Generalized AMP — Rangan",
+        "url": "https://arxiv.org/abs/1010.5141",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "BiG-AMP",
+        "description": "Bilinear GAMP for matrix factorization",
+        "url": "https://arxiv.org/abs/1310.2632",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Low-RAMP",
+        "description": "Lesieur, Krzakala, Zdeborová 2017",
+        "url": "https://arxiv.org/abs/1701.00858",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "BiG-VAMP",
+        "description": "Vector AMP for matrix problems",
+        "url": "https://github.com/makrout/BiG-VAMP",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "VAMP",
+        "description": "Vector AMP — Rangan, Fletcher",
+        "url": "https://arxiv.org/abs/1612.01186",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Spectral + AMP",
+        "description": "Spectral init + AMP refinement",
+        "url": "https://arxiv.org/abs/1701.00858",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "randnla-2": {
+    "title": "Randomized Algorithms & Sketching (RandNLA)",
+    "items": [
+      {
+        "name": "Frequent Directions",
+        "description": "",
+        "url": "https://arxiv.org/abs/1501.01711",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "CountSketch",
+        "description": "sparse projection, GPU-friendly",
+        "url": "https://arxiv.org/abs/1411.4357",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "SRHT",
+        "description": "Subsampled Randomized Hadamard",
+        "url": "https://arxiv.org/abs/0909.4061",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Randomized SVD",
+        "description": "Halko, Martinsson, Tropp 2011",
+        "url": "https://arxiv.org/abs/0909.4061",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Randomized LU",
+        "description": "Shabat, Shmueli, Averbuch 2013",
+        "url": "https://arxiv.org/abs/1310.7202",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "gensim",
+        "description": "R. Řehůřek (RARE Technologies)",
+        "url": "https://github.com/piskvorky/gensim",
+        "more": [
+          "https://radimrehurek.com/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "BLENDENPIK",
+        "description": "Avron, Maymounkov, Toledo",
+        "url": "https://epubs.siam.org/doi/10.1137/090767911",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Redsvd",
+        "description": "Okanohara — Randomized SVD",
+        "url": "https://github.com/ntessore/redsvd",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Random Kitchen Sinks",
+        "description": "FastFood — Le, Sarlos, Smola",
+        "url": "https://arxiv.org/abs/1408.3060",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Multisketching",
+        "description": "Higgins 2025 — CountSketch + Gaussian, 77% faster",
+        "url": "https://arxiv.org/abs/2508.14209",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "platforms": {
+    "title": "Frameworks & Platforms",
+    "items": [
+      {
+        "name": "scikit-learn",
+        "description": "NMF, TruncatedSVD, PCA",
+        "url": "https://github.com/scikit-learn/scikit-learn",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "cuML (RAPIDS)",
+        "description": "GPU-accelerated, 10-50× speedup",
+        "url": "https://github.com/rapidsai/cuml",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "TensorLy",
+        "description": "tensor decomposition, multi-backend",
+        "url": "https://github.com/tensorly/tensorly",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "PyTorch / JAX",
+        "description": "differentiable linalg, autograd",
+        "url": "https://github.com/pytorch/pytorch",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "SPAMS",
+        "description": "Sparse Modeling",
+        "url": "https://github.com/samuelstjean/spams-python",
+        "more": [
+          "https://thoth.inrialpes.fr/people/mairal/spams/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "TFOCS",
+        "description": "S. Becker, Candès",
+        "url": "https://github.com/cvxr/TFOCS",
+        "more": [
+          "http://amath.colorado.edu/faculty/becker/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "Implicit",
+        "description": "GPU recommenders (ALS, BPR)",
+        "url": "https://github.com/benfred/implicit",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "PEFT",
+        "description": "HuggingFace LoRA/adapters",
+        "url": "https://github.com/huggingface/peft",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Manopt",
+        "description": "manifold optimization",
+        "url": "https://github.com/pymanopt/pymanopt",
+        "more": [
+          "https://www.manopt.org/"
+        ],
+        "languages": []
+      },
+      {
+        "name": "cvxpy",
+        "description": "convex optimization",
+        "url": "https://github.com/cvxpy/cvxpy",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "NMF package",
+        "description": "CRAN",
+        "url": "https://cran.r-project.org/web/packages/NMF/",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Dask-ML",
+        "description": "distributed, out-of-core",
+        "url": "https://github.com/dask/dask-ml",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "fast-solvers": {
+    "title": "Preconditioners & Fast Multipole Methods",
+    "items": [
+      {
+        "name": "Inverse FMM",
+        "description": "Coulier, Pouransari, Darve — fast approximate direct solver as preconditioner",
+        "url": "https://arxiv.org/abs/1508.01835",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "FMM Tutorial",
+        "description": "Martinsson — Fast algorithms in scientific computing",
+        "url": "https://users.oden.utexas.edu/~pgm/Teaching/2022_fast_algorithms/2022_04_M397C_fmm.pdf",
+        "more": [],
+        "languages": []
+      },
+      {
+        "name": "Fast Direct Solvers",
+        "description": "Martinsson, O'Neil — survey on hierarchical factorizations",
+        "url": "https://arxiv.org/abs/2511.07773",
+        "more": [],
+        "languages": []
+      }
+    ]
+  },
+  "phase-atlas": {
+    "title": "Phase Transition Atlas (2020s Framing)",
+    "items": []
+  }
+}

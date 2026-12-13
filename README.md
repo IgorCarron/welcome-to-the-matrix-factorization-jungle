@@ -2,10 +2,21 @@
 
 ## [View the Live Page](https://igorcarron.github.io/welcome-to-the-matrix-factorization-jungle/)
 
-<p align="center">
-  <img src="images/screenshotpage1.png" width="45%" alt="Matrix Factorization Jungle Overview">
-  <img src="images/screenshotpage2.png" width="45%" alt="Quick Reference Table">
-</p>
+## Method explorer
+
+Browse the seven families, search by formula or application, or use **Help me choose** to compare methods for a specific engineering problem. Try `#wiener-hopf` for the half-line example, `#lab` for an interactive truncated SVD and `#phases` for the spiked covariance model. The [long-form edition](archive.html) retains the original topic notes and figures.
+
+## For agents and maintainers
+
+- [methods.json](methods.json) contains the searchable records and examples. Keep IDs stable for links and comparisons.
+- [schema.json](schema.json) describes the versioned catalog. A missing phase-transition entry means there is no scoped result recorded here.
+- [guide.json](guide.json) maps observations and goals to shortlists with explicit assumptions.
+- [resources.json](resources.json) holds historical links grouped by topic. The catalog points to groups via `resource_group`.
+- [llms.txt](llms.txt) explains retrieval. In compatible browsers the page registers read-only WebMCP tools `search_methods` and `get_methods`.
+
+The site runs directly from GitHub Pages with relative URLs and no build step. For local testing, run `python3 -m http.server 8000` from the directory containing `index.html`. Run `node checks.mjs` to validate references between data files, examples of numerical reconstruction, and the read-only tool handlers. This uses a mock registry and does not check browser support.
+
+### Background
 
 A comprehensive, living document on state-of-the-art matrix factorization algorithms, implementations, and phase transitions.
 
@@ -35,4 +46,4 @@ Know of a decomposition or factorization technique or an implementation or a pha
 
 This page was originally compiled by [Igor Carron](https://nuit-blanche.blogspot.com) | First announced on Nuit Blanche in August 2011
 
-Continuously updated - Last revision: January 2026
+

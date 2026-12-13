@@ -1,0 +1,183 @@
+[
+  {
+    "task": "Solve a linear system",
+    "options": [
+      {
+        "condition": "Symmetric and positive definite",
+        "reason": "Cholesky uses symmetry and needs one triangular factor. If a positive pivot fails, investigate scaling or indefiniteness before switching to LDLᵀ.",
+        "methods": [
+          "cholesky",
+          "ldl"
+        ]
+      },
+      {
+        "condition": "Symmetric with both signs of curvature",
+        "reason": "Pivoted LDLᵀ preserves symmetry and exposes inertia. Pivoted LU is an alternative if you do not need that structure.",
+        "methods": [
+          "ldl",
+          "lu"
+        ]
+      },
+      {
+        "condition": "Tall and possibly rank deficient",
+        "reason": "Use QR for a well-conditioned full-rank least-squares fit. Try pivoted QR to flag dependent columns or SVD to inspect small singular values.",
+        "methods": [
+          "qr",
+          "rrqr",
+          "svd"
+        ]
+      },
+      {
+        "condition": "Large and sparse",
+        "reason": "Use a sparse direct solver if fill fits in memory. Otherwise test incomplete LU as a preconditioner and measure iteration counts.",
+        "methods": [
+          "lu",
+          "ilu"
+        ]
+      }
+    ]
+  },
+  {
+    "task": "Separate signal from noise",
+    "options": [
+      {
+        "condition": "Sparse outliers on a low-rank background",
+        "reason": "Try robust PCA for isolated, large errors. Choose stable pursuit when even the clean entries contain noise.",
+        "methods": [
+          "rpca",
+          "spcp"
+        ]
+      },
+      {
+        "condition": "Nonnegative mixtures of physical sources",
+        "reason": "Use NMF for additive signatures. Archetypal analysis instead constrains profiles to the observed convex hull. ICA needs independent sources.",
+        "methods": [
+          "nmf",
+          "archetypal",
+          "bss-ica"
+        ]
+      },
+      {
+        "condition": "Many snapshots with the same active sources",
+        "reason": "MMV uses a known sensing matrix and a shared support. If you also need to learn the atoms, try dictionary learning and account for the extra ambiguity.",
+        "methods": [
+          "mmv",
+          "dictionary-learning"
+        ]
+      }
+    ]
+  },
+  {
+    "task": "Recover unobserved values",
+    "options": [
+      {
+        "condition": "Individual entries are missing",
+        "reason": "Matrix completion fits the observed mask under a low-rank assumption. Use a weighted fit for uneven noise or a recommender objective to rank items.",
+        "methods": [
+          "matrix-completion",
+          "gen-mf",
+          "recommender"
+        ]
+      },
+      {
+        "condition": "Only linear combinations are measured",
+        "reason": "Matrix sensing explicitly models the forward operator. Factored optimization can reduce storage if you have a defensible rank budget.",
+        "methods": [
+          "mcs",
+          "nonconvex"
+        ]
+      }
+    ]
+  },
+  {
+    "task": "Compress a matrix or tensor",
+    "options": [
+      {
+        "condition": "A dense matrix with decaying singular values",
+        "reason": "Use truncated SVD as the accuracy benchmark. Randomized SVD is useful when only a few passes or operator products are affordable.",
+        "methods": [
+          "svd",
+          "randnla"
+        ]
+      },
+      {
+        "condition": "The factors must contain real measurements",
+        "reason": "Choose ID for a subset of columns. Choose CUR when you need actual rows as well. Pivoted QR is a straightforward starting point for selecting columns.",
+        "methods": [
+          "id",
+          "cur",
+          "rrqr"
+        ]
+      },
+      {
+        "condition": "Many dimensions and a limited storage budget",
+        "reason": "Use TT for small ranks across successive axis partitions, Tucker for different ranks per mode, or CP when each component separates across all axes.",
+        "methods": [
+          "tensor-train",
+          "tucker",
+          "tensor"
+        ]
+      }
+    ]
+  },
+  {
+    "task": "Work with a matrix function",
+    "options": [
+      {
+        "condition": "Half-line convolution or a half-space boundary",
+        "reason": "Wiener–Hopf separates analytic domains. Check the partial indices. For a positive spectrum with a causal filtering objective, also consider spectral factorization.",
+        "methods": [
+          "wiener-hopf",
+          "spectral-factorization"
+        ]
+      },
+      {
+        "condition": "A rational transfer matrix for control",
+        "reason": "Inner–outer decomposition isolates an all-pass part of a stable map. Normalized coprime factors can represent an unstable plant with stable factors.",
+        "methods": [
+          "inner-outer",
+          "coprime"
+        ]
+      },
+      {
+        "condition": "A large, dense integral operator",
+        "reason": "Measure off-diagonal and complementary block ranks. HSS favors the former, butterfly the latter. For a tensor-product grid, also test Kronecker structure.",
+        "methods": [
+          "hss",
+          "butterfly",
+          "kronecker"
+        ]
+      }
+    ]
+  },
+  {
+    "task": "Extract dynamic modes",
+    "options": [
+      {
+        "condition": "An explicit square evolution matrix",
+        "reason": "Schur gives an orthonormal basis even for defective matrices. Use an eigenbasis for independent modes only if its conditioning is acceptable.",
+        "methods": [
+          "schur",
+          "eigen"
+        ]
+      },
+      {
+        "condition": "A mass matrix and stiffness matrix",
+        "reason": "Use QZ on a regular pencil when the mass matrix may be singular. For a positive-definite mass matrix, Cholesky can reduce a symmetric pair to a standard symmetric eigenproblem.",
+        "methods": [
+          "qz",
+          "cholesky",
+          "eigen"
+        ]
+      },
+      {
+        "condition": "Time-ordered snapshots without an explicit operator",
+        "reason": "DMD estimates an evolution law from snapshot pairs. PCA instead ranks directions by variance. Compare both on a separate time window.",
+        "methods": [
+          "dmd",
+          "pca"
+        ]
+      }
+    ]
+  }
+]

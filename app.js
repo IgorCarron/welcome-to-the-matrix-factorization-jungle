@@ -1,0 +1,312 @@
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const paths={
+  x:'M6 6l12 12M6 18 18 6',code:'m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16',
+  search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+  menu:'M3 6h18M3 12h18M3 18h18',play:'M7 4.5v15L19 12Z',pause:'M8 5v14M16 5v14',
+  expand:'M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5',
+  sliders:'M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',list:'M3 5h18M3 12h18M3 19h18',
+  plus:'M5 12h14M12 5v14',check:'m4 12 5 5L20 6',up:'m5 15 7-7 7 7',
+  copy:'M9 9h12v12H9zM15 5V3H3v12h2',link:'M9 15l6-6m-5-2 2-2a5 5 0 0 1 7 7l-2 2M7 10l-2 2a5 5 0 0 0 7 7l2-2',
+  github:'M12 .7a11.6 11.6 0 0 0-3.68 22.61c.58.1.8-.25.8-.56v-2.17c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.78 1.2 1.78 1.2 1.03 1.78 2.72 1.26 3.38.96.11-.75.41-1.26.74-1.55-2.58-.3-5.29-1.3-5.29-5.74 0-1.27.45-2.3 1.2-3.12-.12-.3-.52-1.48.11-3.08 0 0 .98-.31 3.2 1.19a11 11 0 0 1 5.84 0c2.22-1.51 3.2-1.19 3.2-1.19.64 1.6.24 2.78.12 3.08.75.82 1.2 1.85 1.2 3.12 0 4.46-2.71 5.44-5.3 5.73.42.36.79 1.06.79 2.14v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z'
+};
+function icon(key){
+  const fill=['play','github'].includes(key);
+  return '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="'+(fill?'currentColor':'none')+'" stroke="'+(key==='github'?'none':'currentColor')+'" stroke-width="'+(key==='pause'?3:1.75)+'" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[key]+'"/></svg>';
+}
+$$('[data-icon]').forEach(n=>n.outerHTML=icon(n.dataset.icon));
+const families={'Classical':'#059669','Low-rank':'#3677e8','Sparse':'#9261dd','Structured':'#e47b22','Operators':'#009aa4','Tensor':'#de5688','Learning':'#5462cd'};
+const esc=s=>String(s??'').replace(/[<>"'&]/g,k=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[k]));
+const plain=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9α-ω]+/g,' ').trim();
+const color=m=>'style="--accent:'+families[m.family]+'"';
+const badge=m=>'<span class="badge" '+color(m)+'><span class="dot"></span>'+m.family+'</span>';
+const formula=m=>'<div class="formula '+(m.formula.length>18?'long':'')+'">'+'<span>'+esc(m.formula).replace(/_([QKd])/g,'<sub>$1</sub>')+'</span></div>';
+let methods=[], resources={}, byId={}, indexes={}, family='',view='grid',selected=[],loaded=false;
+const search=$('#q'),dialog=$('#dialog'),panel=$('#panel');
+const searchParams=new URLSearchParams(location.search);
+function tile(m){
+  const key=methods.indexOf(m);
+  let squares='';
+  for(let i=0;i<6;i++)for(let j=0;j<6;j++){
+    const seed=Math.abs(Math.sin(17*i+39*j+key*87+1)*4591.111)%1;
+    let a=seed*.82+.16;
+    if(m.id==='svd') a=i===j?1:.08+.61*Math.exp(-Math.abs(i-j)/1.3);
+    else if(m.id==='nmf') a=i<3?(j<3?.93:.22):(j>=3?.72:.4),a+=seed*.23-.115;
+    else if(m.family==='Sparse')a=seed>.72?.52+seed*.48:.12;
+    else if(m.family==='Operators')a=.15+.85*((i-j+6)%6)/5;
+    else if(['cholesky','lu','qr','rrqr','ldl'].includes(m.id))a=(m.id==='cholesky'?i>=j:j>=i)?1-.09*Math.abs(i-j):.1;
+    else if(m.family==='Tensor')a=((i%3)*3+j%3+1)/10+.07;
+    else if(m.family==='Structured')a=(i+j)%3===0?1:.25;
+    squares+='<rect x="'+(8*j)+'" y="'+(8*i)+'" width="6.8" height="6.8" rx=".9" opacity="'+a.toFixed(2)+'"/>';
+  }
+  return '<span class="tile" aria-hidden="true"><svg viewBox="0 0 47 47" fill="var(--accent)">'+squares+'</svg></span>';
+}
+function add(m){
+  const chosen=selected.includes(m.id),msg=(chosen?'Remove '+m.short+' from':'Add '+m.short+' to')+' comparison';
+  return '<button class="icon add" data-add="'+m.id+'" aria-label="'+msg+'" title="'+msg+'" aria-pressed="'+chosen+'">'+icon(chosen?'check':'plus')+'</button>';
+}
+function card(m){
+  const title='<a class="open" href="#'+m.id+'">'+esc(m.short)+'</a>',subtitle='<span class="subtitle">'+esc(m.name)+'</span>';
+  if(view==='list')return '<div class="listrow" '+color(m)+'><div><b>'+title+'</b>'+subtitle+'</div>'+formula(m)+'<span>'+esc(m.use)+'</span>'+badge(m)+add(m)+'</div>';
+  return '<article class="card" '+color(m)+'><div class="card-top">'+tile(m)+'<div class="card-main"><h3>'+title+'</h3><div class="subtitle">'+esc(m.name)+'</div></div>'+add(m)+'</div>'+formula(m)+'<p class="desc">'+esc(m.use)+'</p><div class="card-end">'+badge(m)+'<span class="task">'+m.task+'</span></div></article>';
+}
+function queryUrl(){
+  const url=new URL(location.href);
+  const fields={q:search.value,family,task:$('#task').value,sort:$('#sort').value,phase:$('#phase').checked?'1':'',code:$('#examples').checked?'1':'',view:view==='list'?'list':''};
+  for(let [k,v] of Object.entries(fields)) v?url.searchParams.set(k,v):url.searchParams.delete(k);
+  return url;
+}
+function findMethods({value='',group='',task='',phase=false,examples=false,sort=''}){
+  const q=plain(value.replace(/factori[sz]ation/ig,'factorization')), words=q.split(' ').filter(x=>!['a','of','the','for','to','my','with','and','is'].includes(x));
+  const matches=methods.filter(m=>(!group||m.family===group)&&(!task||m.task===task)&&(!phase||m.phase_transition)&&(!examples||m.example)&&words.every(w=>indexes[m.id].includes(w)));
+  const score=m=>+(plain(m.formula)===q)*12+ +(plain(m.short)===q)*10+Number(plain(m.name).includes(q))*5+Number(plain(m.short).startsWith(q))*3+Number(plain(m.task+' '+m.keywords).includes(q));
+  if(sort)matches.sort((a,b)=>(sort==='family'?a.family.localeCompare(b.family):0)||a.short.localeCompare(b.short));
+  else if(q)matches.sort((a,b)=>score(b)-score(a));
+  return matches;
+}
+function render(){
+  if(!loaded)return;
+  const count=+$('#phase').checked + +$('#examples').checked + +!!$('#task').value;
+  $('#applied').hidden=!count;$('#applied').textContent=count;
+  $('#emptySearch').hidden=!search.value;$('kbd').hidden=!!search.value;
+  $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.dataset.family===family));
+  $$('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view));
+  const matches=findMethods({value:search.value,group:family,task:$('#task').value,phase:$('#phase').checked,examples:$('#examples').checked,sort:$('#sort').value});
+  const results=$('#results');
+  results.className='results '+view;
+  results.innerHTML=matches.map(card).join('')||'<section class="noresult"><h3>No matching methods</h3><p>Try a shorter query or clear the selected filters.</p><button class="text-btn" data-reset>Show all methods</button></section>';
+  results.setAttribute('aria-busy','false');
+  $('#num').textContent=matches.length;
+  const summary=$('#summary');summary.hidden=!(count||search.value||family);
+  summary.innerHTML='<span>'+[search.value?'“'+esc(search.value)+'”':'',family,$('#task').value,$('#phase').checked?'Phase transition':'',$('#examples').checked?'Code example':''].filter(Boolean).join(' · ')+'</span><button class="text-btn" data-reset>Clear all</button>';
+  history.replaceState(history.state,'',queryUrl());
+}
+function reset(){
+  search.value='';family='';$('#task').value='';$('#sort').value='';$('#phase').checked=$('#examples').checked=false;render();
+}
+function updateTray(){
+  const n=selected.length;
+  $('#navcount').textContent=n;$('#navcount').hidden=!n;
+  try{localStorage.setItem('mj-compare',JSON.stringify(selected))}catch{}
+  const tray=$('#tray');tray.hidden=!n;
+  tray.innerHTML='<div class="tray-items">'+selected.map(id=>'<button data-add="'+id+'" aria-label="Remove '+esc(byId[id].short)+'">'+esc(byId[id].short)+icon('x')+'</button>').join('')+'</div><a class="btn" href="#compare">Compare ('+n+')</a><button class="icon" aria-label="Clear comparison" data-clear>'+icon('x')+'</button>';
+  $$('[data-add].add').forEach(b=>{const el=byId[b.dataset.add];if(el&&selected.includes(el.id)!==(b.getAttribute('aria-pressed')==='true')){const a=document.createElement('div');a.innerHTML=add(el);b.replaceChildren(a.firstChild.firstChild);for(const attr of ['aria-label','title','aria-pressed'])b.setAttribute(attr,a.firstChild.getAttribute(attr))}});
+}
+function switchSelected(id){
+  if(selected.includes(id))selected=selected.filter(s=>s!==id);
+  else if(selected.length>=3){toast('Choose up to three methods. Remove one to add another.');return}
+  else selected.push(id);
+  updateTray();
+  if(dialog.open && location.hash.startsWith('#compare'))comparePanel();
+}
+function menu(show){$('#menu').setAttribute('aria-expanded',show);$('#nav').classList.toggle('show',show)}
+$('#menu').onclick=()=>menu(!$('#nav').classList.contains('show'));
+$('#backTop').onclick=()=>{window.scrollTo(0,0);search.focus({preventScroll:true})};
+$('#filtersBtn').onclick=e=>{const box=$('#filters');box.hidden=!box.hidden;e.currentTarget.setAttribute('aria-expanded',!box.hidden)};
+$('#filters').onchange=render;
+search.oninput=render;$('#emptySearch').onclick=()=>{search.value='';render();search.focus()};
+search.onkeydown=e=>{if(e.key==='Enter'){const m=$('#results a');if(m)m.click()}};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')menu(false);
+  if(e.key==='/'&&!dialog.open&&!e.ctrlKey&&!e.metaKey&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();search.focus();search.select()}
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#menu'))menu(false);
+  const b=e.target.closest('button');
+  if(!b)return;
+  const d=b.dataset;
+  if('family' in d){family=d.family;render()}
+  if('view' in d){view=d.view;render()}
+  if('reset' in d)reset();
+  if('add' in d)switchSelected(d.add);
+  if('clear' in d){selected=[];updateTray();if(dialog.open)comparePanel()}
+  if('close' in d)closePanel();
+  if('copy' in d)copyValue(d.copy,b);
+});
+async function start(){
+  const res=await Promise.all(['methods','resources'].map(async name=>(await fetch(name+'.json')).json()));
+  methods=res[0].methods;resources=res[1];byId=Object.fromEntries(methods.map(m=>[m.id,m]));
+  for(let m of methods){
+    let extras=(resources[m.resource_group]?.items||[]).map(r=>r.name+' '+r.languages.join(' ')).join(' ');
+    indexes[m.id]=plain([m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.example?.language,extras].join(' '));
+  }
+  $('#families').innerHTML=['',...Object.keys(families)].map(f=>'<button class="chip" data-family="'+f+'" style="--accent:'+families[f]+'">'+(f?'<span class="dot"></span>'+f:'All methods')+'</button>').join('');
+  for(let t of [...new Set(methods.map(m=>m.task))].sort())$('#task').add(new Option(t,t));
+  search.value=searchParams.get('q')||'';family=Object.hasOwn(families,searchParams.get('family'))?searchParams.get('family'):'';
+  view=searchParams.get('view')==='list'?'list':'grid';
+  for(let key of ['task','sort'])$('#'+key).value=searchParams.get(key)||'';
+  $('#examples').checked=searchParams.get('code')==='1';$('#phase').checked=searchParams.get('phase')==='1';
+  try{selected=JSON.parse(localStorage.getItem('mj-compare')||'[]').filter(x=>Object.hasOwn(byId,x)).slice(0,3)}catch{}
+  loaded=true;render();updateTray();route();
+  try{registerAgentTools()}catch(e){console.warn('Optional browser tools unavailable',e)}
+}
+const external=(url,label)=>'<a class="out" target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">'+esc(label)+'</a>';
+function labelUrl(uri){const host=new URL(uri).hostname.replace(/^www\./,'');return host==='arxiv.org'?'arXiv · '+uri.split('/abs/').at(-1):host}
+let toastTimer;
+function toast(message){
+  const node=$('#toast');
+  if(node.parentNode!==(dialog.open?dialog:document.body))(dialog.open?dialog:document.body).append(node);
+  node.textContent=message;node.hidden=false;clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>node.hidden=true,3200);
+}
+function copyBtn(key,text){return '<button class="btn" data-copy="'+key+'">'+icon('copy')+text+'</button>'}
+async function copyValue(key,b){
+  const id=location.hash.slice(1);
+  let txt=key==='link'?location.href:key==='json'?JSON.stringify(byId[id],null,2):key==='compare'?JSON.stringify(selected.map(id=>byId[id]),null,2):$('#'+key).textContent;
+  try{await navigator.clipboard.writeText(txt);toast('Copied to clipboard')}
+  catch{
+    const t=document.createElement('textarea');t.value=txt;b.after(t);t.select();
+    if(document.execCommand('copy')){t.remove();toast('Copied to clipboard')}else toast('Copy the selected text with your keyboard.');
+  }
+}
+function modal(title,kicker,content,mode=''){
+  if(timer)stopRank();
+  dialog.className=mode;
+  panel.innerHTML='<div class="modal-top"><span class="over">'+kicker+'</span><button class="icon" data-close aria-label="Close">'+icon('x')+'</button></div><div class="modal-body"><h2 id="modalHeading">'+title+'</h2>'+content+'</div>';
+  if(!dialog.open)dialog.showModal();
+  dialog.scrollTop=0;document.body.classList.add('locked');$('[data-close]').focus({preventScroll:true});
+}
+function closePanel(){
+  history.replaceState(null,'',location.pathname+location.search);
+  dialog.close();document.body.classList.remove('locked');
+}
+dialog.oncancel=e=>{e.preventDefault();closePanel()};
+dialog.onclick=e=>{if(e.target===dialog){const a=dialog.getBoundingClientRect();if(e.clientX<a.left||e.clientX>a.right||e.clientY<a.top||e.clientY>a.bottom)closePanel()}};
+const labels={known:'Known',unknown:'Find',constraints:'Assumptions',objective:'How to solve',check:'What to check'};
+function links(m){
+  const entries=[external(m.reference,'Reference · '+labelUrl(m.reference))];
+  if(m.implementation&&m.implementation!==m.reference)entries.push(external(m.implementation,(m.id==='wiener-hopf'?'Polynomial case':'Implementation')+' · '+labelUrl(m.implementation)));
+  if(m.resource_group)entries.push('<a class="out" href="archive.html#'+m.resource_group+'">Original notes</a>');
+  return '<div class="resourceLinks">'+entries.join('')+'</div>';
+}
+const related=(items)=>items.map(r=>'<div class="resource">'+external(r.url,r.name)+'<span>'+esc([r.description,...r.languages].filter(Boolean).join(' · ')||labelUrl(r.url))+'</span></div>').join('');
+function showMethod(m){
+  let group=resources[m.resource_group],details=Object.entries(labels).map(([k,v])=>'<dt>'+v+'</dt><dd>'+esc(m[k])+'</dd>').join('');
+  let example=m.example?'<section class="block"><div class="row"><h3>'+m.example.language+' example</h3>'+copyBtn('snippet','Copy code')+'</div><pre id="snippet">'+esc(m.example.code)+'</pre></section>':'';
+  let more=group?.items.length?'<details class="block"><summary>'+group.items.length+' related resources · '+esc(group.title)+'</summary>'+related(group.items)+'</details>':'';
+  const actions='<div class="actions">'+add(m)+'<button class="text-btn" data-add="'+m.id+'">Compare</button><button class="btn" data-copy="link">'+icon('link')+'Copy link</button>'+copyBtn('json','Copy JSON')+'</div>';
+  modal(esc(m.name),'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task,
+    '<p class="lead">'+esc(m.use)+'</p><div '+color(m)+'>'+formula(m)+'</div>'+actions+
+    '<dl>'+details+'</dl>'+(m.id==='wiener-hopf'?whDemo():'')+
+    (['svd','randnla','pca'].includes(m.id)?'<a href="#lab" class="btn primary">Try truncated SVD in the lab</a>':'')+
+    (m.phase_transition?'<section class="block note"><h3>Phase transition</h3><p>'+esc(m.phase_transition.scope)+'</p>'+external(m.phase_transition.evidence,'Research paper')+'</section>':'')+
+    example+'<section class="block"><h3>Further reading and software</h3>'+links(m)+'</section>'+more);
+  if(m.id==='wiener-hopf'){
+    const update=()=>{
+      const power=+$('#epsilon').value;
+      $('#epsilonVal').textContent=power===-6?'0':(10**power).toFixed(-power);
+      $('#epsilon').setAttribute('aria-valuetext',$('#epsilonVal').textContent);
+      $('#epsilon').style.setProperty('--pos',(power+6)/6*100+'%');
+      $('#indices').textContent=power===-6?'−1, +1':'0, 0';
+      $('#gain').textContent=power===-6?'Not recoverable':(10**(-power)).toLocaleString('en-US')+'×';
+    };
+    $('#epsilon').oninput=update;update();
+  }
+}
+function whDemo(){
+  return '<section class="block note"><h3>Can you recover the first sample?</h3>'+
+    '<p>Let z be a one-sample delay on the half-line. The first channel advances f by one sample. The second mixes εf with a delayed g. The determinant stays at 1 for every ε.</p>'+
+    '<div class="math">G<sub>ε</sub>(z) = <span class="matrix"><span>z⁻¹</span><span>0</span><span>ε</span><span>z</span></span></div>'+
+    '<div class="slider"><label for="epsilon">Coupling ε = <b id="epsilonVal"></b></label><input id="epsilon" type="range" min="-6" max="0" value="-2" aria-label="Log coupling, with zero at far left"></div>'+
+    '<div class="stats" aria-live="polite"><div>Partial indices<strong id="indices"></strong></div><div>Noise gain on f[0]<strong id="gain"></strong></div></div>'+
+    '<p>Drag all the way left. At ε = 0 the advance loses f[0]. For any nonzero ε, f[0] = y₂[0] / ε. Smaller coupling amplifies measurement noise.</p>'+
+    '<details><summary>Verify the factors</summary><p>When ε ≠ 0, the following exterior and interior factors both have determinant 1. Multiply them in this order to obtain G with D = I.</p>'+
+    '<div class="math">G₋ = <span class="matrix"><span>z⁻¹</span><span>−1/ε</span><span>ε</span><span>0</span></span> G₊ = <span class="matrix"><span>1</span><span>z/ε</span><span>0</span><span>1</span></span></div>'+
+    '<p>At ε = 0, take G₋ = G₊ = I and D = diag(z⁻¹,z). The sum of the indices remains zero in both cases.</p></details></section>';
+}
+function comparePanel(){
+  const cols=selected.map(k=>byId[k]);
+  history.replaceState(null,'',location.pathname+location.search+'#compare'+(selected.length?'='+selected.join(','):''));
+  const opts=methods.filter(m=>!selected.includes(m.id)).sort((a,b)=>a.short.localeCompare(b.short)).map(m=>'<option value="'+m.id+'">'+esc(m.short)+' · '+esc(m.name)+'</option>').join('');
+  const head='<p class="lead">Compare up to three methods by the evidence you have and the result you need.</p><div class="actions">'+(cols.length<3?'<select id="choose" aria-label="Add a method"><option value="">Add a method…</option>'+opts+'</select>':'')+
+  (cols.length?copyBtn('compare','Copy JSON')+'<button class="btn" data-copy="link">'+icon('link')+'Copy link</button><button class="text-btn" data-clear>Clear</button>':'<button id="sample" class="text-btn">Try SVD, NMF and RPCA</button>')+'</div>';
+  const fields={formula:'Form',use:'Use for',...labels,phase_transition:'Transition',reference:'Resources'};
+  const body=cols.length?'<div class="scroll"><table><thead><tr><th>Method</th>'+cols.map(m=>'<th><div class="row"><a class="out" href="#'+m.id+'">'+esc(m.short)+'</a><button class="icon" data-add="'+m.id+'" aria-label="Remove '+esc(m.short)+'">'+icon('x')+'</button></div>'+badge(m)+'</th>').join('')+'</tr></thead><tbody>'+Object.entries(fields).map(([key,title])=>'<tr><th>'+title+'</th>'+cols.map(m=>'<td>'+(key==='phase_transition'?(m.phase_transition?esc(m.phase_transition.scope)+' '+external(m.phase_transition.evidence,'Study'):'No scoped result listed'):key==='reference'?links(m):esc(m[key]))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':'';
+  modal('Compare methods','Comparison',head+body,'wide');
+  if($('#choose'))$('#choose').onchange=e=>{if(e.target.value)switchSelected(e.target.value)};
+  if($('#sample'))$('#sample').onclick=()=>{selected=['svd','nmf','rpca'];updateTray();comparePanel()};
+}
+function showAgents(){
+  const path=location.hostname.endsWith('chatgpt.site')?'https://raw.githubusercontent.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/codex/matrix-jungle-explorer/methods.json':new URL('methods.json',location.href).href;
+  modal('For agents','Machine-readable reference',
+  '<p class="lead">Read the same records used by the explorer. Each method has a stable ID, mathematical form, assumptions, validation advice and sources.</p>'+
+  '<div class="datafiles">'+[['methods.json',methods.length+' method records · v1.0'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
+  '<section class="block"><div class="row"><h3>Retrieve Wiener–Hopf</h3>'+copyBtn('query','Copy')+'</div><pre id="query">'+esc("curl -fsSL '"+path+"' | jq '.methods[] | select(.id == \"wiener-hopf\")'")+'</pre><p>For more papers and software, use the method’s <code>resource_group</code> as a key in <code>resources.json</code>. A null phase transition means this guide has no scoped entry for that method.</p></section>'+
+  '<section class="block"><h3>Browser tools</h3><p>Browsers with WebMCP can call <code>search_methods</code> and <code>get_methods</code> while this page is open. Both are read-only. Use the JSON files for an independent client.</p></section>'+
+  '<section class="block"><h3>Deep links</h3><p>Append a method ID to the page URL as a fragment, as in <a class="out" href="#wiener-hopf">#wiener-hopf</a>. A comparison also has a shareable URL.</p></section>');
+}
+function showReferences(){
+  const keys=Object.keys(resources).filter(k=>resources[k].items.length);
+  const count=keys.reduce((s,k)=>s+resources[k].items.length,0);
+  modal('References','Matrix Jungle · Since 2011','<p class="lead">Search '+count+' paper and software entries from Igor Carron’s collection. Each method also has a primary reference in the explorer.</p>'+
+    '<div class="actions"><a class="btn" href="archive.html">Original edition</a><a class="btn" href="archive.html#self-attention">Attention notes</a><a class="btn" href="https://github.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/issues/new/choose">Suggest a paper</a></div>'+
+    '<div class="search">'+icon('search')+'<input type="search" placeholder="Search papers, code or languages…" id="refs" aria-label="Search references"></div><div id="reading"></div>');
+  const load=()=>{
+    const q=plain($('#refs').value);let html='';
+    for(const k of keys){
+      const group=resources[k],items=group.items.filter(r=>plain([group.title,r.name,r.description,r.languages,r.url].join(' ')).includes(q));
+      if(items.length)html+='<details class="block" '+(q?'open':'')+'><summary>'+esc(group.title)+' ('+items.length+')</summary>'+related(items)+'</details>';
+    }
+    $('#reading').innerHTML=html||'<p class="lead">No matching references. Try an acronym or language.</p>';
+  };
+  $('#refs').oninput=load;load();
+}
+function showPhases(){
+  modal('Phase transitions','Recovery and estimation',
+  '<p class="lead">A small increase in measurements can turn near-certain failure into reliable recovery. The boundary depends on the data model, noise and algorithm.</p>'+
+  spikeMarkup()+
+  '<section class="block"><h3>Three questions to ask</h3><dl><dt>Identifiability</dt><dd>Can two admissible signals produce the same data?</dd><dt>Computation</dt><dd>At what sample size does a particular solver succeed with high probability?</dd><dt>Evidence</dt><dd>Is the curve an asymptotic prediction, a proven bound or a measurement on finite problems?</dd></dl>'+
+  '<figure class="phasefig"><a href="images/krzakala-phase-diagram.png"><img alt="Phase diagram for the sparse reconstruction model of Krzakala and colleagues" src="images/krzakala-phase-diagram.png"></a><figcaption>Probabilistic reconstruction of sparse signals · '+external('https://arxiv.org/abs/1109.4424','Krzakala et al.')+'</figcaption></figure></section>'+
+  '<section class="block"><h3>Results by model</h3>'+methods.filter(m=>m.phase_transition).map(m=>'<article class="phase"><a class="out" href="#'+m.id+'">'+esc(m.name)+'</a><p>'+esc(m.phase_transition.scope)+'</p>'+external(m.phase_transition.evidence,'Read the study')+'</article>').join('')+'</section>');
+  startSpike();
+}
+function showLab(){
+  modal('SVD reconstruction','Interactive lab','<p class="lead">Change the number of singular values kept in Aₖ. Height shows magnitude. Green marks positive entries and blue marks negative ones.</p>'+
+    '<canvas id="surface" width="1320" height="780" role="img" aria-label="Matrix approximation"></canvas>'+
+    '<div class="slider"><label for="k">Rank <b id="klabel"></b></label><input type="range" id="k" min="1" max="32" value="'+rankInput.value+'"></div>'+
+    '<div id="metrics" class="stats" aria-live="polite"></div><p class="explain" id="explain"></p><button class="text-btn" id="downloadMatrix">Download reconstruction as CSV</button>'+
+    '<details class="block"><summary>Try your own matrix</summary><p>Paste a rectangular array of 2 to 64 rows and columns. Use commas, tabs or spaces between real numbers, one row per line. All computations stay in this browser.</p>'+
+    '<textarea id="array" rows="4" spellcheck="false" maxlength="180000" aria-label="Matrix values">1, 2, 3, 4\n2, 4, 6, 8\n0, 1, 0, 1\n3, 6, 9, 12</textarea><div class="actions"><button id="analyze" class="btn primary">Compute SVD</button><button class="btn" id="restore">Restore demo</button></div><p role="alert" id="issue"></p></details>'+
+    '<details class="block"><summary>How the numbers are calculated</summary><p>The demo uses a synthetic 32 × 32 height field. A one-sided Jacobi SVD gives the singular vectors and singular values. Energy is the retained sum of squared singular values divided by the total. Relative error is ‖A − Aₖ‖F / ‖A‖F. The factors store k(m + n + 1) numbers, including a vector of singular values, compared with mn in A.</p><a class="out" href="#svd">Read the SVD entry</a></details>');
+  let model=demo;
+  const slider=$('#k');
+  function draw(){
+    const k=+slider.value, out=paint($('#surface'),model,k);
+    $('#downloadMatrix').onclick=()=>saveMatrix(out.data,k);
+    slider.style.setProperty('--pos',(k-1)/(model.count-1)*100+'%');$('#klabel').textContent=k+' / '+model.count;
+    const pct=v=>v<.001&&v>0?'<0.001%':v.toFixed(3)+'%';
+    const dense=model.m*model.n;
+    $('#metrics').innerHTML=[['Energy kept',pct(out.energy)],['Relative error',esc(pct(out.error*100))],['Factor entries',out.size+' / '+dense]].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('');
+    $('#explain').textContent=model.m+' × '+model.n+' matrix. '+(out.size<dense?'The factors save '+(dense-out.size)+' entries.':out.size===dense?'The storage counts are equal.':'The factors use '+(out.size-dense)+(out.size-dense===1?' more entry':' more entries')+' than the original.');
+    if(model===demo){rankInput.value=k;drawRank()}
+  }
+  function load(matrix){model=matrix;slider.max=model.count;slider.value=Math.min(5,model.count);$('#issue').textContent='';draw();dialog.scrollTop=0}
+  $('#restore').onclick=()=>load(demo);
+  $('#analyze').onclick=()=>{
+    const rows=$('#array').value.trim().split(/\r?\n/).map(x=>x.trim().split(/\s*,\s*|\s+/).map(y=>y?Number(y):NaN));
+    if(rows.length<2||rows.length>64||rows[0].length<2||rows[0].length>64||rows.some(r=>r.length!==rows[0].length||r.some(x=>!Number.isFinite(x)||Math.abs(x)>1e100))||!rows.flat().some(Boolean)){
+      $('#issue').textContent='Enter a nonzero rectangular matrix with 2–64 rows and columns, finite entries up to 10¹⁰⁰ in magnitude and no missing values.';return;
+    }
+    load(decompose(rows));
+  };
+  slider.oninput=draw;draw();
+}
+function route(){
+  if(!loaded)return;
+  const hash=location.hash.slice(1);
+  if(Object.hasOwn(byId,hash))return showMethod(byId[hash]);
+  if(hash==='compare'||hash.startsWith('compare=')){
+    if(hash.includes('=')){selected=[...new Set(hash.slice(8).split(',').filter(id=>Object.hasOwn(byId,id)))].slice(0,3);updateTray()}
+    return comparePanel();
+  }
+  if(hash==='guide')return showGuide();
+  if(hash==='agents')return showAgents();
+  if(hash==='phases')return showPhases();
+  if(hash==='references')return showReferences();
+  if(hash==='lab')return showLab();
+  if(dialog.open){dialog.close();document.body.classList.remove('locked')}
+  if(hash==='catalog')$('#catalog').scrollIntoView();
+}
+window.addEventListener('hashchange',route);
+start().catch(e=>{console.error(e);$('#results').innerHTML='<div class="noresult">Unable to load the catalog. <a class="out" href="archive.html">Read the original edition</a> or <a class="out" href="./">retry</a>.</div>'});
