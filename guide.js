@@ -10,8 +10,8 @@ async function showGuide(){
     const groups=await (await fetch('guide.json')).json();
     if(!box.isConnected)return;
     const label=(title,id)=>'<label for="'+id+'">'+title+'</label><select id="'+id+'"></select>';
-    box.innerHTML=label('I want to','goal')+label('What I have','condition')+'<section class="block note" id="advice" aria-live="polite"></section>';
-    const goal=$('#goal'),condition=$('#condition');
+    box.innerHTML=label('I want to','guideGoal')+label('What I have','condition')+'<section class="block note" id="advice" aria-live="polite"></section>';
+    const goal=$('#guideGoal'),condition=$('#condition');
     groups.forEach((g,i)=>goal.add(new Option(g.task,i)));
     function recommend(){
       const choice=groups[goal.value].options[condition.value],ids=choice.methods;
@@ -74,18 +74,21 @@ function registerAgentTools(){
     try{Promise.resolve(registry.registerTool(def,{signal:controller.signal})).catch(e=>console.warn(e))}catch(e){console.warn(e)}
   };
   const filters=Object.fromEntries(pcKeys.map(k=>['pc_'+k,{type:'string',enum:[...new Set(records.filter(r=>r.preconditioner).map(r=>r.preconditioner[k]))]}]));
-  register('search_methods','Search the Advanced Matrix Factorization Jungle catalog by method, engineering problem, keywords or formula. Returns matching IDs in relevance order without changing the open page.',
-    {...filters,scope:{type:'string',enum:Object.keys(scopes),description:'matrix for matrix products, tensor for tensor and Kronecker products, related for other methods. Defaults to all.'},goal:{type:'string',enum:goals},notation:scheme,query:{type:'string',minLength:1,maxLength:160},family:{type:'string',enum:Object.keys(families)}},['query'],({query,family,notation,goal,scope,...options})=>{
+  const selection={constraint:{type:'string',enum:['imposed',...constraintTags(records)]},blas:{type:'string',enum:['1','2','3','other']},sort:{type:'string',enum:['common','az','family','imposed']}};
+  register('search_methods','Search the Advanced Matrix Factorization Jungle catalog by method, engineering problem, keywords or formula. Use all methods for a filtered catalog. Imposed constraints have priority in the default catalog. BLAS levels match any listed implementation.',
+    {...filters,...selection,scope:{type:'string',enum:Object.keys(scopes),description:'matrix for matrix products, tensor for tensor and Kronecker products, related for other methods. Defaults to all.'},goal:{type:'string',enum:goals},notation:scheme,query:{type:'string',minLength:1,maxLength:160},family:{type:'string',enum:Object.keys(families)}},['query'],({query,family,notation,goal,scope,constraint,blas,sort,...options})=>{
       if(typeof query!=='string'||!query.trim()||query.length>160||(family!==undefined&&(typeof family!=='string'||!Object.hasOwn(families,family))))throw Error('Provide a query and a valid optional family.');
       if(goal!==undefined&&!goals.includes(goal))throw Error('Invalid objective.');
       if(scope!==undefined&&!Object.hasOwn(scopes,scope))throw Error('Invalid mathematical scope.');
+      for(const [key,value] of Object.entries({constraint,blas,sort}))
+        if(value!==undefined&&!selection[key].enum.includes(value))throw Error('Invalid '+key+' filter.');
       const pc={};
       for(const [key,value] of Object.entries(options)){
         if(!filters[key]?.enum.includes(value))throw Error('Invalid preconditioner filter.');
         pc[key.slice(3)]=value;
       }
-      const matches=findMethods({value:query,pc,goal,scope,group:family,pool:records.map(m=>inNotation(m,notation))});
-      return {total:matches.length,results:matches.map(({id,short,name,family,scope,form_kind,factor_target,formula,loss,known,unknown,roles,indices,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation})=>({id,short,name,family,scope,form_kind,factor_target,formula,loss,known,unknown,roles,indices,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation}))};
+      const matches=findMethods({value:query,pc,goal,scope,constraint,blas,sort:sort==='imposed'?'':sort,group:family,pool:records.map(m=>inNotation(m,notation))});
+      return {total:matches.length,results:matches.map(({id,short,name,family,scope,form_kind,factor_target,imposed_constraints,algorithms,common_order,formula,loss,known,unknown,roles,indices,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation})=>({id,short,name,family,scope,form_kind,factor_target,imposed_constraints,algorithms,common_order,formula,loss,known,unknown,roles,indices,constraints,constraint_lines,computed,symbols,notation,use,goals,preconditioner,multipole,reference,citation}))};
     });
   register('get_methods','Read up to three Advanced Matrix Factorization Jungle methods for comparison. Includes knowns, unknowns, limitations, sources, and any scoped phase-transition evidence.',
     {notation:scheme,ids:{type:'array',items:{type:'string',enum:allIds},minItems:1,maxItems:3,uniqueItems:true}},['ids'],({ids,notation})=>{

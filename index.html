@@ -61,7 +61,7 @@
 <button class="chip" data-functions>Matrices of functions</button>
 </div>
 <div class="families" id="families" role="group" aria-label="Methods by family or topic"></div>
-<div id="filters" hidden><a href="#guide" class="text-btn mobileGuide">Help me choose</a><label>Objective<select id="goal"><option value="">All objectives</option></select></label><label>Engineering task<select id="task"><option value="">All tasks</option></select></label><label>Sort by<select id="sort"><option value="">Common methods first</option><option value="az">Name A–Z</option><option value="family">Family</option></select></label>
+<div id="filters" hidden><a href="#guide" class="text-btn mobileGuide">Help me choose</a><label>Objective<select id="goal"><option value="">All objectives</option></select></label><label>Engineering task<select id="task"><option value="">All tasks</option></select></label>
 <label class="check"><input type="checkbox" id="phase">Phase transition</label>
 <label class="check"><input type="checkbox" id="examples">Code example</label>
 <button class="text-btn" data-reset>Reset all</button></div>
@@ -83,6 +83,12 @@
 <button data-scope="tensor" aria-pressed="false">Tensor &amp; Kronecker <span></span></button>
 <button data-scope="related" aria-pressed="false">Related methods <span></span></button>
 <button data-scope="all" aria-pressed="false">All methods <span></span></button>
+</div>
+<div id="computeTools" role="group" aria-label="Ordering, constraints and computation">
+<label>Sort by<select id="sort"><option value="">Imposed constraints first</option><option value="common">Common methods first</option><option value="az">Name A–Z</option><option value="family">Family</option></select></label>
+<label>Constraint<select id="constraint"><option value="">All constraints</option><option value="imposed">Any imposed constraint</option></select></label>
+<label>BLAS level<select id="blasLevel"><option value="">All kernels</option><option value="1">1 · Vector</option><option value="2">2 · Matrix–vector</option><option value="3">3 · Matrix–matrix</option><option value="other">Other kernels</option></select></label>
+<a class="out" href="#blas">BLAS &amp; LAPACK guide →</a>
 </div>
 <p id="scopeHint"></p>
 <div id="results" class="results" aria-busy="true"><p>Loading methods…</p></div>

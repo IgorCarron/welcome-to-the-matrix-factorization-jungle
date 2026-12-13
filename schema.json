@@ -8,7 +8,7 @@
   ],
   "properties": {
     "version": {
-      "const": "1.5"
+      "const": "1.6"
     },
     "methods": {
       "type": "array",
@@ -42,7 +42,10 @@
           "constraint_lines",
           "scope",
           "form_kind",
-          "factor_target"
+          "factor_target",
+          "algorithms",
+          "imposed_constraints",
+          "common_order"
         ],
         "properties": {
           "id": {
@@ -726,6 +729,112 @@
               "upper"
             ],
             "additionalProperties": false
+          },
+          "algorithms": {
+            "type": "array",
+            "description": "Implementation profiles of this factorization. Costs are scoped to the particular algorithm or phase. GPU and communication notes are qualitative engineering guidance.",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "arithmetic",
+                "storage",
+                "parallelism",
+                "gpu",
+                "communication",
+                "citation",
+                "reference",
+                "blas_levels",
+                "kernels",
+                "lapack"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "arithmetic": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "storage": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "parallelism": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "gpu": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "communication": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "citation": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reference": {
+                  "type": "string",
+                  "format": "uri"
+                },
+                "blas_levels": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      1,
+                      2,
+                      3
+                    ]
+                  },
+                  "uniqueItems": true,
+                  "description": "Dominant dense BLAS levels. Empty when a dense level does not characterize the method."
+                },
+                "kernels": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "lapack": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z][A-Z0-9]+$"
+                  },
+                  "description": "Representative LAPACK drivers or component routines, if applicable."
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "imposed_constraints": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "Binary factors",
+                "Fill limit",
+                "Fixed support",
+                "Independence",
+                "Nonnegativity",
+                "Rank limit",
+                "Selected rows or columns",
+                "Simplex",
+                "Sparsity"
+              ]
+            },
+            "uniqueItems": true,
+            "description": "User-imposed restrictions on factors or their support. Excludes defining identities, input requirements and solver assumptions."
+          },
+          "common_order": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Original order by familiarity, available as a secondary sort."
           }
         },
         "additionalProperties": false,
@@ -747,6 +856,12 @@
                   "const": "Factorize"
                 }
               }
+            },
+            "algorithms": {
+              "maxItems": 0
+            },
+            "imposed_constraints": {
+              "maxItems": 0
             }
           }
         },
@@ -760,6 +875,9 @@
               "contains": {
                 "const": "Factorize"
               }
+            },
+            "algorithms": {
+              "minItems": 1
             }
           }
         }

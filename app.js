@@ -28,6 +28,9 @@ const scopes={
 const pcQuery=q=>['precondition','preconditioner','preconditioners','preconditioning','preconditionners','preconditionner'].includes(q);
 const fnQuery=q=>['matrix functions','matrices of functions','matrix of functions','matrix valued functions','matrix valued function','function matrices','matrix function factorizations'].includes(q);
 const mpQuery=q=>['fmm','multipole','fast multipole','fast multipole method','fast multipole methods'].includes(q);
+const constraintTags=pool=>[...new Set(pool.flatMap(m=>m.imposed_constraints))].sort();
+const kernelText=m=>[...m.imposed_constraints,...m.algorithms.flatMap(a=>[a.name,...a.kernels,...a.lapack,...a.blas_levels.map(l=>'BLAS '+l+' BLAS level '+l)])].join(' ');
+const hasLevel=(a,level)=>level==='other'?!a.blas_levels.length:a.blas_levels.includes(Number(level));
 const pcLabels={group:'Method family',system:'System',access:'Matrix access',gpu:'GPU execution',setup:'Setup cost',apply:'Cost per application'};
 const pcKeys=Object.keys(pcLabels);
 const families={'Classical':'#059669','Low-rank':'#3677e8','Sparse':'#9261dd','Structured':'#e47b22','Operators':'#009aa4','Tensor':'#de5688','Learning':'#5462cd'};
@@ -58,7 +61,7 @@ function chooseScope(all){
   const showAll=search.value.trim()||family||$('#goal').value||$('#task').value||$('#phase').checked||$('#examples').checked;
   const first=all[0]?.scope;
   const singleGroup=first&&all.every(m=>m.scope===first);
-  const scope=scopeChoice||(showAll?(singleGroup?first:'all'):'matrix');
+  const scope=scopeChoice||(singleGroup?first:showAll?'all':'matrix');
   const counts={all:all.length,matrix:0,tensor:0,related:0};
   for(const m of all)counts[m.scope]++;
   for(const b of $$('[data-scope]')){
@@ -67,7 +70,8 @@ function chooseScope(all){
     b.querySelector('span').textContent=counts[name];
     b.disabled=counts[name]===0&&name!=='all';
   }
-  $('#scopeHint').textContent=scopes[scope];
+  const firstGroup=!$('#sort').value&&scope!=='related'&&!search.value.trim()&&!$('#constraint').value;
+  $('#scopeHint').textContent=firstGroup?'Imposed constraints include nonnegativity, sparsity, rank limits and binary factors. Defining identities such as QR orthogonality do not affect the order.':scopes[scope];
   return scope==='all'?all:all.filter(m=>m.scope===scope);
 }
 let pendingControl=null;
@@ -126,6 +130,7 @@ function explain(m,key){
   if(key==='formula')return formBody(m)+indexKey(m)+formLabel(m);
   if(key==='goals')return m.goals.map(esc).join(' · ');
   if(key==='pc')return pcDetails(m);
+  if(key==='algorithms')return m.algorithms.length?m.algorithms.map(a=>'<div class="compareKernel"><b>'+esc(a.name)+'</b><br>'+levelLabel(a.blas_levels)+' · '+esc(a.kernels.join(', '))+'<br>'+esc(a.arithmetic)+'<br>'+esc(a.storage)+'</div>').join('')+implLink(m):'—';
 
   if(key==='constraints')return '<span class="conditions" role="list">'+m.constraint_lines.map(line=>'<span class="condition" role="listitem">'+pretty(line)+'</span>').join('')+'</span>';
   if(key!=='known'&&key!=='unknown')return pretty(m[key]||'—');
@@ -141,12 +146,19 @@ function pcNote(m){
   const p=m.preconditioner;
   return p?'<span class="pcNote">'+esc(p.group)+'<span>Setup '+p.setup.toLowerCase()+' · Apply '+p.apply.toLowerCase()+'</span></span>':'';
 }
+const levelLabel=levels=>levels.length?'BLAS '+levels.join(' / '):'Other kernels';
+function implLink(m){
+  if(!m.algorithms.length)return '';
+  const levels=[...new Set(m.algorithms.flatMap(a=>a.blas_levels))].sort();
+  const label=levels.length?' · BLAS '+levels.join('/'):'';
+  return '<a class="implLink" href="#implementation/'+m.id+'" aria-label="Implementation for '+esc(m.short)+label+'"><span>Implementation</span>'+(levels.length?'<span class="kernelTag">BLAS '+levels.join('/')+'</span>':'<span aria-hidden="true">→</span>')+'</a>';
+}
 function card(m){
   const facts=Object.entries(visibleFields).map(([field,label])=>'<dt>'+label+'</dt><dd>'+explain(m,field)+'</dd>').join('');
-  return '<article class="card" '+color(m)+'><div class="card-top">'+tile(m)+'<div class="card-main"><h3><a class="open" href="#'+m.id+'">'+esc(m.short)+'</a></h3><div class="subtitle">'+subtitle(m)+'</div></div>'+add(m)+'</div>'+formula(m)+'<dl class="facts">'+facts+'</dl><p class="desc">'+esc(m.use)+pcNote(m)+'</p><div class="card-end">'+badge(m)+(evidence(m)||'<span class="task">'+m.task+'</span>')+'</div></article>';
+  return '<article class="card" '+color(m)+'><div class="card-top">'+tile(m)+'<div class="card-main"><h3><a class="open" href="#'+m.id+'">'+esc(m.short)+'</a></h3><div class="subtitle">'+subtitle(m)+'</div>'+implLink(m)+'</div>'+add(m)+'</div>'+formula(m)+'<dl class="facts">'+facts+'</dl><p class="desc">'+esc(m.use)+pcNote(m)+'</p><div class="card-end">'+badge(m)+(evidence(m)||'<span class="task">'+m.task+'</span>')+'</div></article>';
 }
 function quickTable(matches){
-  const rows=matches.map(m=>'<tr '+color(m)+'><th scope="row"><a class="methodLink" href="#'+m.id+'">'+tile(m)+'<span><b>'+esc(m.short)+'</b><span class="subtitle">'+subtitle(m)+'</span></span></a>'+evidence(m)+pcNote(m)+'</th><td class="expression">'+formula(m)+'</td>'+
+  const rows=matches.map(m=>'<tr '+color(m)+'><th scope="row"><a class="methodLink" href="#'+m.id+'">'+tile(m)+'<span><b>'+esc(m.short)+'</b><span class="subtitle">'+subtitle(m)+'</span></span></a>'+implLink(m)+evidence(m)+pcNote(m)+'</th><td class="expression">'+formula(m)+'</td>'+
   Object.entries(visibleFields).map(([key,title])=>'<td class="field '+key+'"><span class="field-label">'+title+'</span><span>'+explain(m,key)+'</span></td>').join('')+
   '<td class="pick">'+add(m)+'</td></tr>').join('');
   return '<table class="quick" aria-label="Matrix methods, knowns, unknowns and constraints"><thead><tr><th scope="col">Method</th><th scope="col">Form</th><th scope="col">Loss / error</th><th scope="col">Known</th><th scope="col">Unknown</th><th scope="col">Constraints</th><th scope="col" aria-label="Add to comparison"></th></tr></thead><tbody>'+rows+'</tbody></table>';
@@ -156,6 +168,11 @@ function pcOptions(members,key){
   return ['apply','setup'].includes(key)?['Low','Moderate','High']:[...new Set(members.filter(m=>m.preconditioner).map(m=>m.preconditioner[key]))];
 }
 function setupFilters(){
+  for(const name of constraintTags(records))$('#constraint').add(new Option(name,name));
+  $('#computeTools').onchange=e=>{
+    if(e.target.id!=='sort'&&scopeChoice==='related')scopeChoice='';
+    render();
+  };
   for(const name of goals)$('#goal').add(new Option(name,name));
   $('#pcFilters').innerHTML=pcKeys.map(k=>'<label>'+pcLabels[k]+'<select id="pc-'+k+'"><option value="">Any</option></select></label>').join('');
   for(const k of pcKeys){
@@ -171,11 +188,11 @@ function clearPC(){
 }
 function queryUrl(){
   const url=new URL(location.href);
-  const fields={scope:scopeChoice,goal:$('#goal').value,...Object.fromEntries(pcKeys.map(k=>['pc-'+k,pcActive()?$('#pc-'+k).value:''])),notation:notation==='dx'?'dx':'',q:search.value,family,task:$('#task').value,sort:$('#sort').value,phase:$('#phase').checked?'1':'',code:$('#examples').checked?'1':'',view:view==='grid'?'grid':''};
+  const fields={scope:scopeChoice,goal:$('#goal').value,...Object.fromEntries(pcKeys.map(k=>['pc-'+k,pcActive()?$('#pc-'+k).value:''])),notation:notation==='dx'?'dx':'',q:search.value,family,task:$('#task').value,sort:$('#sort').value,constraint:$('#constraint').value,blas:$('#blasLevel').value,phase:$('#phase').checked?'1':'',code:$('#examples').checked?'1':'',view:view==='grid'?'grid':''};
   for(let [k,v] of Object.entries(fields)) v?url.searchParams.set(k,v):url.searchParams.delete(k);
   return url;
 }
-function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=false,examples=false,sort='',pool=methods}){
+function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=false,examples=false,sort='',constraint='',blas='',pool=methods}){
   const q=plain(value.replace(/factori[sz]ation/ig,'factorization').replace(/compressive sensing/ig,'compressed sensing'));
   const words=q.split(' ').filter(x=>!['a','of','the','for','to','my','with','and','is'].includes(x));
   const topic=fastQuery(q);
@@ -183,10 +200,16 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
   const scopeQuery={'matrix factorization':'matrix','matrix factorizations':'matrix','factorization':'matrix','factorizations':'matrix','related methods':'related','tensor and kronecker':'tensor','tensor kronecker':'tensor','all methods':'all'};
   const requestedScope=Object.hasOwn(scopeQuery,q)?scopeQuery[q]:null;
   const pre=pcQuery(q)||goal==='Precondition'||Object.values(pc).some(Boolean);
+  const level=/^blas(?: level)? ([123])$/.exec(q)?.[1];
   const uses=m=>{
+    if(constraint&&(constraint==='imposed'?!m.imposed_constraints.length:!m.imposed_constraints.includes(constraint)))return false;
+    if(blas&&!m.algorithms.some(a=>hasLevel(a,blas)))return false;
     if(scope!=='all'&&m.scope!==scope)return false;
     if(goal&&!m.goals.includes(goal))return false;
     if(pre&&(!m.preconditioner||pcKeys.some(k=>pc[k]&&m.preconditioner[k]!==pc[k])))return false;
+    if(level)return m.algorithms.some(a=>hasLevel(a,level));
+    if(q==='blas')return m.algorithms.some(a=>a.blas_levels.length);
+    if(q==='lapack')return m.algorithms.some(a=>a.lapack.length);
     if(requestedScope)return requestedScope==='all'||requestedScope===m.scope;
     if(intent)return m.goals.includes(intent);
     if(topic)return m.resource_group==='fast-solvers';
@@ -200,11 +223,14 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
   };
   const matches=pool.filter(m=>(!group||m.family===group)&&(!task||m.task===task)&&(!phase||m.phase_transition)&&(!examples||m.example)&&uses(m));
   const score=m=>+(['fmm','multipole','fast multipole','fast multipole method','fast multipole methods'].includes(q)&&m.id==='fmm')*25+(m.id==='compressed-sensing'&&['cs','compressed sensing','sparse recovery','basis pursuit'].includes(q))*20+(plain(m.formula)===q)*12+ +(plain(m.short)===q)*10+Number(plain(m.name).includes(q))*5+Number(plain(m.short).startsWith(q))*3+Number(plain(m.task+' '+m.keywords).includes(q));
-  if(sort)matches.sort((a,b)=>(sort==='family'?a.family.localeCompare(b.family):0)||a.short.localeCompare(b.short));
+  const priority=(a,b)=>Number(!!b.imposed_constraints.length)-Number(!!a.imposed_constraints.length);
+  if(sort==='common')matches.sort((a,b)=>a.common_order-b.common_order);
+  else if(sort)matches.sort((a,b)=>(sort==='family'?a.family.localeCompare(b.family):0)||a.short.localeCompare(b.short));
   else if(mpQuery(q))matches.sort((a,b)=>a.multipole.order-b.multipole.order);
   else if(fnQuery(q))matches.sort((a,b)=>a.function_order-b.function_order);
-  else if(pre&&(!q||pcQuery(q)))matches.sort((a,b)=>a.preconditioner.order-b.preconditioner.order);
-  else if(q&&!topic&&!intent&&!requestedScope)matches.sort((a,b)=>score(b)-score(a));
+  else if(pre&&(!q||pcQuery(q)))matches.sort((a,b)=>priority(a,b)||a.preconditioner.order-b.preconditioner.order);
+  else if(q&&!topic&&!intent&&!requestedScope&&!level&&!['a dx','dx','blas','lapack'].includes(q))matches.sort((a,b)=>score(b)-score(a)||priority(a,b));
+  else matches.sort(priority);
   return matches;
 }
 function render(){
@@ -221,17 +247,18 @@ function render(){
   const fast=fastQuery(plain(search.value))&&!family;
   $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.hasAttribute('data-sensing')?sensing:el.hasAttribute('data-pc')?pc:el.hasAttribute('data-multipole')?multi:el.hasAttribute('data-functions')?functions:el.dataset.family===family&&!sensing&&!fast&&!multi&&!functions&&(!pc||!!family)));
   $$('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view));
-  const candidates=findMethods({goal,pc:picked,value:search.value,group:family,task:$('#task').value,phase:$('#phase').checked,examples:$('#examples').checked,sort:$('#sort').value});
+  const candidates=findMethods({goal,pc:picked,value:search.value,group:family,task:$('#task').value,phase:$('#phase').checked,examples:$('#examples').checked,sort:$('#sort').value,constraint:$('#constraint').value,blas:$('#blasLevel').value});
   const matches=chooseScope(candidates);
   const results=$('#results');
   results.className='results '+view;
   results.innerHTML=matches.length?(view==='list'?quickTable(matches):matches.map(card).join('')):'<section class="noresult"><h3>No matching methods</h3><p>Try a shorter query or clear the selected filters.</p><button class="text-btn" data-reset>Show all methods</button></section>';
   results.setAttribute('aria-busy','false');
   $('#num').textContent=matches.length;
-  const summary=$('#summary');summary.hidden=!(count||search.value||family);
-  summary.innerHTML='<span>'+[search.value?'“'+esc(search.value)+'”':'',family,goal,$('#task').value,$('#phase').checked?'Phase transition':'',$('#examples').checked?'Code example':''].filter(Boolean).join(' · ')+'</span><button class="text-btn" data-reset>Clear all</button>';
+  const constraint=$('#constraint').value,blas=$('#blasLevel').value;
+  const summary=$('#summary');summary.hidden=!(count||search.value||family||constraint||blas);
+  summary.innerHTML='<span>'+[search.value?'“'+esc(search.value)+'”':'',family,goal,$('#task').value,constraint==='imposed'?'Imposed constraints':esc(constraint),blas==='other'?'Other kernels':blas?'BLAS '+esc(blas):'',$('#phase').checked?'Phase transition':'',$('#examples').checked?'Code example':''].filter(Boolean).join(' · ')+'</span><button class="text-btn" data-reset>Clear all</button>';
   if(sensing&&candidates.length===3)summary.insertAdjacentHTML('beforeend','<a class="text-btn" href="#compare='+sensingIds.join(',')+'">Compare all three</a>');
-  if(pc&&!family&&!$('#task').value&&!$('#phase').checked&&!$('#examples').checked&&(!search.value||pcQuery(plain(search.value))))summary.hidden=true;
+  if(pc&&!constraint&&!blas&&!family&&!$('#task').value&&!$('#phase').checked&&!$('#examples').checked&&(!search.value||pcQuery(plain(search.value))))summary.hidden=true;
   if(functions){
     summary.innerHTML=functionTopic();
     drawShift(shiftPower);
@@ -252,7 +279,7 @@ function render(){
   history.replaceState(history.state,'',queryUrl());
 }
 function reset(scope=''){
-  scopeChoice=scope;clearPC();$('#goal').value='';search.value='';family='';$('#task').value='';$('#sort').value='';$('#phase').checked=$('#examples').checked=false;render();
+  scopeChoice=scope;clearPC();$('#goal').value='';search.value='';family='';$('#task').value='';$('#sort').value=$('#constraint').value=$('#blasLevel').value='';$('#phase').checked=$('#examples').checked=false;render();
 }
 function updateTray(){
   const n=selected.length;
@@ -322,14 +349,17 @@ async function start(){
   records=res[0].methods;resources=res[1];setNotation(notation);
   for(let m of records){
     let extras=(resources[m.resource_group]?.items||[]).map(r=>r.name+' '+r.languages.join(' ')).join(' ');
-    indexes[m.id]=plain([m.form_kind,m.factor_target,m.goals.join(' '),m.multipole?.choice,m.preconditioner?.group,m.preconditioner?.system,m.preconditioner?.access,m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.loss,m.symbols,m.computed,...Object.values(m.roles),...Object.values(m.dx?.roles||{}),m.dx?.formula,m.dx?.constraints,m.dx?.symbols,m.dx?.loss,m.assumptions,m.example?.language,extras].join(' '));
+    indexes[m.id]=plain([kernelText(m),m.form_kind,m.factor_target,m.goals.join(' '),m.multipole?.choice,m.preconditioner?.group,m.preconditioner?.system,m.preconditioner?.access,m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.loss,m.symbols,m.computed,...Object.values(m.roles),...Object.values(m.dx?.roles||{}),m.dx?.formula,m.dx?.constraints,m.dx?.symbols,m.dx?.loss,m.assumptions,m.example?.language,extras].join(' '));
   }
   $('#families').innerHTML=['',...Object.keys(families)].map(f=>'<button class="chip" data-family="'+f+'" style="--accent:'+families[f]+'">'+(f?'<span class="dot"></span>'+f:'All families')+'</button>').join('');
   for(let t of [...new Set(methods.map(m=>m.task))].sort())$('#task').add(new Option(t,t));
   family=Object.hasOwn(families,searchParams.get('family'))?searchParams.get('family'):'';
   view=searchParams.get('view')==='grid'?'grid':'list';
   setupFilters();
-  for(let key of ['task','sort','goal'])$('#'+key).value=searchParams.get(key)||'';
+  for(const key of ['task','sort','goal','constraint','blas']){
+    const select=$(key==='blas'?'#blasLevel':'#'+key),value=searchParams.get(key);
+    if(value&&[...select.options].some(o=>o.value===value))select.value=value;
+  }
   $('#examples').checked=searchParams.get('code')==='1';$('#phase').checked=searchParams.get('phase')==='1';
   try{selected=JSON.parse(localStorage.getItem('mj-compare')||'[]').filter(x=>Object.hasOwn(byId,x)).slice(0,3)}catch{}
   loaded=true;render();updateTray();route();
@@ -347,7 +377,7 @@ function toast(message){
 }
 function copyBtn(key,text){return '<button class="btn" data-copy="'+key+'">'+icon('copy')+text+'</button>'}
 async function copyValue(key,b){
-  const id=location.hash.slice(1);
+  const id=location.hash.slice(1).split('/').at(-1);
   let txt=key==='link'?location.href:key==='json'?JSON.stringify(byId[id],null,2):key==='compare'?JSON.stringify(selected.map(id=>byId[id]),null,2):$('#'+key).textContent;
   try{await navigator.clipboard.writeText(txt);toast('Copied to clipboard')}
   catch{
@@ -419,16 +449,59 @@ function blockIdentity(m){
     '<div class="resourceLinks"><a class="out" href="#'+esc(b.related)+'">'+esc(b.link)+'</a></div>'+
     '<small class="credit">'+external(ref.reference,ref.citation)+'</small></section>';
 }
+function profiles(m,standalone=false){
+  if(!m.algorithms.length)return '';
+  const level=$('#blasLevel').value||/^blas(?: level)? ([123])$/.exec(plain(search.value))?.[1];
+  const query=plain(search.value);
+  const preferred=m.algorithms.find(a=>level?hasLevel(a,level):query&&[...a.lapack,...a.kernels,a.name].some(v=>plain(v).includes(query)))||m.algorithms[0];
+  const summary=standalone?'':'<div class="row"><h3>Implementation</h3><a class="out" href="#blas">BLAS &amp; LAPACK guide →</a></div>';
+  const content=m.algorithms.map(a=>{
+    const routines=a.lapack.map(code=>external('https://netlib.org/lapack/lapack_routine/'+code.toLowerCase()+'.f',code)).join(' · ');
+    const rows=[['Kernels',esc(a.kernels.join(' · '))],['LAPACK',routines||'No LAPACK routine listed for this variant.'],['Arithmetic',esc(a.arithmetic)],['Storage',esc(a.storage)],['Parallelism',esc(a.parallelism)],['GPU',esc(a.gpu)],['Communication',esc(a.communication)],['Reference',external(a.reference,a.citation)]];
+    return '<details class="variant"'+(a===preferred?' open':'')+'><summary><span>'+esc(a.name)+'</span><span class="levelLabel">'+levelLabel(a.blas_levels)+'</span></summary><dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl></details>';
+  }).join('');
+  return '<section class="block implementations">'+summary+(m.imposed_constraints.length?'<p class="priorityText"><b>Imposed constraints</b> '+m.imposed_constraints.map(esc).join(' · ')+'</p>':'')+'<p class="kernelNote">Unless specified, m × n is the input size, n is the order of a square matrix and r is the target rank. Storage counts scalar entries. LAPACK routines can cover a single step. GPU guidance is qualitative.</p>'+content+'</section>';
+}
+function showImplementation(m){
+  modal(esc(m.short)+' · Implementation',esc(m.family)+' · '+m.algorithms.length+(m.algorithms.length===1?' algorithm':' algorithms'),
+    '<div class="resourceLinks"><a class="out" href="#'+m.id+'">View factorization</a><a class="out" href="#blas">BLAS &amp; LAPACK guide</a>'+copyBtn('json','Copy JSON')+copyBtn('link','Copy link')+'</div>'+profiles(m,true));
+}
+function showBlas(){
+  const rows=[
+    ['1','Vector operations','AXPY adds a scaled vector to another vector.','LINPACK DGEFA updates one column at a time.'],
+    ['2','Matrix–vector operations','GEMV multiplies by a vector. GER adds an outer product.','DGETF2 updates the trailing matrix after each pivot.'],
+    ['3','Matrix–matrix operations','GEMM multiplies matrices. TRSM solves triangular systems with several right-hand sides.','DGETRF groups columns into panels and updates a block at a time.']
+  ];
+  modal('BLAS &amp; LAPACK','Implementation guide',
+    '<p class="lead">The Basic Linear Algebra Subprograms (BLAS) group numerical operations into three levels. The Linear Algebra Package (LAPACK) combines these operations into routines for factorizations and solves. One factorization can use several BLAS levels.</p>'+
+    '<section class="block"><h3>One LU factorization, three ways to update it</h3><p>For a dense square matrix of order n, each version takes about 2n³/3 floating-point operations. Blocking lets the processor reuse more data before fetching it again.</p>'+
+    rows.map(([l,name,operation,example])=>'<div class="levelExample"><span class="levelLabel">BLAS '+l+'</span><div><b>'+name+'</b><p>'+operation+'</p><p>'+example+'</p></div></div>').join('')+
+    '<div class="resourceLinks"><a class="out" href="#implementation/lu">Compare LU variants including CALU →</a><a class="out" href="#implementation/qr">Explore tall-skinny QR →</a></div></section>'+
+    '<section class="block"><h3>Reading the implementation profiles</h3><p>The filter matches any listed algorithm with the selected level. Two levels indicate mixed work. “Other kernels” covers algorithms where dense BLAS poorly describes the main work, including sparse elimination and polynomial arithmetic.</p>'+
+    '<p>Routine links open the Netlib source. A D prefix denotes real double precision and Z denotes complex double precision. A routine can solve a subproblem within a larger algorithm.</p>'+
+    '<p>Costs describe the specified algorithm and stage. GPU and communication notes are engineering estimates. Actual performance depends on shape, sparsity, precision, hardware and data movement.</p></section>'+
+    '<section class="block"><h3>Sources and further reading</h3><div class="resourceLinks">'+[
+      ['https://www.netlib.org/blas/','Netlib · BLAS'],
+      ['https://www.netlib.org/lapack/lug/node65.html','LAPACK Users’ Guide · BLAS levels'],
+      ['https://www.netlib.org/lapack/lug/node66.html','LAPACK Users’ Guide · Blocking'],
+      ['https://netlib.org/lapack/lapack_routine/','LAPACK sources'],
+      ['https://netlib.org/linpack/dgefa.f','LINPACK · DGEFA'],
+      ['https://www.netlib.org/lapack/lawnspdf/lawn226.pdf','Grigori, Demmel & Xiang · CALU'],
+      ['https://arxiv.org/abs/0806.2159','Demmel et al. · Communication-avoiding QR and tall-skinny reductions'],
+      ['https://docs.nvidia.com/cuda/cublas/','NVIDIA · cuBLAS'],
+      ['https://docs.nvidia.com/cuda/cusparse/','NVIDIA · cuSPARSE']
+    ].map(([url,name])=>external(url,name)).join('')+'</div></section>');
+}
 function showMethod(m){
   let group=resources[m.resource_group],details=Object.entries(labels).filter(([k])=>m[k]||k==='pc'&&m.preconditioner).map(([k,v])=>'<dt>'+v+'</dt><dd>'+explain(m,k)+'</dd>').join('');
   let example=m.example?'<section class="block"><div class="row"><h3>'+m.example.language+' example</h3>'+copyBtn('snippet','Copy code')+'</div><pre id="snippet">'+esc(m.example.code)+'</pre></section>':'';
   let more=group?.items.length?'<details class="block"><summary>'+group.items.length+' related resources · '+esc(group.title)+'</summary>'+related(group.items)+'</details>':'';
-  const actions='<div class="actions">'+add(m)+'<button class="text-btn" data-add="'+m.id+'">Compare</button><button class="btn" data-copy="link">'+icon('link')+'Copy link</button>'+copyBtn('json','Copy JSON')+'</div>';
+  const actions='<div class="actions">'+add(m)+'<button class="text-btn" data-add="'+m.id+'">Compare</button><button class="btn" data-copy="link">'+icon('link')+'Copy link</button>'+copyBtn('json','Copy JSON')+implLink(m)+'</div>';
   modal(esc(m.name),'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task,
     '<p class="lead">'+esc(m.use)+'</p>'+notationChoice()+'<div '+color(m)+'>'+formula(m)+'</div>'+actions+blockIdentity(m)+
     (m.function_order||m.id==='ldu'?'<div class="resourceLinks"><a class="out" href="#matrix-functions">Matrices of functions · Explore the shifts</a><a class="out" href="#compare=ldu,wiener-hopf,smith">Compare LDU, Wiener–Hopf &amp; Smith</a></div>':'')+
     (m.multipole?'<div class="resourceLinks familyJump"><a class="out" href="#multipole">Browse all 8 multipole entries →</a><a class="out" href="#compare=fmm,kernel-independent-multipole,black-box-multipole">Compare three forward methods</a></div>':'')+
-    multipoleFigures(m)+(m.multipole?multipoleFamily(m):'')+'<dl>'+details+'</dl>'+(m.id==='smith-mcmillan'?smithExample():'')+(m.id==='wiener-hopf'?whDemo():'')+
+    multipoleFigures(m)+(m.multipole?multipoleFamily(m):'')+'<dl>'+details+'</dl>'+profiles(m)+(m.id==='smith-mcmillan'?smithExample():'')+(m.id==='wiener-hopf'?whDemo():'')+
     (sensingIds.includes(m.id)?'<a class="out" href="#compare=compressed-sensing,mmv,mcs">Compare compressed sensing, MMV and matrix sensing</a>':'')+
     (m.id==='compressed-sensing'?sensingDemo():'')+
     (['svd','randnla','pca'].includes(m.id)?'<a href="#lab" class="btn primary">Try truncated SVD in the lab</a>':'')+
@@ -535,7 +608,8 @@ function comparePanel(){
   const opts=methods.filter(m=>!selected.includes(m.id)).sort((a,b)=>a.short.localeCompare(b.short)).map(m=>'<option value="'+m.id+'">'+esc(m.short)+' · '+esc(m.name)+'</option>').join('');
   const head='<p class="lead">Compare up to three methods by the evidence you have and the result you need.</p>'+notationChoice()+'<div class="actions">'+(cols.length<3?'<select id="choose" aria-label="Add a method"><option value="">Add a method…</option>'+opts+'</select>':'')+
   (cols.length?copyBtn('compare','Copy JSON')+'<button class="btn" data-copy="link">'+icon('link')+'Copy link</button><button class="text-btn" data-clear>Clear</button>':'<button id="sample" class="text-btn">Try SVD, NMF and RPCA</button>')+'</div>';
-  const fields={formula:'Form',...visibleFields,use:'Use for',...labels,phase_transition:'Transition',reference:'Resources'};
+  const fields={formula:'Form',...visibleFields,use:'Use for',...labels,algorithms:'Implementation',phase_transition:'Transition',reference:'Resources'};
+  if(!cols.some(m=>m.algorithms.length))delete fields.algorithms;
   if(!cols.some(m=>m.preconditioner))delete fields.pc;
   if(!cols.some(m=>m.factor_target))delete fields.factor_target;
   if(!cols.some(m=>m.computed))delete fields.computed;
@@ -548,7 +622,8 @@ function showAgents(){
   const path=location.hostname.endsWith('chatgpt.site')?'https://raw.githubusercontent.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/codex/matrix-jungle-explorer/methods.json':new URL('methods.json',location.href).href;
   modal('For agents','Machine-readable reference',
   '<p class="lead">Read the same records used by the explorer. Use <code>scope</code> to separate matrix products, tensor products and related methods. For matrix factorizations, request <code>scope</code> set to <code>matrix</code> and check <code>factor_target</code>. The roles object explains each input and output symbol. The optional <code>indices</code> object identifies labels on blocks and factors. Each record has a stable ID. For the A = DX view, overlay the optional <code>dx</code> fields on the standard record. For preconditioners, filter <code>goals</code> by Precondition and inspect <code>preconditioner</code> for system, access and cost. Both browser tools accept <code>notation</code> set to <code>standard</code> or <code>dx</code>.</p>'+
-  '<div class="datafiles">'+[['methods.json',methods.length+' method records · v1.5'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['credits.json','Image provenance and source links'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
+  '<p class="lead">Read <code>imposed_constraints</code> for the priority group and <code>algorithms</code> for costs, kernels and sources. Try <code>search_methods</code> with <code>{"query":"all methods","constraint":"Sparsity","blas":"3"}</code>. Use <code>common_order</code> for the familiarity ranking.</p>'+
+  '<div class="datafiles">'+[['methods.json',methods.length+' method records · v1.6'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['credits.json','Image provenance and source links'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
   '<section class="block"><div class="row"><h3>Retrieve Wiener–Hopf</h3>'+copyBtn('query','Copy')+'</div><pre id="query">'+esc("curl -fsSL '"+path+"' | jq '.methods[] | select(.id == \"wiener-hopf\")'")+'</pre><p>For more papers and software, use the method’s <code>resource_group</code> as a key in <code>resources.json</code>. A null phase transition means this guide has no scoped entry for that method.</p></section>'+
   '<section class="block"><h3>Browser tools</h3><p>Browsers with WebMCP can call <code>search_methods</code> and <code>get_methods</code> while this page is open. Both are read-only. Use the JSON files for an independent client.</p></section>'+
   '<section class="block"><h3>Deep links</h3><p>Append a method ID to the page URL as a fragment, as in <a class="out" href="#wiener-hopf">#wiener-hopf</a>. A comparison also has a shareable URL.</p></section>');
@@ -617,6 +692,11 @@ function route(){
   const mode=new URLSearchParams(location.search).get('notation')==='dx'?'dx':'standard';
   if(mode!==notation){setNotation(mode);render()}
   const hash=location.hash.slice(1);
+  if(hash==='blas')return showBlas();
+  if(hash.startsWith('implementation/')){
+    const m=byId[hash.slice('implementation/'.length)];
+    if(m?.algorithms?.length)return showImplementation(m);
+  }
   if(Object.hasOwn(byId,hash))return showMethod(byId[hash]);
   if(hash==='compare'||hash.startsWith('compare=')){
     if(hash.includes('=')){selected=[...new Set(hash.slice(8).split(',').filter(id=>Object.hasOwn(byId,id)))].slice(0,3);updateTray()}

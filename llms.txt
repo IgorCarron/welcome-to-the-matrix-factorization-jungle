@@ -4,7 +4,7 @@
 
 ## Catalog
 
-- [Methods](./methods.json) — Version 1.5, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 1.6, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
@@ -20,6 +20,14 @@ The landing view uses scope=matrix. For a strict list, filter methods.json by sc
 
 Use {"query":"preconditioners","scope":"matrix"} for preconditioners with an explicit matrix factorization. The correction in dsa acts on a residual. Its block_identity gives a separate exact factorization of the coupled transport system, in the order lower, diagonal, upper. See schur-pc for the general identity.
 
+## Constraints and implementations
+
+The array starts with records having nonempty imposed_constraints. Tags cover explicit restrictions such as nonnegativity, sparsity, rank limits and binary factors. Defining identities alone do not set priority. Always read constraint_lines for the full mathematical conditions. Exact name searches and specialized topic views can use their own relevance order.
+
+Use search_methods with {"query":"all methods","scope":"matrix","constraint":"imposed"} or {"query":"all methods","constraint":"Sparsity","blas":"3"}. Use one exact tag from imposed_constraints or "imposed". BLAS values are the strings "1", "2", "3" and "other". The optional sort is "common", "az", "family" or "imposed". Search can also retrieve a kernel or routine by name. See ./?constraint=Sparsity&blas=3#catalog and ./#implementation/lu.
+
+For each algorithm in algorithms, inspect blas_levels (integers), kernels, lapack, arithmetic, storage, parallelism, gpu, communication, reference and citation. The level filter matches any listed algorithm and returns every variant of the method. An empty level list means another kind of kernel dominates. An empty algorithms array means a related method outside this comparison. LAPACK entries can implement one stage. The input is m by n, n denotes square order and r the target rank unless specified locally. Storage counts scalar entries. Preserve the cost unit, including iteration, pass, setup or application. GPU and communication notes are qualitative estimates. See ./#blas for the guide.
+
 ## Recommendation protocol
 
 1. Establish observations, target, missingness, structure and noise. Filter by task and constraints. Distinguish loss, approximation and exact identity.
@@ -27,7 +35,7 @@ Use {"query":"preconditioners","scope":"matrix"} for preconditioners with an exp
 3. Use phase_transition.scope and evidence together. A null value means no scoped result recorded in this catalog. Never infer a universal threshold. Example code assumes the inputs named in the entry.
 4. For a matrix symbol on the half-line, retrieve wiener-hopf (also Hopf–Wiener). Preserve factor order and analytic domains. See worked_example. For positive spectral densities also consider spectral-factorization.
 5. For compressed sensing retrieve compressed-sensing for one sparse vector, mmv for a row-sparse matrix and mcs for a low-rank matrix. Each record supplies its known data, unknown variables, explicit constraints and separate recovery assumptions.
-6. The default order starts with familiar methods. This editorial sequence reflects familiarity. The table is available at ./?view=list#catalog. Use ./?q=compressed+sensing#catalog for the three sensing models.
+6. The default order prioritizes imposed constraints. Sort by increasing common_order for familiarity alone or use ./?sort=common#catalog. The table is available at ./?view=list#catalog. Use ./?q=compressed+sensing#catalog for the three sensing models.
 
 
 ## Notation

@@ -9,7 +9,7 @@ const { methods } = data('methods');
 const ids = new Set(methods.map(m => m.id));
 assert.equal(ids.size, methods.length);
 const common=['svd','pca','qr','lu','cholesky','eigen','nmf','compressed-sensing','rpca','matrix-completion'];
-assert.deepEqual(methods.slice(0,common.length).map(m=>m.id),common);
+assert.deepEqual([...methods].sort((a,b)=>a.common_order-b.common_order).slice(0,common.length).map(m=>m.id),common);
 const resources = data('resources');
 const required = data('schema').properties.methods.items.required;
 const archive = read('archive.html');
@@ -56,7 +56,7 @@ const app=read('app.js');
 runInNewContext(app.slice(app.indexOf('const fastTitle='),app.indexOf('const esc='))+
   app.slice(app.indexOf('const plain='),app.indexOf('const color='))+
   app.slice(app.indexOf('function findMethods'),app.indexOf('function render('))+
-  read('guide.js')+'\nregisterAgentTools();',mock);
+  'for (let m of methods) indexes[m.id]+= " "+plain(kernelText(m));\n'+read('guide.js')+'\nregisterAgentTools();',mock);
 assert.equal((await tools.search_methods.execute({query:'Hopf Wiener'})).results[0].id,'wiener-hopf');
 assert.equal((await tools.get_methods.execute({ids:['wiener-hopf','svd']})).methods[1].id,'svd');
 assert.deepEqual(Array.from(mock.findMethods({}),m=>m.id),Array.from(ids));
@@ -76,7 +76,7 @@ for(const m of dx.methods) {
   assert.equal(m.unknown,'D, X');
   assert.ok(m.loss && m.constraints && m.symbols);
 }
-assert.equal((await tools.search_methods.execute({query:'A = DX',notation:'dx'})).results[0].id,'svd');
+assert.equal((await tools.search_methods.execute({query:'A = DX',notation:'dx'})).results[0].id,'nmf');
 await assert.rejects(tools.get_methods.execute({ids:['svd'],notation:'invalid'}));
 assert.equal((await tools.get_methods.execute({ids:['svd']})).methods[0].unknown,'U, Σ, V');
 for(const query of ['FMM','Fast Multipole Methods']){
@@ -103,7 +103,7 @@ const queryCatalog=async (query,params={})=>(await tools.search_methods.execute(
 const pc=await queryCatalog('preconditioners');
 assert.equal(pc.length,55);
 assert.equal(new Set(pc.map(m=>m.preconditioner.group)).size,12);
-assert.equal(pc[0].id,'jacobi');
+assert.equal(pc[0].id,'ilu');
 assert.ok(pc.every(m=>m.goals.includes('Precondition')&&m.citation&&m.reference));
 assert.deepEqual(Array.from(await queryCatalog('preconditioners',{pc_access:'Matrix-free',pc_setup:'Low'}),m=>m.id),['neumann','chebyshev']);
 assert.deepEqual(Array.from(await queryCatalog('Precondition',{pc_group:'Physics-based methods'}),m=>m.id),['dsa','shifted-laplacian','sweeping','ams','calderon']);
@@ -203,3 +203,40 @@ for(const id of ['schur-pc','dsa']){
   assert.ok(ids.has(b.related));
 }
 console.log('Verified every classification, agent filtering and both block LDU identities.');
+
+const imposed=methods.filter(m=>m.imposed_constraints.length);
+assert.deepEqual(methods.slice(0,imposed.length),imposed);
+assert.deepEqual(methods.slice(0,4).map(m=>m.id),['nmf','dictionary-learning','sparse-pca','binary-mf']);
+assert.equal(new Set(methods.map(m=>m.common_order)).size,methods.length);
+for(const id of ['svd','qr','lu'])assert.deepEqual(mock.byId[id].imposed_constraints,[]);
+for(const m of methods){
+  assert.equal(!!m.algorithms.length,m.scope!=='related',m.id);
+  for(const a of m.algorithms){
+    assert.ok(a.blas_levels.every(l=>[1,2,3].includes(l)),m.id);
+    assert.ok(a.kernels.length&&a.lapack.every(r=>/^[DZ][A-Z0-9]+$/.test(r)),m.id);
+    for(const k of ['name','arithmetic','storage','parallelism','gpu','communication','citation','reference'])assert.ok(a[k]?.trim(),m.id+' missing '+k);
+    assert.equal(new URL(a.reference).protocol,'https:',m.id);
+  }
+}
+for(const notation of ['standard','dx']){
+  const rows=await queryCatalog('all methods',{notation,constraint:'imposed',scope:'matrix'});
+  assert.deepEqual(Array.from(rows,r=>r.id),imposed.filter(m=>m.scope==='matrix').map(m=>m.id));
+  const commonResults=await queryCatalog('all methods',{notation,sort:'common'});
+  assert.deepEqual(Array.from(commonResults.slice(0,common.length),r=>r.id),common);
+  const sparse=await queryCatalog('all methods',{notation,constraint:'Sparsity',blas:'3'});
+  assert.ok(sparse.some(m=>m.id==='dictionary-learning'));
+  assert.ok(sparse.every(m=>m.imposed_constraints.includes('Sparsity')&&m.algorithms.some(a=>a.blas_levels.includes(3))));
+  const [lu]=await queryCatalog('DGETRF',{notation,blas:'1'});
+  assert.equal(lu.id,'lu');
+  assert.deepEqual(new Set(lu.algorithms.flatMap(a=>a.blas_levels)),new Set([1,2,3]));
+  for(const level of [1,2,3]){
+    const filtered=await queryCatalog('all methods',{blas:String(level),notation});
+    assert.ok(filtered.some(m=>m.id==='lu'));
+    assert.deepEqual(Array.from(await queryCatalog('BLAS level '+level,{notation}),m=>m.id),Array.from(filtered,m=>m.id));
+  }
+  const sparseKernels=await queryCatalog('preconditioners',{blas:'other',notation});
+  assert.ok(sparseKernels.some(m=>m.id==='ilu'));
+  assert.ok(!sparseKernels.some(m=>m.id==='dsa'));
+}
+for(const params of [{constraint:'random'},{blas:'4'},{sort:'invalid'}])await assert.rejects(queryCatalog('all methods',params));
+console.log('Verified imposed constraints, familiarity order and '+methods.flatMap(m=>m.algorithms).length+' algorithm profiles in both notations.');

@@ -8,7 +8,13 @@ The default [matrix factorization view](./?scope=matrix#catalog) names the targe
 
 [Diffusion synthetic acceleration](./?q=dsa#dsa) illustrates the distinction between an additive correction and the [exact block LDU factorization](./#schur-pc) of the coupled system.
 
-The notation control switches between standard symbols and the original A = DX convention. Try `?notation=dx#compare=svd,nmf,dictionary-learning`. The table and cards show the form, loss or error, known inputs, unknowns and constraints. Open a row for symbol definitions, computed quantities, recovery assumptions and the solver objective. The JSON uses standard fields with optional `dx` overrides. Both WebMCP tools accept `notation` set to `standard` or `dx`. The default order puts familiar methods first, starting with SVD, PCA, QR, LU, Cholesky and eigendecomposition. This is an editorial order. The JSON array uses the same order.
+The notation control switches between standard symbols and the original A = DX convention. Try `?notation=dx#compare=svd,nmf,dictionary-learning`. The table and cards show the form, loss or error, known inputs, unknowns and constraints. Open a row for symbol definitions, computed quantities, recovery assumptions and the solver objective. The JSON uses standard fields with optional `dx` overrides. Both WebMCP tools accept `notation` set to `standard` or `dx`. The catalog and JSON put imposed constraints first. NMF, dictionary learning, sparse PCA and binary matrix factorization lead the list. An intrinsic property such as the orthogonality of Q in QR does not change priority. Choose [Common methods first](./?sort=common#catalog) to restore the familiarity ranking.
+
+## Implementations
+
+Open the [BLAS and LAPACK guide](./#blas), [compare LU implementations](./#implementation/lu) or [find sparse factors using Level 3 BLAS](./?constraint=Sparsity&blas=3#catalog). An algorithm profile identifies the kernels, relevant LAPACK routines, arithmetic, storage, parallelism, GPU considerations, communication and reference. Estimates are specific to the indicated phase. Actual timings depend on the input, hardware and implementation.
+
+The JSON fields are `imposed_constraints`, `common_order` and `algorithms`. Filter by a tag, a BLAS level, or both. `search_methods` accepts the same criteria as the page. A BLAS match selects the method and keeps all variants available for comparison. An empty `blas_levels` means the main work uses other kernels. An empty `algorithms` array marks a related method outside the implementation catalog.
 
 Open `#compressed-sensing` for a sparse vector example. Use `#compare=compressed-sensing,mmv,mcs` to compare sparse vectors, shared row support and low-rank matrix sensing.
 
