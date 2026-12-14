@@ -8,7 +8,7 @@ Igor Carron started this guide in 2011 to compare the constraints imposed on unk
 
 ## Catalog
 
-- [Methods](./methods.json) — Version 2.4, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 2.5, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
@@ -22,7 +22,13 @@ The [timeline](./#timeline) uses methods[].history[]. Each item includes year, k
 
 Open [Fast products](./#fast-products) or call search_methods with {"query":"fast products"}. Group by fast_product.branch and use fast_product.order when no sort is requested. Exact transforms (FFT, FWHT) apply a prescribed map. Hierarchical approximations (multipole, butterfly and hierarchical formats) exploit structure in a given operator. Inverse solvers remain separate. Use ./#multipole for the full multipole group.
 
-Open [Random projections](./#random-projections) or use {"query":"random projections"}. For distance preservation or sketching use phd (FJLT) or srht. For Gaussian kernel features use fastfood or sorf. The equality defines a sampled map. Use the same draw across inputs. The error concerns geometry or a kernel estimate. H is orthonormal throughout. The factor √n/σ in Fastfood accounts for both normalized Hadamard passes. The PHD sparse factor includes 1/√m. Read each record’s dx definition before changing symbols.
+Open [Random projections](./#random-projections) or use {"query":"random projections"}. For distance preservation or sketching use phd (FJLT), srht or countsketch. For Gaussian kernel features use fastfood or sorf. The equality defines a sampled map. Use the same draw across inputs. The error concerns geometry or a kernel estimate. In CountSketch, H assigns buckets. In the other random maps H is orthonormal. The factor √n/σ in Fastfood accounts for both normalized Hadamard passes. The PHD sparse factor includes 1/√m. Read each record’s dx definition before changing symbols.
+
+## Structure guide and matrix equations
+
+Search for "By structure" or open ./#structures for the 30 techniques in the structure guide. Group by structure.group and sort by structure.order. Each structure.idea identifies the mechanism. Follow structure.connections for related IDs. Use "Original table" or ./#original to isolate the 24 original entries.
+
+Search for "Matrix equations" or open ./#matrix-equations for the eight equations. Use equation.kind, equation.domain and equation.order. Follow equation.connections to relevant factorizations or other equations. These are related methods. The transport Riccati problem belongs to both guides. Search "Riccati" for all three variants. SciPy solves the displayed continuous Lyapunov equation with negative Q and the discrete version with positive Q.
 
 ## Mathematical form
 
@@ -42,7 +48,7 @@ Search by package with search_methods({"query":"Nimfa"}). Within each result, se
 
 ## Constraints and computational details
 
-The array starts with records having nonempty imposed_constraints. The first 24 entries are the 23 constrained techniques in Igor Carron’s original tables plus single-vector compressed sensing. Use search_methods with {"query":"original table"} or [open the original selection](./?q=Original+table#catalog) for all 24 original techniques including full SVD. Sort by original_order for the historical sequence. Methods added later omit that field.
+The first 24 entries belong to Igor Carron’s original table. The first 23 carry imposed constraints and the 24th is full SVD. Single-vector compressed sensing starts the extended list. Each group prioritizes imposed constraints. The explicit sort "imposed" prioritizes them across groups. Use search_methods with {"query":"original table"} or [open the original selection](./?q=Original+table#catalog) for all 24 original techniques including full SVD. Sort by original_order for the historical sequence. Methods added later omit that field.
 
 Tags apply across mathematical scopes. They cover restrictions such as nonnegativity, sparsity, rank limits and binary factors. “Low rank” indicates a structural assumption, while “Rank limit” indicates an explicit cap. In sparse and low-rank recovery, a solver can use a convex proxy for a structural constraint. Defining identities alone do not set priority. Always read constraint_lines for the full mathematical conditions. Exact name searches and specialized topic views can use their own relevance order.
 

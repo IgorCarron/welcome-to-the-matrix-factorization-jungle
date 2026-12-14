@@ -180,7 +180,7 @@ for(const notation of ['standard','dx']){
 console.log('Verified directional multipole indices in both notations.');
 
 // A solver goal alone must never qualify a method as a matrix factorization.
-const matrixIds = new Set(('svd pca qr lu cholesky eigen nmf kmeans bss-ica sparse-pca dictionary-learning recommender randnla schur polar ldl rrqr cur kernel wiener-hopf polynomial-wh smith smith-mcmillan fejer-riesz spectral-factorization inner-outer coprime blaschke-potapov ldu fmm kernel-independent-multipole black-box-multipole directional-multipole periodic-multipole ilu icc h-matrix h2 hss fft fwht phd fastfood srht sorf butterfly qz hessenberg id takagi williamson kmedians gen-mf archetypal binary-mf plsi ilu0 iluk ilut ilutp milu fsai ainv schur-pc h-lu nystrom-pc rpcholesky blendenpik lsrn neural-ic neural-ilu sweeping lora qlora dora adalora lora-fa vera sora moslora lora-xs tinylora loha randlora pissa lq-lora boft cr strong-rrqr lq two-sided-orthogonal utv rank-factorization jordan biconjugate complete-pivot-lu rrlu psd-cholesky rr-cholesky spectral tridiagonal bidiagonal').split(' '));
+const matrixIds = new Set(('svd pca qr lu cholesky eigen nmf kmeans bss-ica sparse-pca dictionary-learning recommender randnla schur polar ldl rrqr cur kernel wiener-hopf polynomial-wh smith smith-mcmillan fejer-riesz spectral-factorization inner-outer coprime blaschke-potapov ldu fmm kernel-independent-multipole black-box-multipole directional-multipole periodic-multipole ilu icc h-matrix h2 hss fft fwht phd fastfood srht sorf butterfly qz hessenberg id takagi williamson kmedians gen-mf archetypal binary-mf plsi ilu0 iluk ilut ilutp milu fsai ainv schur-pc h-lu nystrom-pc rpcholesky blendenpik lsrn neural-ic neural-ilu sweeping lora qlora dora adalora lora-fa vera sora moslora lora-xs tinylora loha randlora pissa lq-lora boft cr strong-rrqr lq two-sided-orthogonal utv rank-factorization jordan biconjugate complete-pivot-lu rrlu psd-cholesky rr-cholesky spectral tridiagonal bidiagonal cauchy displacement-rank hankel-realization sparse-product monarch kaleidoscope graph-fourier countsketch cosine-sine nufft chirp-z spherical-harmonics legendre-chebyshev toeplitz-product wavelet-lifting gsvd cosine-sine-decomposition symmetric-definite zca').split(' '));
 const tensorIds=new Set(['tensor','tensor-train','tucker','kronecker','kronecker-pc','lokr','compacter']);
 for(const notation of ['standard','dx']){
   const rows=await queryCatalog('all methods',{notation});
@@ -222,10 +222,15 @@ for(const id of ['schur-pc','dsa']){
 console.log('Verified every classification, agent filtering and both block LDU identities.');
 
 const imposed=methods.filter(m=>m.imposed_constraints.length);
-assert.deepEqual(methods.slice(0,imposed.length),imposed);
+assert.deepEqual(methods.slice(0,24),methods.filter(m=>m.original_order));
+assert.equal(methods[23].id,'svd');
+assert.equal(methods[24].id,'compressed-sensing');
+const extensions=methods.filter(m=>!m.original_order);
+const imposedExtensions=extensions.filter(m=>m.imposed_constraints.length);
+assert.deepEqual(extensions.slice(0,imposedExtensions.length),imposedExtensions);
 assert.deepEqual(methods.slice(0,4).map(m=>m.id),['nmf','dictionary-learning','sparse-pca','plsi']);
 const originalIds='svd plsi nmf dictionary-learning sparse-pca kmeans kmedians subspace-clustering mmv bss-ica recommender lora autoencoders nonconvex tensor graph-matching gen-mf archetypal mcs kernel self-attention rpca matrix-completion spcp'.split(' ');
-const firstGroup=new Set([...originalIds.slice(1),'compressed-sensing']);
+const firstGroup=new Set(originalIds.slice(1));
 assert.deepEqual(new Set(methods.slice(0,firstGroup.size).map(m=>m.id)),firstGroup);
 assert.ok(methods.slice(0,firstGroup.size).every(m=>m.imposed_constraints.length&&m.algorithms.length));
 assert.deepEqual(methods.filter(m=>m.original_order).sort((a,b)=>a.original_order-b.original_order).map(m=>m.id),originalIds);
@@ -236,6 +241,11 @@ for(const notation of ['standard','dx']){
   assert.deepEqual(Array.from(original).sort((a,b)=>a.original_order-b.original_order).map(m=>m.id),originalIds);
   assert.equal(original.at(-1).id,'svd');
   assert.equal((await queryCatalog('original table',{notation,constraint:'imposed'})).length,originalIds.length-1);
+  const full=await queryCatalog('all methods',{notation});
+  assert.deepEqual(Array.from(full,x=>x.id),Array.from(ids));
+  assert.deepEqual(new Set(full.slice(0,24).map(m=>m.id)),new Set(originalIds));
+  const allImposedFirst=await queryCatalog('all methods',{notation,sort:'imposed'});
+  assert.deepEqual(Array.from(allImposedFirst.slice(0,imposed.length),m=>m.id),imposed.map(m=>m.id));
   const priority=await queryCatalog('all methods',{notation,constraint:'imposed'});
   assert.deepEqual(new Set(priority.slice(0,firstGroup.size).map(m=>m.id)),firstGroup);
   for(const [id,tag] of [['rpca','Sparsity'],['mmv','Joint row sparsity'],['mcs','Rank limit'],['lora','Rank limit'],['matrix-completion','Low rank'],['graph-matching','Permutation'],['autoencoders','Bottleneck dimension']]){
@@ -412,15 +422,20 @@ for(const irregular of [false,true]){
 }
 for(const notation of ['standard','dx']){
   const rows=await queryCatalog('fast matrix-vector products',{notation});
-  assert.equal(rows.length,15);
+  assert.equal(rows.length,28);
   assert.deepEqual(Array.from(rows,r=>r.id).slice(0,4),['fft','fmm','phd','fastfood']);
   assert.ok(rows.every(m=>m.fast_product&&m.scope==='matrix'&&!m.preconditioner));
   const rand=await queryCatalog('random projections',{notation});
-  assert.deepEqual(new Set(rand.map(m=>m.id)),new Set(['srht','fastfood','sorf','phd']));
+  assert.deepEqual(new Set(rand.map(m=>m.id)),new Set(['srht','fastfood','sorf','phd','countsketch']));
   for(const [query,id] of [['FJLT','phd'],['PHD','phd'],['fast food','fastfood'],['Walsh Hadamard','fwht']])assert.equal((await queryCatalog(query,{notation}))[0].id,id);
   for(const m of rand)for(let seed=1;seed<65;seed++){
     const t=demo.sampledMap(m.id,seed);
-    const values=t.factors.reduceRight((x,f)=>f.M.map(row=>row.reduce((s,v,i)=>s+v*x[i],0)),[1,0,0,0,0,0,0,0]);
+    if(m.id==='countsketch'){
+      assert.equal(t.target,2);
+      assert.ok([0,2,4].includes(t.observed));
+      for(let j=0;j<8;j++)assert.equal(t.A.reduce((n,row)=>n+Math.abs(row[j]),0),1);
+    }
+    const values=t.factors.reduceRight((x,f)=>f.M.map(row=>row.reduce((s,v,i)=>s+v*x[i],0)),[1,+(m.id==='countsketch'),0,0,0,0,0,0]);
     assert.ok(t.y.every((v,i)=>Math.abs(values[i]*t.scale-v)<1e-12));
     if(m.id==='sorf'||m.id==='srht'){
       const gram=times(t.A,t.A[0].map((_,i)=>t.A.map(row=>row[i])));
@@ -547,3 +562,40 @@ for(const notation of ['standard','dx']){
   assert.equal(p.goals[0],'Align');
 }
 console.log('Verified all 29 Lu topics, map geometry, supplemental links, nested algorithm targets and Procrustes alignment.');
+
+const structureRows=methods.filter(m=>m.structure);
+const equations=methods.filter(m=>m.equation);
+assert.equal(structureRows.length,30);
+assert.equal(new Set(structureRows.map(m=>m.structure.group)).size,6);
+assert.equal(equations.length,8);
+assert.deepEqual(equations.filter(m=>m.structure).map(m=>m.id),['transport-riccati']);
+for(const m of [...structureRows,...equations]){
+  assert.ok(m.algorithms.length);
+  assert.ok(m.history.every(h=>read('credits.html').includes(h.source)));
+  for(const item of [m.structure,m.equation].filter(Boolean)){
+    assert.ok(item.connections.every(id=>id!==m.id&&ids.has(id)),m.id);
+  }
+  if(m.equation)assert.ok(m.scope==='related'&&!m.factor_target);
+}
+for(const notation of ['standard','dx']){
+  const grouped=await queryCatalog('by structure',{notation});
+  assert.deepEqual(Array.from(grouped,m=>m.structure.order),Array.from({length:30},(_,i)=>i+1));
+  for(const group of new Set(grouped.map(m=>m.structure.group)))assert.equal((await queryCatalog(group,{notation})).length,5);
+  const eqs=await queryCatalog('matrix equations',{notation});
+  assert.ok(eqs.find(m=>m.id==='stein').constraint_lines[0].includes('|λ| < 1'));
+  assert.deepEqual(Array.from(eqs,m=>m.equation.order),[1,2,3,4,5,6,7,8]);
+  for(const [q,n] of [['Sylvester',3],['Lyapunov',2],['Riccati',3],['Ricatti',3],['linear matrix equations',5],['Solve a matrix equation',8]])assert.equal((await queryCatalog(q,{notation})).length,n,q);
+  for(const [q,id] of Object.entries({NARE:'transport-riccati',CARE:'care',DARE:'dare',GSVD:'gsvd',CSD:'cosine-sine-decomposition',NFFT:'nufft',ERA:'hankel-realization',DCT:'cosine-sine',Kabsch:'wahba','discrete lyapunov':'stein','CountSketch':'countsketch','original Jungle':'nmf'}))assert.equal((await queryCatalog(q,{notation}))[0].id,id,q);
+}
+const extra={};
+runInNewContext(read('structures.js').split('document.addEventListener')[0],extra);
+for(const rho of [.05,.25,.5,.95])for(let n=1;n<=10;n++){
+  const block=extra.separatedBlock(rho,n);
+  assert.ok(Math.abs(block.max-rho**n)<1e-12);
+}
+assert.equal(extra.diagonalSylvester(-2).entries[0],null);
+for(const b of [-3,-2.05,-1.95,-1,1]){
+ const {sums,entries}=extra.diagonalSylvester(b);
+ entries.forEach((v,i)=>assert.ok(Math.abs(v*sums[i]-1)<1e-12));
+}
+console.log('Verified original-first order, all six structure groups, eight equations, both numerical labs and signed hashing.');

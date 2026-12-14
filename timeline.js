@@ -25,7 +25,7 @@ function timelineColumns(rows,decade){
 }
 function timelinePanel(topic=''){
   const single=Object.hasOwn(byId,topic)?topic:'';
-  const filterList=[['','All techniques'],['lora-family','LoRA family'],['fast-products','Fast products'],['random-projections','Random projections'],['multipole','Multipole family'],['functions','Matrices of functions'],['preconditioners','Preconditioners'],...Object.keys(families).map(name=>[name,name])];
+  const filterList=[['','All techniques'],['original','Original Jungle'],['structures','Explore by structure'],['matrix-equations','Matrix equations'],['lora-family','LoRA family'],['fast-products','Fast products'],['random-projections','Random projections'],['multipole','Multipole family'],['functions','Matrices of functions'],['preconditioners','Preconditioners'],...Object.keys(families).map(name=>[name,name])];
   if(single)filterList.splice(1,0,[single,byId[single].short]);
   const options=list=>list.map(([value,name])=>'<option value="'+esc(value)+'">'+esc(name)+'</option>').join('');
   modal('When did these techniques appear?','Matrix factorization · Timeline',
@@ -42,7 +42,7 @@ function timelinePanel(topic=''){
   function renderHistory(){
     const filter=group.value;
     const all=datedMethods(methods.filter(m=>!filter||m.id===filter||m.family===filter||
-      (filter==='lora-family'&&m.adapter)||(filter==='fast-products'&&m.fast_product)||(filter==='random-projections'&&isProjection(m))||
+      (filter==='original'&&m.original_order)||(filter==='structures'&&m.structure)||(filter==='matrix-equations'&&m.equation)||(filter==='lora-family'&&m.adapter)||(filter==='fast-products'&&m.fast_product)||(filter==='random-projections'&&isProjection(m))||
       (filter==='preconditioners'&&m.preconditioner)||(filter==='multipole'&&m.multipole)||(filter==='functions'&&m.function_order)));
     const words=plain(query.value).split(' ').filter(Boolean);
     const rows=all.filter(h=>(!type.value||h.kind===type.value)&&words.every(part=>plain([h.year,h.technique,h.credit,h.event,h.id,h.branch,byId[h.id].name].join(' ')).includes(part)));

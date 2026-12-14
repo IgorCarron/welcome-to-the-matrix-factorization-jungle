@@ -16,7 +16,9 @@ Each adapter record contains a branch, a list of trainable symbols and a paramet
 
 ## Technique explorer
 
-The [default view](./#catalog) starts with the 23 constrained techniques from Igor Carron’s [original table](./?q=Original+table#catalog) and single-vector compressed sensing. They span matrix and tensor products, inverse problems, learned models and additive decompositions. Full SVD remains available in the original selection, outside the priority group. The optional field `original_order` gives the published sequence.
+The [default view](./#catalog) starts with all 24 techniques in Igor Carron’s [original Jungle](./#original). The 23 with imposed constraints come first, then full SVD. Single-vector compressed sensing leads the extended list. Use `original_order` for the historical sequence. Choose “Imposed constraints first” to prioritize structural restrictions across both groups.
+
+[Explore by structure](./#structures) groups 30 techniques by the work they save or the structure they identify. [Matrix equations](./#matrix-equations) links eight equations to solution algorithms and nearby factorizations. Transport Riccati belongs to both collections. A [Cauchy matrix example](./#cauchy) illustrates compressibility and a [Sylvester example](./#sylvester) exposes a singular case. The agent queries are `By structure` and `Matrix equations`.
 
 The [matrix factorization view](./?scope=matrix#catalog) names the target of each exact or approximate product. Targets include matrix functions, measured entries, blocks, inverses and sketches. [Tensor and Kronecker products](./?scope=tensor#catalog) have their own view. [Related methods](./?scope=related#catalog) include inverse problems, additive decompositions, parameterized models and solver operations. Search covers the [whole catalog](./?scope=all#catalog). The scope controls narrow any topic, including [preconditioners that explicitly factor a matrix](./?goal=Precondition&scope=matrix#catalog).
 

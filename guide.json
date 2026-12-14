@@ -38,6 +38,345 @@
     ]
   },
   {
+    "task": "Solve a matrix equation",
+    "options": [
+      {
+        "condition": "Two different linear actions",
+        "methods": [
+          "sylvester",
+          "generalized-sylvester",
+          "discrete-sylvester"
+        ],
+        "reason": "Use Sylvester for a sum of left and right actions. Use the generalized form for two-sided products or the discrete form when one term is the unknown itself."
+      },
+      {
+        "condition": "Stationary covariance or Gramian",
+        "methods": [
+          "lyapunov",
+          "stein",
+          "balanced-truncation"
+        ],
+        "reason": "Use Lyapunov for continuous dynamics and Stein for a discrete step. Balanced truncation uses two Gramians."
+      },
+      {
+        "condition": "Stabilizing control feedback",
+        "methods": [
+          "care",
+          "dare"
+        ],
+        "reason": "Choose the equation matching the time model. Check the real parts of continuous poles or the moduli of discrete poles."
+      },
+      {
+        "condition": "Minimal nonnegative transport response",
+        "methods": [
+          "transport-riccati",
+          "sylvester",
+          "cauchy"
+        ],
+        "reason": "Check the transport hypotheses first. Newton corrections use Sylvester solves. Structured reductions can exploit Cauchy-like generators."
+      }
+    ]
+  },
+  {
+    "task": "Apply a transform · By structure",
+    "options": [
+      {
+        "condition": "Analyze samples under an even or odd boundary extension",
+        "methods": [
+          "cosine-sine",
+          "fft",
+          "spherical-harmonics"
+        ],
+        "reason": "Extend the samples with the required parity. Use a Fourier transform and extract the phase-corrected frequencies."
+      },
+      {
+        "condition": "Accumulate irregularly placed sources into regularly spaced Fourier modes",
+        "methods": [
+          "nufft",
+          "fft",
+          "fmm"
+        ],
+        "reason": "Spread to a fine grid, run an FFT, then correct the kernel response. An adjoint alone does not solve the inverse problem."
+      },
+      {
+        "condition": "Zoom into a frequency band or sample a spiral in the complex plane",
+        "methods": [
+          "chirp-z",
+          "fft",
+          "toeplitz-product"
+        ],
+        "reason": "A chirp multiplication, convolution and second chirp multiplication can sample a narrow spectral band."
+      },
+      {
+        "condition": "Resolve directional fields into spherical harmonics",
+        "methods": [
+          "spherical-harmonics",
+          "fft",
+          "legendre-chebyshev"
+        ],
+        "reason": "Separate longitude with an FFT and latitude with associated Legendre functions. Useful for directional fluxes and acoustic fields."
+      },
+      {
+        "condition": "Convert polynomial coefficients without resampling the function",
+        "methods": [
+          "legendre-chebyshev",
+          "fft",
+          "toeplitz-product"
+        ],
+        "reason": "Compress the Hankel factor. Each retained rank-one term gives a scaled Toeplitz product. Apply the latter by FFT."
+      }
+    ]
+  },
+  {
+    "task": "Exploit structure · By structure",
+    "options": [
+      {
+        "condition": "Evaluate many rational functions on a separated block of nodes",
+        "methods": [
+          "cauchy",
+          "fmm",
+          "displacement-rank"
+        ],
+        "reason": "Expand 1/(μᵢ + sⱼ) around the shift center. Each term separates into a function of one node and a function of one shift."
+      },
+      {
+        "condition": "Find a short representation of structure hidden in a dense matrix",
+        "methods": [
+          "displacement-rank",
+          "hss",
+          "sylvester"
+        ],
+        "reason": "Choose operators that expose structure. Factor their displacement by a thin SVD or construct generators directly from the defining data."
+      },
+      {
+        "condition": "Apply a nonperiodic convolution through a larger periodic convolution",
+        "methods": [
+          "toeplitz-product",
+          "circulant",
+          "fft"
+        ],
+        "reason": "Extend to a circulant, diagonalize it with the DFT, multiply and crop. This computes a product, distinct from circulant preconditioning."
+      },
+      {
+        "condition": "Evaluate a polynomial at many nodes",
+        "methods": [
+          "vandermonde",
+          "fft",
+          "displacement-rank"
+        ],
+        "reason": "For arbitrary nodes, use nested multiplication or a subproduct tree. Special nodes admit a Fourier transform."
+      },
+      {
+        "condition": "Split a signal into coarse and detail coefficients with reversible local steps",
+        "methods": [
+          "wavelet-lifting",
+          "polynomial-wh",
+          "fejer-riesz"
+        ],
+        "reason": "Apply the Euclidean algorithm to polyphase entries. The quotients define triangular prediction and update steps."
+      }
+    ]
+  },
+  {
+    "task": "Compare matrices · By structure",
+    "options": [
+      {
+        "condition": "Compare a measurement model and a regularizer along common directions",
+        "methods": [
+          "gsvd",
+          "svd",
+          "cosine-sine-decomposition"
+        ],
+        "reason": "Compare what a measurement operator sees with what a regularizer penalizes. The GSVD uses a common right factor across both matrices."
+      },
+      {
+        "condition": "Identify the angles mixing two coordinate subspaces",
+        "methods": [
+          "cosine-sine-decomposition",
+          "two-sided-orthogonal",
+          "gsvd"
+        ],
+        "reason": "Each angle measures mixing between two groups of coordinates. Identity blocks handle unequal dimensions."
+      },
+      {
+        "condition": "Compute vibration modes normalized by a mass matrix",
+        "methods": [
+          "symmetric-definite",
+          "qz",
+          "cholesky"
+        ],
+        "reason": "Factor the mass matrix by Cholesky. Reduce to a symmetric standard eigenproblem and back-transform the modes."
+      },
+      {
+        "condition": "Find the most correlated components of two matched sensor arrays",
+        "methods": [
+          "cca",
+          "pca",
+          "svd"
+        ],
+        "reason": "Compute orthonormal bases for each column space. The leading singular pair of their cross-product gives the directions in those bases."
+      },
+      {
+        "condition": "Decorrelate measurements while keeping the whitened coordinates close to the inputs",
+        "methods": [
+          "zca",
+          "bss-ica",
+          "spectral"
+        ],
+        "reason": "Diagonalize the covariance. Replace each positive eigenvalue by its reciprocal square root. Transform back to the original coordinates."
+      }
+    ]
+  },
+  {
+    "task": "Align observations · By structure",
+    "options": [
+      {
+        "condition": "Recover the relative attitude of two sensor frames",
+        "methods": [
+          "wahba",
+          "procrustes",
+          "polar"
+        ],
+        "reason": "Compute the weighted cross-product and its SVD. Correct the last singular direction when the unconstrained optimum reflects the frame."
+      },
+      {
+        "condition": "Recover a channel ordering from matched observations",
+        "methods": [
+          "permutation-procrustes",
+          "graph-matching",
+          "procrustes"
+        ],
+        "reason": "Maximize the sum of matched entries of the cross-product by a linear assignment algorithm."
+      },
+      {
+        "condition": "Align input and output coordinate frames independently",
+        "methods": [
+          "two-sided-procrustes",
+          "procrustes",
+          "svd"
+        ],
+        "reason": "Align the ordered left singular bases and the ordered right singular bases separately."
+      },
+      {
+        "condition": "Fit a reciprocal linear response to paired measurements",
+        "methods": [
+          "symmetric-procrustes",
+          "procrustes",
+          "sylvester"
+        ],
+        "reason": "Rotate into the right singular basis of the source. Solve for each symmetric pair with a denominator equal to the sum of two squared singular values."
+      },
+      {
+        "condition": "Align several landmark sets around a common reference",
+        "methods": [
+          "generalized-procrustes",
+          "procrustes"
+        ],
+        "reason": "Align every set to a common reference. Recompute the mean. Repeat until the fit stabilizes."
+      }
+    ]
+  },
+  {
+    "task": "Model a system · By structure",
+    "options": [
+      {
+        "condition": "Recover a compact system from its impulse responses",
+        "methods": [
+          "hankel-realization",
+          "dmd",
+          "loewner"
+        ],
+        "reason": "The Ho–Kalman construction factors a block Hankel matrix into observability and reachability factors. ERA uses an SVD and shifted data."
+      },
+      {
+        "condition": "Build a rational response model directly from frequency samples",
+        "methods": [
+          "loewner",
+          "qz",
+          "cauchy"
+        ],
+        "reason": "Partition the frequencies. Compress the Loewner and shifted Loewner matrices into a common pair of subspaces. Solve with the resulting small pencil at new frequencies."
+      },
+      {
+        "condition": "Estimate decays and oscillation frequencies from a sampled response",
+        "methods": [
+          "matrix-pencil",
+          "dmd",
+          "vandermonde"
+        ],
+        "reason": "Compress two shifted Hankel arrays, compute the pencil eigenvalues, then fit amplitudes by least squares."
+      },
+      {
+        "condition": "Reduce a linear model while preserving input-output behavior",
+        "methods": [
+          "balanced-truncation",
+          "dmd",
+          "lyapunov"
+        ],
+        "reason": "Solve two Lyapunov equations. Form the cross-product of their Cholesky factors. Use its dominant singular triplets to construct trial and test bases."
+      },
+      {
+        "condition": "Find the minimal nonnegative solution of a structured transport model",
+        "methods": [
+          "transport-riccati",
+          "cauchy",
+          "sylvester"
+        ],
+        "reason": "Start at zero in the monotone regime. For residual F(X), solve (A − XC)Δ + Δ(E − CX) = F(X). Add Δ to X. Bini, Meini and Poloni also exploit Cauchy-like structure for cyclic reduction and doubling."
+      }
+    ]
+  },
+  {
+    "task": "Design fast maps · By structure",
+    "options": [
+      {
+        "condition": "Replace a frequently applied matrix with a cascade of sparse factors",
+        "methods": [
+          "sparse-product",
+          "dictionary-learning",
+          "butterfly"
+        ],
+        "reason": "Update one factor at a time by a gradient step and a projection onto its constraint set. Reuse the fitted product."
+      },
+      {
+        "condition": "Fit a weight matrix as two stages of batched small dense products",
+        "methods": [
+          "monarch",
+          "butterfly",
+          "kaleidoscope"
+        ],
+        "reason": "Rearrange the four-index weight tensor to expose independent rank-one fits. Use the leading singular triplet of each block."
+      },
+      {
+        "condition": "Fit a structured layer with coupled butterfly transforms",
+        "methods": [
+          "kaleidoscope",
+          "butterfly",
+          "monarch"
+        ],
+        "reason": "Learn the local two-coordinate weights. Apply the transposed cascade first and then the forward cascade."
+      },
+      {
+        "condition": "Apply a graph Fourier basis through a limited number of plane rotations",
+        "methods": [
+          "graph-fourier",
+          "spectral-clustering",
+          "spectral"
+        ],
+        "reason": "Eliminate selected off-diagonal entries by Jacobi rotations. Stop when the budget is spent."
+      },
+      {
+        "condition": "Compress a sparse table by hashing its rows into signed sums",
+        "methods": [
+          "countsketch",
+          "phd",
+          "srht"
+        ],
+        "reason": "Hash rows into signed sums. The sketch is a random operator applied to A, with no factor recovery step."
+      }
+    ]
+  },
+  {
     "task": "Align matrices or extract bases",
     "options": [
       {

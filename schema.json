@@ -8,7 +8,7 @@
   ],
   "properties": {
     "version": {
-      "const": "2.4"
+      "const": "2.5"
     },
     "methods": {
       "type": "array",
@@ -471,7 +471,8 @@
                 "Decompose",
                 "Model",
                 "Cluster",
-                "Align"
+                "Align",
+                "Solve a matrix equation"
               ]
             },
             "uniqueItems": true
@@ -928,7 +929,10 @@
                 "Zero diagonal",
                 "Random signs",
                 "Orthogonality",
-                "Diagonal scaling"
+                "Diagonal scaling",
+                "Rotation budget",
+                "Proper rotation",
+                "Symmetry"
               ]
             },
             "uniqueItems": true,
@@ -957,7 +961,9 @@
                   "Exact transforms",
                   "Hierarchical approximations",
                   "Random embeddings",
-                  "Random features"
+                  "Random features",
+                  "Approximate transforms",
+                  "Learned products"
                 ]
               },
               "order": {
@@ -1056,6 +1062,70 @@
               ]
             },
             "description": "Jun Lu figures containing this technique or a linked algorithm box. 1 maps relationships and 2 sorts by input structure."
+          },
+          "structure": {
+            "type": "object",
+            "description": "Structure guide question, mathematical idea, guide order and connected catalog IDs.",
+            "additionalProperties": false,
+            "properties": {
+              "order": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "connections": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "group": {
+                "type": "string",
+                "minLength": 1
+              },
+              "idea": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "order",
+              "connections",
+              "group",
+              "idea"
+            ]
+          },
+          "equation": {
+            "type": "object",
+            "description": "Matrix equation family and domain, ordered within the equation guide. Connections lead to reductions and related techniques.",
+            "additionalProperties": false,
+            "properties": {
+              "order": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "connections": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "uniqueItems": true
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "domain": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "order",
+              "connections",
+              "kind",
+              "domain"
+            ]
           }
         },
         "additionalProperties": false,

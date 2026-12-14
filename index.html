@@ -12,13 +12,14 @@
 <link rel="alternate" type="application/json" title="Technique catalog" href="methods.json">
 <link rel="alternate" type="text/plain" title="Agent guide" href="llms.txt">
 <link rel="preload" href="fonts/DMSans_700Bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=2.4">
+<link rel="stylesheet" href="style.css?v=2.5">
 <script src="rank.js" defer></script>
-<script src="guide.js?v=2.4" defer></script>
-<script src="timeline.js?v=2.4" defer></script>
-<script src="products.js?v=2.4" defer></script>
-<script src="adapters.js?v=2.4" defer></script>
-<script src="app.js?v=2.4" defer></script>
+<script src="guide.js?v=2.5" defer></script>
+<script src="timeline.js?v=2.5" defer></script>
+<script src="products.js?v=2.5" defer></script>
+<script src="adapters.js?v=2.5" defer></script>
+<script src="structures.js?v=2.5" defer></script>
+<script src="app.js?v=2.5" defer></script>
 </head>
 <body>
 <a href="#catalog" class="skip">Skip to techniques</a>
@@ -67,6 +68,11 @@
 <div class="toggle" role="group" aria-label="Change layout"><button class="icon treeToggle" aria-pressed="false" data-view="tree" aria-label="Tree view" title="Technique, algorithm and implementation tree"><i data-icon="tree"></i><span>Tree</span></button><button class="icon" aria-pressed="false" data-view="grid" aria-label="Grid view" title="Grid view"><i data-icon="grid"></i></button><button class="icon" aria-pressed="true" data-view="list" aria-label="Table view" title="Table view"><i data-icon="list"></i></button></div>
 </div></div>
 <p id="notationNote" hidden>In <b>A = DX</b>, D is the left factor and X is the right factor. For dictionary learning they hold atoms and coefficients. Structured products can group several matrices into each factor.</p>
+<div class="junglePaths" role="group" aria-label="Catalog collections">
+<button data-original aria-pressed="false">Original Jungle <span id="originalSize">24</span></button>
+<button data-path="By structure" aria-pressed="false">Explore by structure <span>30</span></button>
+<button data-path="Matrix equations" aria-pressed="false">Matrix equations <span>8</span></button>
+</div>
 <div class="topicRow" role="group" aria-label="Featured topics">
 <button class="chip" data-sensing>Compressed sensing</button>
 <button class="chip" data-kernel>Kernel factorization</button>
@@ -105,12 +111,12 @@
 <button data-scope="related" aria-pressed="false">Related methods <span></span></button>
 </div>
 <div id="computeTools" role="group" aria-label="Ordering, constraints and computation">
-<label>Sort by<select id="sort"><option value="">Imposed constraints first</option><option value="common">Common techniques first</option><option value="az">Name A–Z</option><option value="family">Family</option></select></label>
+<label>Sort by<select id="sort"><option value="">Original Jungle first</option><option value="imposed">Imposed constraints first</option><option value="common">Common techniques first</option><option value="az">Name A–Z</option><option value="family">Family</option></select></label>
 <label>Constraint<select id="constraint"><option value="">All constraints</option><option value="imposed">Any imposed constraint</option></select></label>
 <label>BLAS level<select id="blasLevel"><option value="">All kernels</option><option value="1">1 · Vector</option><option value="2">2 · Matrix–vector</option><option value="3">3 · Matrix–matrix</option><option value="other">Other kernels</option></select></label>
 <a class="out" href="#blas">BLAS &amp; LAPACK guide →</a>
 </div>
-<div class="orderInfo"><p id="scopeHint"></p><button class="text-btn" data-original aria-pressed="false">Original table</button></div>
+<div class="orderInfo"><p id="scopeHint"></p></div>
 <div id="results" class="results" aria-busy="true"><p>Loading techniques…</p></div>
 <noscript><a href="methods.json">Technique records</a> · <a href="archive.html">Read the original guide</a></noscript>
 </section>
@@ -119,5 +125,5 @@
 <aside id="tray" hidden aria-label="Selected techniques"></aside>
 <dialog id="dialog" aria-labelledby="modalHeading"><div id="panel"></div></dialog>
 <div id="toast" role="status" hidden></div>
-<script defer src="counter.js?v=2.4"></script>
+<script defer src="counter.js?v=2.5"></script>
 </body></html>
