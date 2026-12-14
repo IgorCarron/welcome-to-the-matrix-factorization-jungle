@@ -28,6 +28,10 @@ const scopes={
 const pcQuery=q=>['precondition','preconditioner','preconditioners','preconditioning','preconditionners','preconditionner'].includes(q);
 const fnQuery=q=>['matrix functions','matrices of functions','matrix of functions','matrix valued functions','matrix valued function','function matrices','matrix function factorizations'].includes(q);
 const mpQuery=q=>['fmm','multipole','multipoles','multipole methods','fast multipole','fast multipoles','fast multipole method','fast multipole methods'].includes(q);
+const adapterTitle='LoRA family';
+const adapterQuery=q=>['lora','loras','lora family','lora variants','lora like','lora like factorizations','lora like factorization','lora factorizations','low rank adaptation','peft','adapters','weight adapters','parameter efficient fine tuning'].includes(q);
+const adapterAlgorithm=q=>({__proto__:null,loraplus:'lora/loraplus','lora plus':'lora/loraplus',rslora:'lora/rslora','rs lora':'lora/rslora',dylora:'lora/dylora','dy lora':'lora/dylora',loftq:'lq-lora/loftq'})[q];
+const adapterKey=q=>({__proto__:null,'ia3':'ia3','ia 3':'ia3','lora fa':'lora-fa','lora xs':'lora-xs',lorafa:'lora-fa',loraxs:'lora-xs','lq lora':'lq-lora',lqlora:'lq-lora','q lora':'qlora','ada lora':'adalora','tiny lora':'tinylora','rand lora':'randlora','mos lora':'moslora','fourier ft':'fourierft'})[q];
 const productsTitle='Fast matrix–vector products';
 const projectionsTitle='Random projections';
 const productQuery=q=>['fast products','fast transforms','fast operators','fast matvec','fast matvecs','fast structured transforms','fast linear transforms','fast matrix vector multiplication','fast matrix vector product','fast matrix vector products','fast structured matrix vector products','structured matrix vector products','structured operators','fft and fmm','fft fmm','fft and fast multipole methods','fft vs fmm','fmm and fft','fft and multipole','fft and fast multipole method'].includes(q);
@@ -45,7 +49,7 @@ const pcLabels={group:'Method family',system:'System',access:'Matrix access',gpu
 const pcKeys=Object.keys(pcLabels);
 const families={'Classical':'#059669','Low-rank':'#3677e8','Sparse':'#9261dd','Structured':'#e47b22','Operators':'#009aa4','Tensor':'#de5688','Learning':'#5462cd'};
 const esc=s=>String(s??'').replace(/[<>"'&]/g,k=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[k]));
-const plain=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9α-ω]+/g,' ').trim();
+const plain=s=>String(s).toLowerCase().replace(/lora\s*\+/g,'loraplus').replace(/ia³/g,'ia3').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9α-ω]+/g,' ').trim();
 const color=m=>'style="--accent:'+families[m.family]+'"';
 const badge=m=>'<span class="badge" '+color(m)+'><span class="dot"></span>'+m.family+'</span>';
 function formulaText(value){
@@ -89,6 +93,8 @@ function chooseScope(all){
   if(scope==='all'&&ordered&&visible.length===records.length){
     const fromOriginal=visible.filter(m=>m.original_order&&m.imposed_constraints.length).length;
     hint='The '+fromOriginal+' constrained techniques from the original table come first, together with single-vector compressed sensing.';
+  }else if(scope==='all'&&adapterQuery(plain(search.value))){
+    hint='The target identifies the matrix being factored. The rank limit may apply to just one part of the change.';
   }else if(original){
     hint='Igor Carron’s original quick reference includes matrix products, recovery problems, learned models, tensors and additive decompositions.';
   }else if(scope==='all'&&$('#constraint').value==='imposed'){
@@ -157,9 +163,10 @@ function explain(m,key){
   if(key==='algorithms')return m.algorithms.length?m.algorithms.map(a=>'<div class="compareKernel"><a class="out" href="#implementation/'+m.id+'/'+a.id+'">'+esc(a.name)+'</a><br>'+a.implementations.map(c=>esc(c.name)).join(' · ')+'<br>'+levelLabel(a.blas_levels)+' · '+esc(a.kernels.join(', '))+'<br>'+esc(a.arithmetic)+'<br>'+esc(a.storage)+'</div>').join('')+implLink(m):'—';
 
   if(key==='constraints')return '<span class="conditions" role="list">'+m.constraint_lines.map(line=>'<span class="condition" role="listitem">'+pretty(line)+'</span>').join(' ')+'</span>';
+  if(key==='loss')return pretty(m.loss).replaceAll('\n','<br>');
   if(key!=='known'&&key!=='unknown')return pretty(m[key]||'—');
   const symbols=m[key].split(', ');
-  return symbols.map(symbol=>'<span class="term"><b>'+formulaText(symbol)+'</b> '+esc(m.roles[symbol])+'</span>').join(' ')||'—';
+  return (key==='unknown'&&m.adapter?adapterBudget(m):'')+symbols.map(symbol=>'<span class="term"><b>'+formulaText(symbol)+'</b> '+esc(m.roles[symbol])+'</span>').join(' ')||'—';
 }
 const subtitle=m=>m.id==='fft'?'Fast Fourier Transform':m.id==='kernel'?'Positive semidefinite Gram matrix':m.id==='dsa'?'Particle transport · DSA':m.id==='fmm'?'Classical expansion · FMM':m.id==='ifmm'?'Approximate solve · IFMM':m.id==='compressed-sensing'?'Single measurement vector (SMV)':esc(m.name);
 function pcDetails(m){
@@ -179,7 +186,7 @@ function implLink(m,includeFamily=true){
   const label=levels.length?' · BLAS '+levels.join('/'):'';
   const count=m.algorithms.length;
   const parent=includeFamily&&['fft','fmm','phd','fastfood','fwht'].includes(m.id)?'<a class="familyLink" href="#fast-products">Fast matrix–vector products →</a>':'';
-  return parent+familyLink+'<a class="implLink" href="#implementation/'+m.id+'" aria-label="Algorithms and implementations for '+esc(m.short)+label+'">'+icon('tree')+'<span>'+count+(count===1?' algorithm':' algorithms')+'</span>'+(levels.length?'<span class="kernelTag">BLAS '+levels.join('/')+'</span>':'')+'</a>';
+  return (includeFamily&&m.id==='lora'&&!adapterQuery(plain(search.value))?adapterLink():'')+parent+familyLink+'<a class="implLink" href="#implementation/'+m.id+'" aria-label="Algorithms and implementations for '+esc(m.short)+label+'">'+icon('tree')+'<span>'+count+(count===1?' algorithm':' algorithms')+'</span>'+(levels.length?'<span class="kernelTag">BLAS '+levels.join('/')+'</span>':'')+'</a>';
 }
 function card(m){
   const facts=Object.entries(visibleFields).map(([field,label])=>'<dt>'+label+'</dt><dd>'+explain(m,field)+'</dd>').join('');
@@ -219,6 +226,7 @@ function queryUrl(){
 }
 function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=false,examples=false,sort='',constraint='',blas='',pool=methods}){
   const q=plain(value.replace(/factori[sz]ation/ig,'factorization').replace(/compressive sensing/ig,'compressed sensing'));
+  const adapterHit=adapterAlgorithm(q)?.split('/')[0]||adapterKey(q)||pool.find(m=>m.adapter&&plain(m.short)===q)?.id;
   const words=q.split(' ').filter(x=>!['a','of','the','for','to','my','with','and','is'].includes(x));
   const topic=fastQuery(q);
   const kernel=gramQuery(q);
@@ -241,6 +249,8 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
     if(intent)return m.goals.includes(intent);
     if(topic)return m.resource_group==='fast-solvers'||!!m.multipole;
     if(mapsQuery(q))return m.family==='Classical';
+    if(adapterQuery(q))return !!m.adapter;
+    if(adapterHit)return m.id===adapterHit;
     if(productQuery(q))return !!m.fast_product;
     if(projectionQuery(q))return isProjection(m);
     if(mapAlias(q))return mapAlias(q)===m.id;
@@ -260,6 +270,7 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
   if(sort==='common')matches.sort((a,b)=>a.common_order-b.common_order);
   else if(sort)matches.sort((a,b)=>(sort==='family'?a.family.localeCompare(b.family):0)||a.short.localeCompare(b.short));
   else if(originalQuery(q))matches.sort(priority);
+  else if(adapterQuery(q))matches.sort((a,b)=>a.adapter.order-b.adapter.order);
   else if(productQuery(q)||projectionQuery(q))matches.sort((a,b)=>a.fast_product.order-b.fast_product.order);
   else if(topic)matches.sort((a,b)=>(a.multipole?.order||100)-(b.multipole?.order||100));
   else if(mpQuery(q))matches.sort((a,b)=>a.multipole.order-b.multipole.order);
@@ -272,6 +283,7 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
 function render(){
   if(!loaded)return;
   const functions=fnQuery(plain(search.value))&&!family;
+  const adapters=adapterQuery(plain(search.value))&&!family;
   const products=productQuery(plain(search.value))&&!family;
   const projections=projectionQuery(plain(search.value))&&!family;
   const fft=fftQuery(plain(search.value))&&!family;
@@ -285,7 +297,7 @@ function render(){
   $('#emptySearch').hidden=!search.value;$('kbd').hidden=!!search.value;
   const sensing=plain(search.value)==='compressed sensing'&&!family;
   const fast=fastQuery(plain(search.value))&&!family;
-  $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.hasAttribute('data-sensing')?sensing:el.hasAttribute('data-products')?products:el.hasAttribute('data-projections')?projections:el.hasAttribute('data-fft')?fft:el.hasAttribute('data-kernel')?gram:el.hasAttribute('data-pc')?pc:el.hasAttribute('data-multipole')?multi:el.hasAttribute('data-functions')?functions:el.dataset.family===family&&!products&&!projections&&!fft&&!gram&&!sensing&&!fast&&!multi&&!functions&&(!pc||!!family)));
+  $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.hasAttribute('data-sensing')?sensing:el.hasAttribute('data-adapters')?adapters:el.hasAttribute('data-products')?products:el.hasAttribute('data-projections')?projections:el.hasAttribute('data-fft')?fft:el.hasAttribute('data-kernel')?gram:el.hasAttribute('data-pc')?pc:el.hasAttribute('data-multipole')?multi:el.hasAttribute('data-functions')?functions:el.dataset.family===family&&!adapters&&!products&&!projections&&!fft&&!gram&&!sensing&&!fast&&!multi&&!functions&&(!pc||!!family)));
   $$('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view));
   const candidates=findMethods({goal,pc:picked,value:search.value,group:family,task:$('#task').value,phase:$('#phase').checked,examples:$('#examples').checked,sort:$('#sort').value,constraint:$('#constraint').value,blas:$('#blasLevel').value});
   const matches=chooseScope(candidates);
@@ -298,7 +310,13 @@ function render(){
   const summary=$('#summary');summary.hidden=!(count||search.value||family||constraint||blas);
   summary.innerHTML='<span>'+[search.value?'“'+esc(search.value)+'”':'',family,goal,$('#task').value,constraint==='imposed'?'Imposed constraints':esc(constraint),blas==='other'?'Other kernels':blas?'BLAS '+esc(blas):'',$('#phase').checked?'Phase transition':'',$('#examples').checked?'Code example':''].filter(Boolean).join(' · ')+'</span><button class="text-btn" data-reset>Clear all</button>';
   if(family==='Classical'||mapsQuery(plain(search.value)))summary.insertAdjacentHTML('beforeend','<a class="out" href="#maps">Jun Lu’s world maps</a><a class="out" href="#maps/conditions">Choose by matrix structure</a>');
-  if(products||projections){
+  if(adapters&&matches.length){
+    summary.innerHTML=adapterGuide(matches);
+  }else if(matches.length===1&&matches[0].adapter){
+    const target=adapterAlgorithm(plain(search.value));
+    if(target)summary.insertAdjacentHTML('beforeend','<a class="out" href="#implementation/'+target+'">'+esc(matches[0].algorithms.find(a=>a.id===target.split('/')[1]).name)+'</a>');
+    summary.insertAdjacentHTML('beforeend',adapterLink());
+  }else if(products||projections){
     summary.innerHTML=productGuide(projections);
   }else if(mapAlias(plain(search.value))&&matches.length&&isProjection(matches[0])){
     summary.insertAdjacentHTML('beforeend',productLinks(matches[0])+projectionDemo(matches[0].id));
@@ -352,7 +370,7 @@ $('#backTop').onclick=()=>{window.scrollTo(0,0);search.focus({preventScroll:true
 $('#filtersBtn').onclick=e=>{const box=$('#filters');box.hidden=!box.hidden;e.currentTarget.setAttribute('aria-expanded',!box.hidden)};
 $('#filters').onchange=e=>{if(['goal','task'].includes(e.target.id))scopeChoice='';render()};
 search.oninput=()=>{scopeChoice='';render()};$('#emptySearch').onclick=()=>{scopeChoice='';search.value='';render();search.focus()};
-search.onkeydown=e=>{if(e.key==='Enter'){const m=$('#results a');if(m)m.click()}};
+search.onkeydown=e=>{if(e.key==='Enter'){const alg=adapterAlgorithm(plain(search.value));if(alg&&$('#results [href="#'+alg.split('/')[0]+'"]')){location.hash='implementation/'+alg;return}const m=$('#results a');if(m)m.click()}};
 document.addEventListener('keydown',e=>{
   if(e.key==='Escape')menu(false);
   if(e.key==='/'&&!dialog.open&&!e.ctrlKey&&!e.metaKey&&!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName)){e.preventDefault();search.focus();search.select()}
@@ -378,17 +396,18 @@ document.addEventListener('click',e=>{
   if('family' in d){
     scopeChoice='';
     if(!d.family){family='';render();return}
-    if(productQuery(plain(search.value))||projectionQuery(plain(search.value))||fftQuery(plain(search.value))||gramQuery(plain(search.value))||plain(search.value)==='compressed sensing'||fastQuery(plain(search.value))||mpQuery(plain(search.value))||fnQuery(plain(search.value)))search.value='';
+    if(adapterQuery(plain(search.value))||productQuery(plain(search.value))||projectionQuery(plain(search.value))||fftQuery(plain(search.value))||gramQuery(plain(search.value))||plain(search.value)==='compressed sensing'||fastQuery(plain(search.value))||mpQuery(plain(search.value))||fnQuery(plain(search.value)))search.value='';
     family=d.family;render();
   }
+  if('widthChoice' in d)updateAdapterExample(+d.widthChoice);
   if('shift' in d)drawShift(+d.shift);
   if('pcReset' in d){scopeChoice='';clearPC();family='';render()}
-  if('products' in d||'projections' in d||'sensing' in d||'kernel' in d||'fft' in d||'pc' in d||'multipole' in d||'functions' in d){
+  if('adapters' in d||'products' in d||'projections' in d||'sensing' in d||'kernel' in d||'fft' in d||'pc' in d||'multipole' in d||'functions' in d){
     const wasOn=b.getAttribute('aria-pressed')==='true';
     reset();
     if(!wasOn){
       if('pc' in d)$('#goal').value='Precondition';
-      else search.value='products' in d?productsTitle:'projections' in d?projectionsTitle:'fft' in d?'FFT':'kernel' in d?'Kernel factorization':'functions' in d?'Matrices of functions':'multipole' in d?'Fast Multipole Methods':'compressed sensing';
+      else search.value='adapters' in d?adapterTitle:'products' in d?productsTitle:'projections' in d?projectionsTitle:'fft' in d?'FFT':'kernel' in d?'Kernel factorization':'functions' in d?'Matrices of functions':'multipole' in d?'Fast Multipole Methods':'compressed sensing';
       render();
     }
     $('#catalog').scrollIntoView();
@@ -563,7 +582,7 @@ function profiles(m,mode='inline',focus=''){
 }
 function showImplementation(m,focus=''){
   modal(esc(m.short)+' · Algorithms and implementations','Technique · '+esc(m.name),
-    (m.multipole?multipoleFamily(m):'')+'<div class="resourceLinks"><a class="out" href="#'+m.id+'">Technique and constraints</a><a class="out" href="#blas">BLAS &amp; LAPACK guide</a>'+copyBtn('json','Copy JSON')+copyBtn('link','Copy link')+'</div>'+
+    (m.adapter?adapterNav(m):'')+(m.multipole?multipoleFamily(m):'')+'<div class="resourceLinks"><a class="out" href="#'+m.id+'">Technique and constraints</a><a class="out" href="#blas">BLAS &amp; LAPACK guide</a>'+copyBtn('json','Copy JSON')+copyBtn('link','Copy link')+'</div>'+
     (m.imposed_constraints.length?'<p class="priorityText"><b>Imposed constraints</b> '+m.imposed_constraints.map(esc).join(' · ')+'</p>':'')+profiles(m,'standalone',focus));
   const found=[...panel.querySelectorAll('.algorithmNode')].find(el=>el.dataset.algorithm===focus);
   if(found)dialog.scrollTop+=found.getBoundingClientRect().top-dialog.getBoundingClientRect().top-85;
@@ -671,7 +690,7 @@ function showMethod(m){
   modal(esc(m.name),'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task+' '+methodDate(m),
     '<p class="lead">'+esc(m.use)+'</p>'+notationChoice()+'<div '+color(m)+'>'+formula(m)+'</div>'+actions+blockIdentity(m)+
     (m.function_order||m.id==='ldu'?'<div class="resourceLinks"><a class="out" href="#matrix-functions">Matrices of functions · Explore the shifts</a><a class="out" href="#compare=ldu,wiener-hopf,smith">Compare LDU, Wiener–Hopf &amp; Smith</a></div>':'')+
-    (m.fast_product?productLinks(m):'')+(isProjection(m)?projectionDemo(m.id):'')+
+    (m.adapter?adapterNav(m):'')+(m.fast_product?productLinks(m):'')+(isProjection(m)?projectionDemo(m.id):'')+
     (m.multipole?'<div class="resourceLinks familyJump"><a class="out" href="#multipole">All 8 entries in a table →</a><a class="out" href="#compare=fmm,kernel-independent-multipole,black-box-multipole">Compare three forward methods</a></div>':'')+
     (m.id==='fft'?fftDemo()+'<div class="resourceLinks"><a class="out" href="#compare=fft,butterfly">Compare FFT and butterfly factorization</a></div>':m.id==='butterfly'?'<div class="resourceLinks"><a class="out" href="#fft">See an exact Fourier matrix factorization</a></div>':'')+
     (m.multipole?multipoleFamily(m):'')+multipoleFigures(m)+'<dl>'+details+'</dl>'+profiles(m)+(m.id==='smith-mcmillan'?smithExample():'')+(m.id==='wiener-hopf'?whDemo():'')+
@@ -922,6 +941,7 @@ function route(){
   if(hash==='maps'||hash==='maps/conditions')return showMaps(hash==='maps/conditions'?2:1);
   if(hash==='fjlt'||hash==='fast-food'||hash==='hadamard')return showMethod(byId[mapAlias(plain(hash))]);
   if(['dft','fourier','fourier-transform'].includes(hash))return showMethod(byId.fft);
+  if(adapterAlgorithm(plain(hash)))return showImplementation(byId[adapterAlgorithm(plain(hash)).split('/')[0]],adapterAlgorithm(plain(hash)).split('/')[1]);
   if(hash==='blas')return showBlas();
   if(hash.startsWith('implementation/')){
     const [,id,algorithm]=hash.split('/');
@@ -939,11 +959,11 @@ function route(){
   if(hash==='references')return showReferences();
   if(hash==='lab')return showLab();
   if(dialog.open){stopLab();dialog.close();document.body.classList.remove('locked')}
-  if(['fast-products','random-projections','fast-solvers','preconditioners','multipole','matrix-functions','matrices-of-functions'].includes(hash)){
+  if(['lora-family','fast-products','random-projections','fast-solvers','preconditioners','multipole','matrix-functions','matrices-of-functions'].includes(hash)){
     history.replaceState(null,'',location.pathname+location.search+'#catalog');
     reset();
     if(hash==='preconditioners')$('#goal').value='Precondition';
-    else search.value=hash==='fast-products'?productsTitle:hash==='random-projections'?projectionsTitle:hash.endsWith('functions')?'Matrices of functions':hash==='multipole'?'Fast Multipole Methods':fastTitle;
+    else search.value=hash==='lora-family'?adapterTitle:hash==='fast-products'?productsTitle:hash==='random-projections'?projectionsTitle:hash.endsWith('functions')?'Matrices of functions':hash==='multipole'?'Fast Multipole Methods':fastTitle;
     render();$('#catalog').scrollIntoView();return;
   }
   if(hash==='catalog')$('#catalog').scrollIntoView();

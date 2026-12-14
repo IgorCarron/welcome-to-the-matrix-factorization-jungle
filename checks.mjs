@@ -180,8 +180,8 @@ for(const notation of ['standard','dx']){
 console.log('Verified directional multipole indices in both notations.');
 
 // A solver goal alone must never qualify a method as a matrix factorization.
-const matrixIds = new Set(('svd pca qr lu cholesky eigen nmf kmeans bss-ica sparse-pca dictionary-learning recommender randnla schur polar ldl rrqr cur kernel wiener-hopf polynomial-wh smith smith-mcmillan fejer-riesz spectral-factorization inner-outer coprime blaschke-potapov ldu fmm kernel-independent-multipole black-box-multipole directional-multipole periodic-multipole ilu icc h-matrix h2 hss fft fwht phd fastfood srht sorf butterfly qz hessenberg id takagi williamson kmedians gen-mf archetypal binary-mf plsi ilu0 iluk ilut ilutp milu fsai ainv schur-pc h-lu nystrom-pc rpcholesky blendenpik lsrn neural-ic neural-ilu sweeping').split(' '));
-const tensorIds=new Set(['tensor','tensor-train','tucker','kronecker','kronecker-pc']);
+const matrixIds = new Set(('svd pca qr lu cholesky eigen nmf kmeans bss-ica sparse-pca dictionary-learning recommender randnla schur polar ldl rrqr cur kernel wiener-hopf polynomial-wh smith smith-mcmillan fejer-riesz spectral-factorization inner-outer coprime blaschke-potapov ldu fmm kernel-independent-multipole black-box-multipole directional-multipole periodic-multipole ilu icc h-matrix h2 hss fft fwht phd fastfood srht sorf butterfly qz hessenberg id takagi williamson kmedians gen-mf archetypal binary-mf plsi ilu0 iluk ilut ilutp milu fsai ainv schur-pc h-lu nystrom-pc rpcholesky blendenpik lsrn neural-ic neural-ilu sweeping lora qlora dora adalora lora-fa vera sora moslora lora-xs tinylora loha randlora pissa lq-lora boft').split(' '));
+const tensorIds=new Set(['tensor','tensor-train','tucker','kronecker','kronecker-pc','lokr','compacter']);
 for(const notation of ['standard','dx']){
   const rows=await queryCatalog('all methods',{notation});
   assert.equal(rows.length,methods.length);
@@ -239,7 +239,7 @@ for(const notation of ['standard','dx']){
   const priority=await queryCatalog('all methods',{notation,constraint:'imposed'});
   assert.deepEqual(new Set(priority.slice(0,firstGroup.size).map(m=>m.id)),firstGroup);
   for(const [id,tag] of [['rpca','Sparsity'],['mmv','Joint row sparsity'],['mcs','Rank limit'],['lora','Rank limit'],['matrix-completion','Low rank'],['graph-matching','Permutation'],['autoencoders','Bottleneck dimension']]){
-    assert.ok((await queryCatalog('all methods',{notation,constraint:tag,scope:'related'})).some(m=>m.id===id),id);
+    assert.ok((await queryCatalog('all methods',{notation,constraint:tag,scope:id==='lora'?'matrix':'related'})).some(m=>m.id===id),id);
   }
 }
 console.log('Verified the constrained opening group and all 24 entries of the original quick reference.');
@@ -313,7 +313,7 @@ function equationRoles(v) {
   assert.deepEqual(Object.keys(v.roles).sort(),[...known,...unknown].sort(),msg+' roles');
   for(const name of all)assert.ok(v.roles[name]?.trim(),msg+' missing role '+name);
   for(const key of ['derived','computed'])assert.ok(!(key in v),msg+' extra category '+key);
-  const strip=x=>x.replace(/cos\(|exp\(|softmax_rows|k-means|blockdiag|diag|tril|rows|V-cycle|tr\(|or |Weighted |KL| on data/g,' ');
+  const strip=x=>x.replace(/Re\(|cos\(|exp\(|softmax_rows|k-means|blockdiag|diag|tril|rows|V-cycle|tr\(|or |Weighted |KL| on data/g,' ');
   const eq=strip(v.formula);
   for(const name of unknown)assert.ok(eq.includes(name),msg+' missing '+name+' from '+eq);
   const loss=/^(Exact\b|No fitting loss|Task loss|ICA contrast)/.test(v.loss)?'':strip(v.loss);
@@ -459,3 +459,46 @@ for (const id of ['phd','fft','fmm','fastfood','wiener-hopf']){
 assert.deepEqual(mock.byId.fft.history.map(h=>h.year),[1805,1965]);
 assert.deepEqual(mock.byId['wiener-hopf'].history.map(h=>h.year),[1931,1958]);
 console.log('Verified '+events.length+' milestones, decade and year counts across '+methods.length+' techniques.');
+
+const adapters=methods.filter(m=>m.adapter);
+assert.equal(adapters.length,20);
+assert.ok(home.includes('data-adapters'));
+assert.equal(new Set(adapters.map(m=>m.adapter.order)).size,adapters.length);
+for(const notation of ['standard','dx']){
+  const rows=await queryCatalog('LoRA',{notation});
+  assert.equal(rows.length,adapters.length);
+  assert.equal(rows[0].id,'lora');
+  for(const [i,row] of rows.entries()){
+    assert.equal(row.adapter.order,i+1);
+    assert.ok(row.adapter.trainable.every(s=>row.unknown.split(', ').includes(s)));
+    const full=(await tools.get_methods.execute({ids:[row.id],notation})).methods[0];
+    assert.deepEqual(row.adapter,full.adapter);
+    assert.ok(row.adapter.parameters&&row.history.length&&row.algorithms.length);
+    assert.ok(row.history.every(h=>read('credits.html').includes(h.source)));
+    assert.equal((await queryCatalog(row.short,{notation}))[0].id,row.id);
+  }
+  assert.equal(rows[0].formula.split('\n')[0],notation==='dx'?'ΔW = sDX':'ΔW = sBA');
+  for(const [q,algorithm] of [['LoRA+','loraplus'],['rsLoRA','rslora'],['DyLoRA','dylora'],['LoftQ','loftq']]){
+    const results=await queryCatalog(q,{notation});
+    assert.equal(results.length,1,q);
+    assert.ok(results[0].algorithms.some(a=>a.id===algorithm));
+  }
+}
+runInNewContext(read('adapters.js'),math);
+for(const r of [1,2,3,4]){
+  const values=math.adapterMatrices(r);
+  assert.deepEqual(Array.from(values,m=>m.rank),[r,Math.min(8,r*r),8]);
+  assert.deepEqual(Array.from(values,m=>m.parameters),[16*r,32*r,16*r+8]);
+}
+console.log('Verified adapter search, trainable symbols, attributions and update ranks at all four widths.');
+Object.assign(math,{methods,byId:mock.byId,esc:text=>text,notation:'standard'});
+const adapterPanel=math.adapterGuide(adapters);
+assert.ok(adapterPanel.includes('id="updateExamples"')&&adapterPanel.includes('href="#timeline/lora-family"'));
+assert.ok(!math.adapterGuide(adapters.filter(m=>m.scope==='tensor')).includes('id="updateExamples"'));
+for (const m of adapters) {
+  assert.ok(adapterPanel.includes('href="#'+m.id+'"'));
+  const nav=math.adapterNav(m);
+  assert.ok(nav.includes('#lora-family'));
+  assert.ok(nav.match(/#compare=([^"]+)/)[1].split(',').every(id=>ids.has(id)));
+}
+assert.ok(math.adapterNav(mock.byId.compacter).includes('#compare=compacter,lokr'));

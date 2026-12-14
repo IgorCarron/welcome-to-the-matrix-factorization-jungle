@@ -8,6 +8,12 @@ The [original introduction](archive.html#introduction) and [August 2011 announce
 
 The [interactive timeline](./#timeline) covers every technique. Select a decade to inspect individual years. Filter by family, contributor or milestone and download the selection as CSV. Use [the history of fast products](./#timeline/fast-products) or link to a single record with [the history of FFT](./#timeline/fft). Each entry in `history` has a source and an event type. A dated paper may describe a later variant. Do not assign priority from a date alone.
 
+## LoRA and related adapters
+
+[Browse the LoRA family](./#lora-family) by the part of the model that changes. The [interactive comparison](./#compare=lora,loha,dora) shows why the factor width alone cannot tell you the rank of the final change. Use [the adapter timeline](./#timeline/lora-family) to find the original work. The three heat maps use synthetic data and a local singular value decomposition.
+
+Each adapter record contains a branch, a list of trainable symbols and a parameter count. Some methods factor an update or a direction correction. COMPACTER factors an inserted projection. LoRA+, rsLoRA and DyLoRA appear under [LoRA algorithms](./#implementation/lora). For a machine-readable list, filter `methods.json` on `adapter` and sort by `adapter.order`.
+
 ## Technique explorer
 
 The [default view](./#catalog) starts with the 23 constrained techniques from Igor Carron’s [original table](./?q=Original+table#catalog) and single-vector compressed sensing. They span matrix and tensor products, inverse problems, learned models and additive decompositions. Full SVD remains available in the original selection, outside the priority group. The optional field `original_order` gives the published sequence.

@@ -1,6 +1,6 @@
 'use strict';
 function datedMethods(pool){
-  return pool.flatMap(m=>m.history.map(h=>({...h,id:m.id,technique:m.short,family:m.family,branch:m.fast_product?.branch||''})))
+  return pool.flatMap(m=>m.history.map(h=>({...h,id:m.id,technique:m.short,family:m.family,branch:m.fast_product?.branch||m.adapter?.branch||''})))
     .sort((a,b)=>a.year-b.year||a.technique.localeCompare(b.technique));
 }
 function methodDate(m){
@@ -25,7 +25,7 @@ function timelineColumns(rows,decade){
 }
 function timelinePanel(topic=''){
   const single=Object.hasOwn(byId,topic)?topic:'';
-  const filterList=[['','All techniques'],['fast-products','Fast products'],['random-projections','Random projections'],['multipole','Multipole family'],['functions','Matrices of functions'],['preconditioners','Preconditioners'],...Object.keys(families).map(name=>[name,name])];
+  const filterList=[['','All techniques'],['lora-family','LoRA family'],['fast-products','Fast products'],['random-projections','Random projections'],['multipole','Multipole family'],['functions','Matrices of functions'],['preconditioners','Preconditioners'],...Object.keys(families).map(name=>[name,name])];
   if(single)filterList.splice(1,0,[single,byId[single].short]);
   const options=list=>list.map(([value,name])=>'<option value="'+esc(value)+'">'+esc(name)+'</option>').join('');
   modal('When did these techniques appear?','Matrix factorization · Timeline',
@@ -38,11 +38,11 @@ function timelinePanel(topic=''){
     '<div id="historyList"></div>','wide timeline');
   const group=$('#historySet'),type=$('#historyKind'),query=$('#historySearch'),chart=$('#historyChart');
   group.value=filterList.some(([key])=>key===topic)?topic:'';
-  let decade=null,year=null,listed=[];
+  let decade=group.value==='lora-family'?2020:null,year=null,listed=[];
   function renderHistory(){
     const filter=group.value;
     const all=datedMethods(methods.filter(m=>!filter||m.id===filter||m.family===filter||
-      (filter==='fast-products'&&m.fast_product)||(filter==='random-projections'&&isProjection(m))||
+      (filter==='lora-family'&&m.adapter)||(filter==='fast-products'&&m.fast_product)||(filter==='random-projections'&&isProjection(m))||
       (filter==='preconditioners'&&m.preconditioner)||(filter==='multipole'&&m.multipole)||(filter==='functions'&&m.function_order)));
     const words=plain(query.value).split(' ').filter(Boolean);
     const rows=all.filter(h=>(!type.value||h.kind===type.value)&&words.every(part=>plain([h.year,h.technique,h.credit,h.event,h.id,h.branch,byId[h.id].name].join(' ')).includes(part)));
@@ -69,7 +69,8 @@ function timelinePanel(topic=''){
       '<p>No matching milestones. Try another name, date or family.</p>';
   }
   const restart=()=>{decade=year=null;renderHistory()};
-  group.onchange=type.onchange=query.oninput=restart;
+  type.onchange=query.oninput=restart;
+  group.onchange=()=>{decade=group.value==='lora-family'?2020:null;year=null;renderHistory()};
   $('#historyReset').onclick=()=>{type.value=query.value=group.value='';restart()};
   chart.onclick=e=>{
     if(e.target.closest('[data-overview]')){restart();return}

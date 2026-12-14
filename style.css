@@ -968,3 +968,46 @@ html{scrollbar-gutter:stable}
 .productGrouping{font:1.15rem Georgia,serif;text-align:center;padding:5px}
 .timeline .historyOptions select{appearance:auto}
 @media (max-width:740px){.modal-top .over{flex-wrap:wrap;gap:3px 6px}.methodDate{white-space:nowrap}.productMenu .chip:first-child{width:auto}.randomGrids{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;padding-bottom:7px}.miniMap{min-width:76px}.randomGrids>span{white-space:nowrap}.labControls input[type="range"]{flex:1;min-width:105px}}
+
+/* Adaptation families and the rank of the weight change. */
+.chip[data-adapters]{color:#42489b;background:#f3f4ff;border-color:#cdd3ef;font-weight:600}
+.chip[data-adapters][aria-pressed=true]{color:white;background:#42489b;border-color:#42489b}
+.adapterGuide{width:100%;border:1px solid #d2e0db;border-radius:16px;background:white;padding:clamp(14px,1.8vw,25px);color:var(--text);line-height:1.5}
+.adapterGuide .row{gap:10px 24px;flex-wrap:wrap}
+.adapterGuide .row>div,.trainingLinks,.updateNote{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
+.adapterGuide h3{font-size:clamp(1.25rem,2.1vw,1.65rem);letter-spacing:-.04em;color:var(--ink);line-height:1.2}
+.adapterGuide h4{font-size:1.07rem;letter-spacing:-.02em;color:var(--ink)}
+.adapterGuide p{margin-top:8px;max-width:95ch}
+.adapterGuide b{color:#193d35}
+.adapterLinks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 19px;margin:17px 0}
+.adapterLinks b,.adapterLinks span,.adapterBudget,.adapterBudget>*{display:block}
+.adapterLinks a,.trainingLinks a,.updateNote a{color:#006847;font-weight:600;white-space:nowrap}
+.adapterLinks a:hover,.trainingLinks a:hover,.updateNote a:hover{text-decoration:underline}
+.updateLab{border-radius:11px;background:#f3f8f6;padding:14px 17px}
+.adapterGuide .row .widthControl{gap:5px}
+.widthControl b{margin-right:5px}
+.widthControl button{background:white;border:1px solid #cadaD3;width:34px;height:34px;border-radius:7px;font:600 1rem var(--font);color:var(--ink)}
+.widthControl button:hover{border-color:var(--green)}
+.widthControl button[aria-pressed=true]{color:#fff;background:#086648;border-color:#086648}
+#updateExamples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:13px 0}
+.updateMap{display:flex;align-items:center;gap:clamp(10px,1.35vw,22px);background:white;padding:14px;border:1px solid #dbe6e2;border-radius:9px;font-size:.88rem;line-height:1.35}
+.updateMap svg{width:31%;max-width:108px}
+.updateMap:hover{border-color:#006847;box-shadow:0 3px 8px #0633240d}
+.updateMap b,.updateMap small,.updateMap strong{display:block}
+.updateMap b{font-size:1rem;color:#006847}
+.updateMap small{font-size:.875rem}
+.updateMap strong{font-size:1.26rem;margin-top:5px;color:#0b3026;letter-spacing:-.035em}
+.updateMap em,.updateMap i{font-size:.9rem;font-weight:400;font-style:normal;color:var(--muted)}
+.updateNote{align-items:flex-start;justify-content:space-between;font-size:.9rem}
+.updateNote details{flex:1 1 270px}
+.trainingLinks{margin:15px 0 0;font-size:.91rem}
+.adapterBudget{font-size:.89rem;line-height:1.35;border-left:3px solid #727ccd;padding-left:8px;margin:0 0 9px;color:#444f76}
+.adapterBudget strong{color:#363e87}
+.adapterGuide .out,.resourceLinks .familyLink{margin:0}
+@media(max-width:1050px){.adapterLinks{grid-template-columns:repeat(3,minmax(0,1fr))}.updateMap{flex-direction:column;align-items:flex-start}.updateMap svg{width:78px}}
+@media(max-width:720px){.adapterLinks{grid-template-columns:repeat(2,minmax(0,1fr));font-size:.9rem;gap:9px 14px}.updateLab{padding:12px}.updateMap{padding:9px;gap:7px}.updateMap small{display:none}.updateMap svg{width:min(100%,75px)}.updateMap strong{font-size:1.06rem}.updateMap i,.updateMap em{display:none}#updateExamples{gap:5px}.trainingLinks{display:grid;gap:6px}.widthControl button{width:39px;height:39px}}
+@media(max-width:480px){.updateMap{background:none;border:none;padding:0;align-items:center;text-align:center}.updateMap b{font-size:.92rem}.updateMap strong{font-size:.98rem}.updateMap>span>span{display:block;max-width:100%;font-size:.82rem}.updateMap>span{width:100%}.adapterLinks span{line-height:1.7}}
+
+@media(min-width:1051px){.adapterLinks{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px}.adapterLinks>div{border-left:2px solid #d5e8e1;padding-left:12px}.adapterGuide>p{max-width:none}}
+@media(min-width:1180px) and (max-width:1450px){.topicRow{gap:6px}.topicRow .chip{padding-inline:9px;letter-spacing:-.02em}.productMenu .chip{padding-inline:8px}}
+.adapterContext{margin-top:11px;font-size:.9rem}.adapterLinks>div:last-child span{white-space:normal}

@@ -8,7 +8,7 @@ Igor Carron started this guide in 2011 to compare the constraints imposed on unk
 
 ## Catalog
 
-- [Methods](./methods.json) — Version 2.2, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 2.3, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
@@ -28,7 +28,7 @@ Open [Random projections](./#random-projections) or use {"query":"random project
 
 The landing view includes all three scopes. For a strict list, filter methods.json by scope equal to "matrix", or call search_methods with {"query":"all methods","scope":"matrix"}. Search defaults to all scopes. Every record provides scope, form_kind and factor_target. Merge dx over the record before reading a target or formula in that notation.
 
-- matrix covers products representing a given matrix, pencil, matrix function, inverse, sketch or identified block, exactly or approximately. Some products fit observed entries. A block approximation only represents the specified block.
+- matrix covers products representing a given matrix, pencil, matrix function, inverse, sketch, identified block or explicitly factored parameter update, exactly or approximately. Some products fit observed entries. A block approximation only represents the specified block.
 - tensor covers tensor decompositions and Kronecker products.
 - related covers additive decompositions, inverse problems, parameterized models, solver actions and other methods. These records have a null factor_target. An internal product or solve alone does not establish a factorization of the system.
 
@@ -89,3 +89,11 @@ Use ./#kernel for the Gram matrix technique and ./#implementation/kernel for alg
 ## Fourier matrix factorization
 
 Use ./#fft or query FFT, DFT or Fourier matrix. The example uses radix-2 Cooley–Tukey, with product indices in descending order. Apply P first, then B₁, B₂ and the remaining stages in ascending order. In the alternate notation X is the permutation and D is the stage product. Check algorithms for mixed radices, coprime lengths and Bluestein convolution.
+
+## LoRA and related adapters
+
+- [Browse the family](./#lora-family) or search for LoRA. Use the id lora for the original technique alone. The timeline at [adapter milestones](./#timeline/lora-family) links the dated sources.
+- In methods.json, select records with adapter, then sort by adapter.order. The adapter.branch groups the parameterizations. Other adapters covers alternatives including output scaling, rotations, frequency updates and separate bottleneck layers.
+- The adapted weight has d output rows and k input columns. adapter.trainable is a subset of unknown symbols. adapter.parameters counts independent scalars for the stated variant. This excludes fixed bases, activations and optimizer state.
+- With notation dx, merge the dx fields over the standard record before reading trainable symbols. Preserve the matrix being updated and any core, diagonal or block operation.
+- LoRA+, rsLoRA and DyLoRA are algorithms under lora. LoftQ is an initialization under lq-lora. See algorithms[].implementations[] for software and history[] for attribution.

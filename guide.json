@@ -38,6 +38,63 @@
     ]
   },
   {
+    "task": "Fine-tune a model with adapters",
+    "options": [
+      {
+        "condition": "A baseline and a limited training budget",
+        "methods": [
+          "lora",
+          "lora-fa",
+          "adalora"
+        ],
+        "reason": "Train two thin factors first. Freeze the input factor to cut activation memory, or allocate the rank across layers with AdaLoRA."
+      },
+      {
+        "condition": "A quantized base model",
+        "methods": [
+          "qlora",
+          "lq-lora"
+        ],
+        "reason": "Choose QLoRA if you already have the quantized weights. When you have the original weights, try fitting the codes and correction together with LQ-LoRA or LoftQ."
+      },
+      {
+        "condition": "Only a few trainable scalars per layer",
+        "methods": [
+          "tinylora",
+          "lora-xs",
+          "vera"
+        ],
+        "reason": "TinyLoRA mixes fixed random matrices. LoRA-XS learns an entire small core. VeRA scales shared random projections without computing an SVD."
+      },
+      {
+        "condition": "More directions than a single thin product allows",
+        "methods": [
+          "loha",
+          "dora",
+          "randlora"
+        ],
+        "reason": "Use an entrywise product, rescale column lengths, or sum several projections. Compare at the same parameter budget."
+      },
+      {
+        "condition": "A model whose geometry should be preserved",
+        "methods": [
+          "oft",
+          "boft"
+        ],
+        "reason": "OFT uses independent orthogonal blocks. BOFT mixes the channels across several such stages."
+      },
+      {
+        "condition": "A meaningful initial subspace",
+        "methods": [
+          "pissa",
+          "lora-xs",
+          "moslora"
+        ],
+        "reason": "PiSSA starts in the principal subspaces and lets them move. LoRA-XS fixes both bases, while MoSLoRA learns both bases and their mixer."
+      }
+    ]
+  },
+  {
     "task": "Apply a structured matrix quickly",
     "options": [
       {

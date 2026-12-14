@@ -8,7 +8,7 @@
   ],
   "properties": {
     "version": {
-      "const": "2.2"
+      "const": "2.3"
     },
     "methods": {
       "type": "array",
@@ -344,6 +344,41 @@
                 "additionalProperties": {
                   "type": "string",
                   "minLength": 1
+                }
+              },
+              "adapter": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "branch",
+                  "order",
+                  "trainable",
+                  "parameters"
+                ],
+                "properties": {
+                  "branch": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "order": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "trainable": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "description": "Trainable symbols within the unknowns in the selected notation. Symbols for structured matrices denote the free coordinates."
+                  },
+                  "parameters": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "Scalars trained for one d by k weight or the stated sharing group. Standard dimensions are output d and input k."
+                  }
                 }
               }
             },
@@ -892,7 +927,8 @@
                 "Sparsity",
                 "Zero diagonal",
                 "Random signs",
-                "Orthogonality"
+                "Orthogonality",
+                "Diagonal scaling"
               ]
             },
             "uniqueItems": true,
@@ -971,6 +1007,41 @@
                   "type": "string",
                   "format": "uri"
                 }
+              }
+            }
+          },
+          "adapter": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "branch",
+              "order",
+              "trainable",
+              "parameters"
+            ],
+            "properties": {
+              "branch": {
+                "type": "string",
+                "minLength": 1
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "trainable": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "Trainable symbols within the unknowns in the selected notation. Symbols for structured matrices denote the free coordinates."
+              },
+              "parameters": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Scalars trained for one d by k weight or the stated sharing group. Standard dimensions are output d and input k."
               }
             }
           }

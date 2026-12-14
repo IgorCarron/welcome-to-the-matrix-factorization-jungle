@@ -1,5 +1,5 @@
 {
-  "version": "2.2",
+  "version": "2.3",
   "methods": [
     {
       "id": "nmf",
@@ -1827,7 +1827,7 @@
       "objective": "Minimize task loss with the base weights frozen, using r(d + k) parameters per adapted matrix.",
       "check": "Sweep r at a fixed validation budget and check that merged and unmerged outputs agree.",
       "task": "Model training",
-      "keywords": "fine tuning large language models LLM PEFT QLoRA adapters",
+      "keywords": "fine tuning large language models LLM PEFT adapters LoRA+ loraplus rsLoRA DyLoRA",
       "reference": "https://arxiv.org/abs/2106.09685",
       "implementation": "https://github.com/huggingface/peft",
       "resource_group": "lora",
@@ -1835,22 +1835,23 @@
       "example": null,
       "assumptions": "The update has rank at most r. The full weight can remain full rank.",
       "loss": "ℒ(W′) on data",
-      "symbols": "W is the d × k base weight matrix. B and A parameterize the update scaled by s. ℒ is the training loss. The factors describe the learned change ΔW. W stays fixed.",
-      "calculation": "W′ = W + ΔW",
+      "symbols": "W has d output rows and k input columns. The width r bounds the rank of the update. The two factors carry the trainable parameters. The scale s is fixed.",
+      "calculation": "Apply the input factor first, then the output factor. Scale the result and add it to the base output.",
       "roles": {
-        "W": "base weights",
+        "W": "base · d rows × k columns",
         "s": "scale",
-        "r": "update rank",
+        "r": "factor width",
         "data": "training samples",
         "ℒ": "task loss",
-        "B": "left factor",
-        "A": "right factor",
+        "B": "output factor",
+        "A": "input factor",
         "ΔW": "weight update",
         "W′": "adapted weights"
       },
       "citation": "Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen · LoRA: Low-Rank Adaptation of Large Language Models",
       "goals": [
-        "Model"
+        "Model",
+        "Factorize"
       ],
       "software": "GitHub · huggingface/peft",
       "constraint_lines": [
@@ -1859,9 +1860,9 @@
         "A is r × k.",
         "rank(W′ − W) ≤ r."
       ],
-      "scope": "related",
-      "form_kind": "Factored update",
-      "factor_target": null,
+      "scope": "matrix",
+      "form_kind": "Low-rank update",
+      "factor_target": "ΔW · weight update",
       "common_order": 18,
       "imposed_constraints": [
         "Rank limit"
@@ -1897,6 +1898,81 @@
               "url": "https://huggingface.co/docs/peft/main/en/package_reference/lora"
             }
           ]
+        },
+        {
+          "id": "loraplus",
+          "name": "LoRA+ · Separate learning rates",
+          "reference": "https://arxiv.org/abs/2402.12354",
+          "citation": "Hayou, Ghosh & Yu · LoRA+",
+          "implementations": [
+            {
+              "name": "PEFT optimizers",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/lora",
+              "detail": "Set the learning rate ratio with create_loraplus_optimizer."
+            }
+          ],
+          "kernels": [
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(br(d + k)) extra forward work for a batch of b vectors at active width r.",
+          "storage": "Store both thin factors at the maximum trained width.",
+          "parallelism": "Put the two factors in separate optimizer groups. Give the output factor a larger learning rate.",
+          "gpu": "Use batched matrix products. Profile the optimizer step separately.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        },
+        {
+          "id": "rslora",
+          "name": "rsLoRA · Rank-stabilized scaling",
+          "reference": "https://arxiv.org/abs/2312.03732",
+          "citation": "Kalajdzievski · A Rank Stabilization Scaling Factor for Fine-Tuning with LoRA",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/lora",
+              "detail": "Set use_rslora=True in LoraConfig."
+            }
+          ],
+          "kernels": [
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(br(d + k)) extra forward work for a batch of b vectors at active width r.",
+          "storage": "Store both thin factors at the maximum trained width.",
+          "parallelism": "Use s = α/√r for a chosen constant α. The product and its dimensions stay the same.",
+          "gpu": "Use batched matrix products. Profile the optimizer step separately.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        },
+        {
+          "id": "dylora",
+          "name": "DyLoRA · Train nested ranks",
+          "reference": "https://arxiv.org/abs/2210.07558",
+          "citation": "Valipour et al. · DyLoRA",
+          "implementations": [
+            {
+              "name": "KD-NLP",
+              "url": "https://github.com/huawei-noah/KD-NLP/tree/main/DyLoRA",
+              "detail": "Choose the range of ranks for the dynamic adapter."
+            }
+          ],
+          "kernels": [
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(br(d + k)) extra forward work for a batch of b vectors at active width r.",
+          "storage": "Store both thin factors at the maximum trained width.",
+          "parallelism": "Sample a prefix of the ordered rank components. Keep the corresponding columns and rows together.",
+          "gpu": "Use batched matrix products. Profile the optimizer step separately.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
         }
       ],
       "original_order": 12,
@@ -1907,8 +1983,77 @@
           "credit": "Hu et al.",
           "event": "Low-rank updates for adapting language models.",
           "source": "https://arxiv.org/abs/2106.09685"
+        },
+        {
+          "year": 2022,
+          "kind": "Variant",
+          "credit": "Valipour et al.",
+          "event": "DyLoRA trains several nested widths in one run.",
+          "source": "https://arxiv.org/abs/2210.07558"
+        },
+        {
+          "year": 2023,
+          "kind": "Variant",
+          "credit": "Kalajdzievski",
+          "event": "rsLoRA changes how the multiplier depends on width.",
+          "source": "https://arxiv.org/abs/2312.03732"
+        },
+        {
+          "year": 2024,
+          "kind": "Variant",
+          "credit": "Hayou, Ghosh & Yu",
+          "event": "LoRA+ gives each factor its own learning rate.",
+          "source": "https://arxiv.org/abs/2402.12354"
         }
-      ]
+      ],
+      "adapter": {
+        "branch": "Low-rank updates",
+        "order": 1,
+        "trainable": [
+          "B",
+          "A"
+        ],
+        "parameters": "r(d + k)"
+      },
+      "dx": {
+        "formula": "ΔW = sDX\nW′ = W + ΔW",
+        "known": "W, s, r, data, ℒ",
+        "unknown": "D, X, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "W is frozen. D is d × r. X is r × k. rank(W′ − W) ≤ r.",
+        "symbols": "W has d output rows and k input columns. The width r bounds the rank of the update. The two factors carry the trainable parameters. The scale s is fixed.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "s": "scale",
+          "r": "factor width",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "D": "output factor",
+          "X": "input factor",
+          "ΔW": "weight update",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "D is d × r.",
+          "X is r × k.",
+          "rank(W′ − W) ≤ r."
+        ],
+        "objective": "Minimize task loss with the base weights frozen, using r(d + k) parameters per adapted matrix.",
+        "calculation": "Apply the input factor first, then the output factor. Scale the result and add it to the base output.",
+        "assumptions": "The update has rank at most r. The full weight can remain full rank.",
+        "adapter": {
+          "branch": "Low-rank updates",
+          "order": 1,
+          "trainable": [
+            "D",
+            "X"
+          ],
+          "parameters": "r(d + k)"
+        },
+        "check": "Sweep r at a fixed validation budget and check that merged and unmerged outputs agree.",
+        "form_kind": "Low-rank update"
+      }
     },
     {
       "id": "autoencoders",
@@ -3896,6 +4041,2682 @@
           "source": "https://hero.epa.gov/reference/3334061/"
         }
       ]
+    },
+    {
+      "id": "qlora",
+      "short": "QLoRA",
+      "name": "Quantized Low-Rank Adaptation",
+      "family": "Learning",
+      "formula": "ΔW = sBA\nW′ = Q + ΔW",
+      "use": "Adapt a model that fits in memory only after quantization.",
+      "known": "Q, s, r, data, ℒ",
+      "unknown": "B, A, ΔW, W′",
+      "roles": {
+        "Q": "decoded base · d rows × k columns",
+        "s": "fixed scale",
+        "r": "factor width",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "B": "output factor",
+        "A": "input factor",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "Freeze the 4-bit base. B is d × r. A is r × k. rank(ΔW) ≤ r.",
+      "constraint_lines": [
+        "Freeze the 4-bit base.",
+        "B is d × r.",
+        "A is r × k.",
+        "rank(ΔW) ≤ r."
+      ],
+      "objective": "Q denotes the values decoded from frozen quantization codes. Measure the update relative to Q. Quantization error relative to the original weights can have high rank.",
+      "check": "Compare against the same decoded base before and after merging. Test requantization separately.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Quantization QLoRA nf4 4 bit",
+      "reference": "https://arxiv.org/abs/2305.14314",
+      "implementation": "https://github.com/artidoro/qlora",
+      "software": "qlora",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. Q denotes the values decoded from frozen quantization codes. Measure the update relative to Q. Quantization error relative to the original weights can have high rank.",
+      "calculation": "Decode base tiles during multiplication. Evaluate the low-rank path in higher precision.",
+      "citation": "Dettmers et al. · QLoRA",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Quantization",
+      "factor_target": "ΔW · weight update",
+      "common_order": 128,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "qlora",
+          "name": "QLoRA · Decode frozen blocks and train the adapter",
+          "reference": "https://arxiv.org/abs/2305.14314",
+          "citation": "Dettmers et al. · QLoRA",
+          "implementations": [
+            {
+              "name": "qlora",
+              "url": "https://github.com/artidoro/qlora",
+              "detail": "Train LoRA on a model loaded in four bits."
+            },
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/lora",
+              "detail": "Use all-linear targets with a 4-bit model prepared for training."
+            }
+          ],
+          "kernels": [
+            "4-bit decoding",
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(dk) decoding work for the weight plus O(r(d + k)) adapter work per input.",
+          "storage": "r(d + k) trainable scalars per adapted matrix.",
+          "parallelism": "Decode base tiles during multiplication. Evaluate the low-rank path in higher precision.",
+          "gpu": "Measure peak memory including the decoding workspace and optimizer states.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2023,
+          "kind": "Formulation",
+          "credit": "Dettmers et al.",
+          "event": "QLoRA trains low-rank adapters on a frozen 4-bit base.",
+          "source": "https://arxiv.org/abs/2305.14314"
+        }
+      ],
+      "adapter": {
+        "branch": "Quantization",
+        "order": 2,
+        "trainable": [
+          "B",
+          "A"
+        ],
+        "parameters": "r(d + k)"
+      },
+      "dx": {
+        "formula": "ΔW = sDX\nW′ = Q + ΔW",
+        "known": "Q, s, r, data, ℒ",
+        "unknown": "D, X, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "Freeze the 4-bit base. D is d × r. X is r × k. rank(ΔW) ≤ r.",
+        "symbols": "The weight has d output rows and k input columns. Q denotes the values decoded from frozen quantization codes. Measure the update relative to Q. Quantization error relative to the original weights can have high rank.",
+        "roles": {
+          "Q": "decoded base · d rows × k columns",
+          "s": "fixed scale",
+          "r": "factor width",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "D": "output factor",
+          "X": "input factor",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "Freeze the 4-bit base.",
+          "D is d × r.",
+          "X is r × k.",
+          "rank(ΔW) ≤ r."
+        ],
+        "objective": "Q denotes the values decoded from frozen quantization codes. Measure the update relative to Q. Quantization error relative to the original weights can have high rank.",
+        "calculation": "Decode base tiles during multiplication. Evaluate the low-rank path in higher precision.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Quantization",
+          "order": 2,
+          "trainable": [
+            "D",
+            "X"
+          ],
+          "parameters": "r(d + k)"
+        },
+        "check": "Compare against the same decoded base before and after merging. Test requantization separately."
+      }
+    },
+    {
+      "id": "dora",
+      "short": "DoRA",
+      "name": "Weight-Decomposed Low-Rank Adaptation",
+      "family": "Learning",
+      "formula": "V − W = sBA\ncⱼ = ‖Vⱼ‖₂\nW′ⱼ = mⱼVⱼ / cⱼ\nΔW = W′ − W",
+      "use": "Adjust the length of each weight column independently of its direction.",
+      "known": "W, s, r, data, ℒ",
+      "unknown": "B, A, m, V, c, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "s": "fixed scale",
+        "r": "factor width",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "B": "output factor",
+        "A": "input factor",
+        "m": "column magnitudes",
+        "V": "direction matrix",
+        "c": "column norms",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. B is d × r. A is r × k. cⱼ > 0. rank(V − W) ≤ r.",
+      "constraint_lines": [
+        "W is frozen.",
+        "B is d × r.",
+        "A is r × k.",
+        "cⱼ > 0.",
+        "rank(V − W) ≤ r."
+      ],
+      "objective": "The paper normalizes columns. Implementations using transposed weights normalize rows instead. Only the direction correction has a rank budget. Rescaling can make the final change full rank.",
+      "check": "Normalize along the weight axis used by the implementation. Recover the base when the direction correction vanishes and magnitudes equal the original norms.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Magnitude and direction DoRA weight decomposed",
+      "reference": "https://arxiv.org/abs/2402.09353",
+      "implementation": "https://github.com/NVlabs/DoRA",
+      "software": "DoRA",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. The paper normalizes columns. Implementations using transposed weights normalize rows instead. Only the direction correction has a rank budget. Rescaling can make the final change full rank.",
+      "calculation": "Form the direction correction. Reduce each column independently and apply its learned scale.",
+      "citation": "Liu et al. · DoRA",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Magnitude and direction",
+      "factor_target": "V − W · direction change",
+      "common_order": 129,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "dora",
+          "name": "DoRA · Normalize and rescale each direction",
+          "reference": "https://arxiv.org/abs/2402.09353",
+          "citation": "Liu et al. · DoRA",
+          "implementations": [
+            {
+              "name": "DoRA",
+              "url": "https://github.com/NVlabs/DoRA",
+              "detail": "Reference training scripts and weight decomposition."
+            },
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/lora",
+              "detail": "Use LoraConfig with use_dora=True."
+            }
+          ],
+          "kernels": [
+            "GEMM",
+            "Column norms",
+            "Scaling"
+          ],
+          "blas_levels": [
+            1,
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "Explicit direction assembly costs O(dkr). Column norms cost O(dk).",
+          "storage": "r(d + k) + k trainable scalars per adapted matrix.",
+          "parallelism": "Form the direction correction. Reduce each column independently and apply its learned scale.",
+          "gpu": "Cache normalization factors at inference when the weights are fixed.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2024,
+          "kind": "Formulation",
+          "credit": "Liu et al.",
+          "event": "DoRA separates weight magnitude from direction.",
+          "source": "https://arxiv.org/abs/2402.09353"
+        }
+      ],
+      "adapter": {
+        "branch": "Magnitude and direction",
+        "order": 3,
+        "trainable": [
+          "B",
+          "A",
+          "m"
+        ],
+        "parameters": "r(d + k) + k"
+      },
+      "indices": {
+        "j": "input column"
+      },
+      "dx": {
+        "formula": "V − W = sDX\ncⱼ = ‖Vⱼ‖₂\nW′ⱼ = mⱼVⱼ / cⱼ\nΔW = W′ − W",
+        "known": "W, s, r, data, ℒ",
+        "unknown": "D, X, m, V, c, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "W is frozen. D is d × r. X is r × k. cⱼ > 0. rank(V − W) ≤ r.",
+        "symbols": "The weight has d output rows and k input columns. The paper normalizes columns. Implementations using transposed weights normalize rows instead. Only the direction correction has a rank budget. Rescaling can make the final change full rank.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "s": "fixed scale",
+          "r": "factor width",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "D": "output factor",
+          "X": "input factor",
+          "m": "column magnitudes",
+          "V": "direction matrix",
+          "c": "column norms",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "D is d × r.",
+          "X is r × k.",
+          "cⱼ > 0.",
+          "rank(V − W) ≤ r."
+        ],
+        "objective": "The paper normalizes columns. Implementations using transposed weights normalize rows instead. Only the direction correction has a rank budget. Rescaling can make the final change full rank.",
+        "calculation": "Form the direction correction. Reduce each column independently and apply its learned scale.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Magnitude and direction",
+          "order": 3,
+          "trainable": [
+            "D",
+            "X",
+            "m"
+          ],
+          "parameters": "r(d + k) + k"
+        },
+        "check": "Normalize along the weight axis used by the implementation. Recover the base when the direction correction vanishes and magnitudes equal the original norms."
+      }
+    },
+    {
+      "id": "adalora",
+      "short": "AdaLoRA",
+      "name": "Adaptive Low-Rank Adaptation",
+      "family": "Learning",
+      "formula": "ΔW = PΛQ\nW′ = W + ΔW",
+      "use": "Spend a global rank budget where it reduces the loss most.",
+      "known": "W, r, h, data, ℒ, λ",
+      "unknown": "P, Λ, Q, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "h": "global rank budget",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "P": "output directions",
+        "Λ": "component weights",
+        "Q": "input directions",
+        "ΔW": "weight change",
+        "W′": "adapted weights",
+        "λ": "penalty weight"
+      },
+      "constraints": "W is frozen. P is d × r. Q is r × k. Λ is diagonal. Λ is r × r. Keep ≤ h terms across layers.",
+      "constraint_lines": [
+        "W is frozen.",
+        "P is d × r.",
+        "Q is r × k.",
+        "Λ is diagonal.",
+        "Λ is r × r.",
+        "Keep ≤ h terms across layers."
+      ],
+      "objective": "Minimize task loss with soft orthogonality penalties on the directions. Mask less important diagonal entries as the total budget shrinks. The factors need not be exactly orthogonal.",
+      "check": "Count active diagonal entries across all layers. Compare the allocation with uniform ranks at the same final budget.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Rank allocation AdaLoRA adaptive rank pruning",
+      "reference": "https://arxiv.org/abs/2303.10512",
+      "implementation": "https://github.com/QingruZhang/AdaLoRA",
+      "software": "AdaLoRA",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data +\nλ(‖PᵀP − I‖²F + ‖QQᵀ − I‖²F)",
+      "symbols": "The weight has d output rows and k input columns. Minimize task loss with soft orthogonality penalties on the directions. Mask less important diagonal entries as the total budget shrinks. The factors need not be exactly orthogonal.",
+      "calculation": "Score triplets within each layer. Select a threshold across layers and mask the least important terms.",
+      "citation": "Zhang et al. · AdaLoRA",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Rank allocation",
+      "factor_target": "ΔW · weight update",
+      "common_order": 130,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "adalora",
+          "name": "AdaLoRA · Score and mask singular triplets",
+          "reference": "https://arxiv.org/abs/2303.10512",
+          "citation": "Zhang et al. · AdaLoRA",
+          "implementations": [
+            {
+              "name": "AdaLoRA",
+              "url": "https://github.com/QingruZhang/AdaLoRA",
+              "detail": "Reference implementation of the budget scheduler."
+            },
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/adalora",
+              "detail": "Configure initial rank, target rank and the pruning schedule."
+            }
+          ],
+          "kernels": [
+            "GEMM",
+            "Diagonal scaling",
+            "Global selection"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(r(d + k)) per input plus O(r²(d + k)) for the two orthogonality penalties.",
+          "storage": "r(d + k + 1) before pruning trainable scalars per adapted matrix.",
+          "parallelism": "Score triplets within each layer. Select a threshold across layers and mask the least important terms.",
+          "gpu": "Use batched products for the two small Gram matrices.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2023,
+          "kind": "Formulation",
+          "credit": "Zhang et al.",
+          "event": "AdaLoRA allocates singular triplets across layers.",
+          "source": "https://arxiv.org/abs/2303.10512"
+        }
+      ],
+      "adapter": {
+        "branch": "Rank allocation",
+        "order": 4,
+        "trainable": [
+          "P",
+          "Λ",
+          "Q"
+        ],
+        "parameters": "r(d + k + 1) before pruning"
+      },
+      "dx": {
+        "formula": "ΔW = DΛX\nW′ = W + ΔW",
+        "known": "W, r, h, data, ℒ, λ",
+        "unknown": "D, Λ, X, ΔW, W′",
+        "loss": "ℒ(W′) on data +\nλ(‖DᵀD − I‖²F + ‖XXᵀ − I‖²F)",
+        "constraints": "W is frozen. D is d × r. X is r × k. Λ is diagonal. Λ is r × r. Keep ≤ h terms across layers.",
+        "symbols": "The weight has d output rows and k input columns. Minimize task loss with soft orthogonality penalties on the directions. Mask less important diagonal entries as the total budget shrinks. The factors need not be exactly orthogonal.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "h": "global rank budget",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "D": "output directions",
+          "Λ": "component weights",
+          "X": "input directions",
+          "ΔW": "weight change",
+          "W′": "adapted weights",
+          "λ": "penalty weight"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "D is d × r.",
+          "X is r × k.",
+          "Λ is diagonal.",
+          "Λ is r × r.",
+          "Keep ≤ h terms across layers."
+        ],
+        "objective": "Minimize task loss with soft orthogonality penalties on the directions. Mask less important diagonal entries as the total budget shrinks. The factors need not be exactly orthogonal.",
+        "calculation": "Score triplets within each layer. Select a threshold across layers and mask the least important terms.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Rank allocation",
+          "order": 4,
+          "trainable": [
+            "D",
+            "Λ",
+            "X"
+          ],
+          "parameters": "r(d + k + 1) before pruning"
+        },
+        "check": "Count active diagonal entries across all layers. Compare the allocation with uniform ranks at the same final budget."
+      }
+    },
+    {
+      "id": "lora-fa",
+      "short": "LoRA-FA",
+      "name": "Low-Rank Adaptation with a Frozen Input Factor",
+      "family": "Learning",
+      "formula": "ΔW = sBA\nW′ = W + ΔW",
+      "use": "Save activation memory by training only the output factor.",
+      "known": "W, s, r, A, data, ℒ",
+      "unknown": "B, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "s": "fixed scale",
+        "r": "factor width",
+        "A": "input factor",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "B": "output factor",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. B is d × r. A is r × k. A is frozen. rank(ΔW) ≤ r.",
+      "constraint_lines": [
+        "W is frozen.",
+        "B is d × r.",
+        "A is r × k.",
+        "A is frozen.",
+        "rank(ΔW) ≤ r."
+      ],
+      "objective": "Project each input onto the fixed random rows first. The update stays within that row space. Only the output factor takes gradient steps.",
+      "check": "Verify the input factor stays unchanged and compare peak activation memory for equal widths.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Fixed factors LoRA-FA lorafa",
+      "reference": "https://arxiv.org/abs/2308.03303",
+      "implementation": "https://huggingface.co/docs/peft/main/en/package_reference/lora",
+      "software": "PEFT optimizers",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. Project each input onto the fixed random rows first. The update stays within that row space. Only the output factor takes gradient steps.",
+      "calculation": "Save the projected batch for the output-factor gradient. The first projection stays fixed.",
+      "citation": "Zhang et al. · LoRA-FA",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Fixed factors",
+      "factor_target": "ΔW · weight update",
+      "common_order": 131,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "lora-fa",
+          "name": "LoRA-FA · Freeze the first projection",
+          "reference": "https://arxiv.org/abs/2308.03303",
+          "citation": "Zhang et al. · LoRA-FA",
+          "implementations": [
+            {
+              "name": "PEFT optimizers",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/lora",
+              "detail": "Use create_lorafa_optimizer with the configured rank."
+            }
+          ],
+          "kernels": [
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(r(d + k)) per input for the adapter forward path.",
+          "storage": "dr trainable scalars per adapted matrix.",
+          "parallelism": "Save the projected batch for the output-factor gradient. The first projection stays fixed.",
+          "gpu": "Measure memory over a complete training step including saved activations.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2023,
+          "kind": "Formulation",
+          "credit": "Zhang et al.",
+          "event": "LoRA-FA freezes the input projection.",
+          "source": "https://arxiv.org/abs/2308.03303"
+        }
+      ],
+      "adapter": {
+        "branch": "Fixed factors",
+        "order": 5,
+        "trainable": [
+          "B"
+        ],
+        "parameters": "dr"
+      },
+      "dx": {
+        "formula": "ΔW = sDX\nW′ = W + ΔW",
+        "known": "W, s, r, X, data, ℒ",
+        "unknown": "D, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "W is frozen. D is d × r. X is r × k. X is frozen. rank(ΔW) ≤ r.",
+        "symbols": "The weight has d output rows and k input columns. Project each input onto the fixed random rows first. The update stays within that row space. Only the output factor takes gradient steps.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "s": "fixed scale",
+          "r": "factor width",
+          "X": "input factor",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "D": "output factor",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "D is d × r.",
+          "X is r × k.",
+          "X is frozen.",
+          "rank(ΔW) ≤ r."
+        ],
+        "objective": "Project each input onto the fixed random rows first. The update stays within that row space. Only the output factor takes gradient steps.",
+        "calculation": "Save the projected batch for the output-factor gradient. The first projection stays fixed.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Fixed factors",
+          "order": 5,
+          "trainable": [
+            "D"
+          ],
+          "parameters": "dr"
+        },
+        "check": "Verify the input factor stays unchanged and compare peak activation memory for equal widths."
+      }
+    },
+    {
+      "id": "vera",
+      "short": "VeRA",
+      "name": "Vector-Based Random Matrix Adaptation",
+      "family": "Learning",
+      "formula": "ΔW = diag(b) B diag(g) A\nW′ = W + ΔW",
+      "use": "Share a random pair of matrices across layers and fit only scale vectors.",
+      "known": "W, r, B, A, data, ℒ",
+      "unknown": "b, g, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "B": "output basis",
+        "A": "input basis",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "b": "output scales",
+        "g": "inner scales",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. B is d × r. A is r × k. B is frozen. A is frozen. b has d entries. g has r entries. rank(ΔW) ≤ r.",
+      "constraint_lines": [
+        "W is frozen.",
+        "B is d × r.",
+        "A is r × k.",
+        "B is frozen.",
+        "A is frozen.",
+        "b has d entries.",
+        "g has r entries.",
+        "rank(ΔW) ≤ r."
+      ],
+      "objective": "Only the diagonal scalings are trained. Layers with compatible dimensions reuse the same random bases.",
+      "check": "Reload the checkpoint with the identical random bases and compare outputs.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Fixed factors VeRA ",
+      "reference": "https://arxiv.org/abs/2310.11454",
+      "implementation": "https://huggingface.co/docs/peft/main/en/package_reference/vera",
+      "software": "Hugging Face PEFT",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. Only the diagonal scalings are trained. Layers with compatible dimensions reuse the same random bases.",
+      "calculation": "Apply the fixed input projection, scale its entries, apply the output basis and scale again.",
+      "citation": "Kopiczko, Blankevoort & Asano · VeRA",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Fixed factors",
+      "factor_target": "ΔW · weight update",
+      "common_order": 132,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "vera",
+          "name": "VeRA · Scale a shared pair of projections",
+          "reference": "https://arxiv.org/abs/2310.11454",
+          "citation": "Kopiczko, Blankevoort & Asano · VeRA",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/vera",
+              "detail": "Use VeraConfig and retain projection weights or the matching seed."
+            }
+          ],
+          "kernels": [
+            "GEMM",
+            "Elementwise scaling"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(r(d + k)) per input.",
+          "storage": "d + r trainable scalars per adapted matrix.",
+          "parallelism": "Apply the fixed input projection, scale its entries, apply the output basis and scale again.",
+          "gpu": "Fuse the two pointwise multiplications with adjacent kernels.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2023,
+          "kind": "Formulation",
+          "credit": "Kopiczko, Blankevoort & Asano",
+          "event": "VeRA learns vectors around shared random factors.",
+          "source": "https://arxiv.org/abs/2310.11454"
+        }
+      ],
+      "adapter": {
+        "branch": "Fixed factors",
+        "order": 6,
+        "trainable": [
+          "b",
+          "g"
+        ],
+        "parameters": "d + r"
+      },
+      "dx": {
+        "formula": "ΔW = diag(b) D diag(g) X\nW′ = W + ΔW",
+        "known": "W, r, D, X, data, ℒ",
+        "unknown": "b, g, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "W is frozen. D is d × r. X is r × k. D is frozen. X is frozen. b has d entries. g has r entries. rank(ΔW) ≤ r.",
+        "symbols": "The weight has d output rows and k input columns. Only the diagonal scalings are trained. Layers with compatible dimensions reuse the same random bases.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "D": "output basis",
+          "X": "input basis",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "b": "output scales",
+          "g": "inner scales",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "D is d × r.",
+          "X is r × k.",
+          "D is frozen.",
+          "X is frozen.",
+          "b has d entries.",
+          "g has r entries.",
+          "rank(ΔW) ≤ r."
+        ],
+        "objective": "Only the diagonal scalings are trained. Layers with compatible dimensions reuse the same random bases.",
+        "calculation": "Apply the fixed input projection, scale its entries, apply the output basis and scale again.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Fixed factors",
+          "order": 6,
+          "trainable": [
+            "b",
+            "g"
+          ],
+          "parameters": "d + r"
+        },
+        "check": "Reload the checkpoint with the identical random bases and compare outputs."
+      }
+    },
+    {
+      "id": "sora",
+      "short": "SoRA",
+      "name": "Sparse Low-Rank Adaptation",
+      "family": "Learning",
+      "formula": "ΔW = B diag(g) A\nW′ = W + ΔW",
+      "use": "Learn how many rank-one components survive training.",
+      "known": "W, r, λ, data, ℒ",
+      "unknown": "B, A, g, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "λ": "sparsity penalty",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "B": "output factor",
+        "A": "input factor",
+        "g": "component gates",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. B is d × r. A is r × k. g has r entries. Penalize ‖g‖₁. Remove zero-gated terms.",
+      "constraint_lines": [
+        "W is frozen.",
+        "B is d × r.",
+        "A is r × k.",
+        "g has r entries.",
+        "Penalize ‖g‖₁.",
+        "Remove zero-gated terms."
+      ],
+      "objective": "Each gate multiplies one output column and the corresponding input row. A zero removes that component from the product.",
+      "check": "Count surviving gates per layer and compare outputs before and after removing the zero terms.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Rank allocation SoRA ",
+      "reference": "https://arxiv.org/abs/2311.11696",
+      "implementation": "https://github.com/TsinghuaC3I/SoRA",
+      "software": "SoRA",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data + λ‖g‖₁",
+      "symbols": "The weight has d output rows and k input columns. Each gate multiplies one output column and the corresponding input row. A zero removes that component from the product.",
+      "calculation": "Scale each intermediate channel by its gate. Soft-threshold the gates after the gradient step.",
+      "citation": "Ding et al. · Sparse Low-rank Adaptation of Pre-trained Language Models",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Rank allocation",
+      "factor_target": "ΔW · weight update",
+      "common_order": 133,
+      "imposed_constraints": [
+        "Rank limit",
+        "Sparsity"
+      ],
+      "algorithms": [
+        {
+          "id": "sora",
+          "name": "SoRA · Proximal updates of the gates",
+          "reference": "https://arxiv.org/abs/2311.11696",
+          "citation": "Ding et al. · Sparse Low-rank Adaptation of Pre-trained Language Models",
+          "implementations": [
+            {
+              "name": "SoRA",
+              "url": "https://github.com/TsinghuaC3I/SoRA",
+              "detail": "Train with sparse gates and extract the retained components."
+            }
+          ],
+          "kernels": [
+            "GEMM",
+            "Soft thresholding"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(r(d + k)) per input plus O(r) for gate shrinkage.",
+          "storage": "r(d + k + 1) before pruning trainable scalars per adapted matrix.",
+          "parallelism": "Scale each intermediate channel by its gate. Soft-threshold the gates after the gradient step.",
+          "gpu": "Prune complete columns and rows before running dense inference.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2023,
+          "kind": "Formulation",
+          "credit": "Ding et al.",
+          "event": "SoRA learns sparse gates for individual rank components.",
+          "source": "https://arxiv.org/abs/2311.11696"
+        }
+      ],
+      "adapter": {
+        "branch": "Rank allocation",
+        "order": 7,
+        "trainable": [
+          "B",
+          "A",
+          "g"
+        ],
+        "parameters": "r(d + k + 1) before pruning"
+      },
+      "dx": {
+        "formula": "ΔW = D diag(g) X\nW′ = W + ΔW",
+        "known": "W, r, λ, data, ℒ",
+        "unknown": "D, X, g, ΔW, W′",
+        "loss": "ℒ(W′) on data + λ‖g‖₁",
+        "constraints": "W is frozen. D is d × r. X is r × k. g has r entries. Penalize ‖g‖₁. Remove zero-gated terms.",
+        "symbols": "The weight has d output rows and k input columns. Each gate multiplies one output column and the corresponding input row. A zero removes that component from the product.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "λ": "sparsity penalty",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "D": "output factor",
+          "X": "input factor",
+          "g": "component gates",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "D is d × r.",
+          "X is r × k.",
+          "g has r entries.",
+          "Penalize ‖g‖₁.",
+          "Remove zero-gated terms."
+        ],
+        "objective": "Each gate multiplies one output column and the corresponding input row. A zero removes that component from the product.",
+        "calculation": "Scale each intermediate channel by its gate. Soft-threshold the gates after the gradient step.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Rank allocation",
+          "order": 7,
+          "trainable": [
+            "D",
+            "X",
+            "g"
+          ],
+          "parameters": "r(d + k + 1) before pruning"
+        },
+        "check": "Count surviving gates per layer and compare outputs before and after removing the zero terms."
+      }
+    },
+    {
+      "id": "moslora",
+      "short": "MoSLoRA",
+      "name": "Mixture of Subspaces in Low-Rank Adaptation",
+      "family": "Learning",
+      "formula": "ΔW = BMA\nW′ = W + ΔW",
+      "use": "Let every input direction contribute to every output direction.",
+      "known": "W, r, data, ℒ",
+      "unknown": "B, A, M, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "B": "output factor",
+        "A": "input factor",
+        "M": "inner mixer",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. B is d × r. A is r × k. M is r × r. rank(ΔW) ≤ r.",
+      "constraint_lines": [
+        "W is frozen.",
+        "B is d × r.",
+        "A is r × k.",
+        "M is r × r.",
+        "rank(ΔW) ≤ r."
+      ],
+      "objective": "All three factors move. The extra core changes training dynamics while the same width still limits the rank.",
+      "check": "Absorb the mixer into either factor and check the same outputs on a held-out batch.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Core mixing MoSLoRA mos lora",
+      "reference": "https://arxiv.org/abs/2406.11909",
+      "implementation": "https://github.com/wutaiqiang/MoSLoRA",
+      "software": "MoSLoRA",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. All three factors move. The extra core changes training dynamics while the same width still limits the rank.",
+      "calculation": "Run two thin products with a small dense mixing step in between.",
+      "citation": "Wu, Wang, Zhao & Wong · Mixture-of-Subspaces in Low-Rank Adaptation",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Core mixing",
+      "factor_target": "ΔW · weight update",
+      "common_order": 134,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "moslora",
+          "name": "MoSLoRA · Fit a dense inner mixer",
+          "reference": "https://arxiv.org/abs/2406.11909",
+          "citation": "Wu, Wang, Zhao & Wong · Mixture-of-Subspaces in Low-Rank Adaptation",
+          "implementations": [
+            {
+              "name": "MoSLoRA",
+              "url": "https://github.com/wutaiqiang/MoSLoRA",
+              "detail": "Run the authors’ trainable mixer implementation."
+            }
+          ],
+          "kernels": [
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(r(d + k) + r²) per input.",
+          "storage": "r(d + k) + r² trainable scalars per adapted matrix.",
+          "parallelism": "Run two thin products with a small dense mixing step in between.",
+          "gpu": "Fold the mixer into one factor before inference.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2024,
+          "kind": "Formulation",
+          "credit": "Wu, Wang, Zhao & Wong",
+          "event": "MoSLoRA trains a dense mixer between two learned factors.",
+          "source": "https://arxiv.org/abs/2406.11909"
+        }
+      ],
+      "adapter": {
+        "branch": "Core mixing",
+        "order": 8,
+        "trainable": [
+          "B",
+          "M",
+          "A"
+        ],
+        "parameters": "r(d + k) + r²"
+      },
+      "dx": {
+        "formula": "ΔW = DMX\nW′ = W + ΔW",
+        "known": "W, r, data, ℒ",
+        "unknown": "D, X, M, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "W is frozen. D is d × r. X is r × k. M is r × r. rank(ΔW) ≤ r.",
+        "symbols": "The weight has d output rows and k input columns. All three factors move. The extra core changes training dynamics while the same width still limits the rank.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "D": "output factor",
+          "X": "input factor",
+          "M": "inner mixer",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "D is d × r.",
+          "X is r × k.",
+          "M is r × r.",
+          "rank(ΔW) ≤ r."
+        ],
+        "objective": "All three factors move. The extra core changes training dynamics while the same width still limits the rank.",
+        "calculation": "Run two thin products with a small dense mixing step in between.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Core mixing",
+          "order": 8,
+          "trainable": [
+            "D",
+            "M",
+            "X"
+          ],
+          "parameters": "r(d + k) + r²"
+        },
+        "check": "Absorb the mixer into either factor and check the same outputs on a held-out batch."
+      }
+    },
+    {
+      "id": "lora-xs",
+      "short": "LoRA-XS",
+      "name": "Low-Rank Adaptation with a Trainable Core",
+      "family": "Learning",
+      "formula": "ΔW = BMA\nW′ = W + ΔW",
+      "use": "Use a truncated SVD of the base to choose both fixed subspaces.",
+      "known": "W, r, B, A, data, ℒ",
+      "unknown": "M, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "B": "left SVD basis with scale",
+        "A": "right SVD basis",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "M": "inner mixer",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. B is d × r. A is r × k. B is frozen. A is frozen. M is r × r. rank(ΔW) ≤ r.",
+      "constraint_lines": [
+        "W is frozen.",
+        "B is d × r.",
+        "A is r × k.",
+        "B is frozen.",
+        "A is frozen.",
+        "M is r × r.",
+        "rank(ΔW) ≤ r."
+      ],
+      "objective": "The outer product at identity core is the rank-r truncated SVD of the base. Train only the square mixer. A zero core starts at the original model.",
+      "check": "Check that the two outer bases stay fixed. Compare against a model that also trains the bases.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Core mixing LoRA-XS loraxs",
+      "reference": "https://arxiv.org/abs/2405.17604",
+      "implementation": "https://github.com/MohammadrezaBanaei/LoRA-XS",
+      "software": "LoRA-XS",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. The outer product at identity core is the rank-r truncated SVD of the base. Train only the square mixer. A zero core starts at the original model.",
+      "calculation": "Project the batch onto the fixed right subspace, mix the coordinates and expand with the left basis.",
+      "citation": "Bałazy, Banaei, Aberer & Tabor · LoRA-XS",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Core mixing",
+      "factor_target": "ΔW · weight update",
+      "common_order": 135,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "lora-xs",
+          "name": "LoRA-XS · Train the middle matrix",
+          "reference": "https://arxiv.org/abs/2405.17604",
+          "citation": "Bałazy, Banaei, Aberer & Tabor · LoRA-XS",
+          "implementations": [
+            {
+              "name": "LoRA-XS",
+              "url": "https://github.com/MohammadrezaBanaei/LoRA-XS",
+              "detail": "Construct and train the small SVD-based core."
+            }
+          ],
+          "kernels": [
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(r(d + k) + r²) per input after the truncated SVD.",
+          "storage": "r² trainable scalars per adapted matrix.",
+          "parallelism": "Project the batch onto the fixed right subspace, mix the coordinates and expand with the left basis.",
+          "gpu": "Reuse the SVD bases and batch the small core products.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2024,
+          "kind": "Formulation",
+          "credit": "Bałazy, Banaei, Aberer & Tabor",
+          "event": "LoRA-XS trains a small matrix in fixed singular subspaces.",
+          "source": "https://arxiv.org/abs/2405.17604"
+        }
+      ],
+      "adapter": {
+        "branch": "Core mixing",
+        "order": 9,
+        "trainable": [
+          "M"
+        ],
+        "parameters": "r²"
+      },
+      "dx": {
+        "formula": "ΔW = DMX\nW′ = W + ΔW",
+        "known": "W, r, D, X, data, ℒ",
+        "unknown": "M, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "W is frozen. D is d × r. X is r × k. D is frozen. X is frozen. M is r × r. rank(ΔW) ≤ r.",
+        "symbols": "The weight has d output rows and k input columns. The outer product at identity core is the rank-r truncated SVD of the base. Train only the square mixer. A zero core starts at the original model.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "D": "left SVD basis with scale",
+          "X": "right SVD basis",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "M": "inner mixer",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "D is d × r.",
+          "X is r × k.",
+          "D is frozen.",
+          "X is frozen.",
+          "M is r × r.",
+          "rank(ΔW) ≤ r."
+        ],
+        "objective": "The outer product at identity core is the rank-r truncated SVD of the base. Train only the square mixer. A zero core starts at the original model.",
+        "calculation": "Project the batch onto the fixed right subspace, mix the coordinates and expand with the left basis.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Core mixing",
+          "order": 9,
+          "trainable": [
+            "M"
+          ],
+          "parameters": "r²"
+        },
+        "check": "Check that the two outer bases stay fixed. Compare against a model that also trains the bases."
+      }
+    },
+    {
+      "id": "tinylora",
+      "short": "TinyLoRA",
+      "name": "TinyLoRA with Shared Random Projections",
+      "family": "Learning",
+      "formula": "M = ∑ᵢ vᵢPᵢ\nΔW = BMA\nW′ = W + ΔW",
+      "use": "Reduce the trainable core to a handful of coefficients that can be shared across layers.",
+      "known": "W, r, B, A, Pᵢ, u, data, ℒ",
+      "unknown": "v, M, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "B": "left SVD basis with scale",
+        "A": "right SVD basis",
+        "Pᵢ": "random core basis",
+        "u": "basis count",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "v": "mixing coefficients",
+        "M": "inner mixer",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. B is d × r. A is r × k. B is frozen. A is frozen. M is r × r. rank(ΔW) ≤ r. Pᵢ is r × r. Pᵢ is frozen. v has u entries.",
+      "constraint_lines": [
+        "W is frozen.",
+        "B is d × r.",
+        "A is r × k.",
+        "B is frozen.",
+        "A is frozen.",
+        "M is r × r.",
+        "rank(ΔW) ≤ r.",
+        "Pᵢ is r × r.",
+        "Pᵢ is frozen.",
+        "v has u entries."
+      ],
+      "objective": "Use the leading left singular vectors scaled by their singular values and the transposed leading right vectors. Mix fixed random core matrices with one coefficient each.",
+      "check": "Count tied coefficients once. Restore identical bases and check the reconstructed change after saving.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Core mixing TinyLoRA tiny lora",
+      "reference": "https://arxiv.org/abs/2602.04118",
+      "implementation": "https://github.com/huggingface/peft/blob/main/docs/source/package_reference/tinylora.md",
+      "software": "Hugging Face PEFT",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. Use the leading left singular vectors scaled by their singular values and the transposed leading right vectors. Mix fixed random core matrices with one coefficient each.",
+      "calculation": "Form one small weighted sum per module, then reuse it for the batch.",
+      "citation": "Morris et al. · Learning to Reason in 13 Parameters",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Core mixing",
+      "factor_target": "ΔW · weight update",
+      "common_order": 136,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "tinylora",
+          "name": "TinyLoRA · Synthesize a core from fixed projections",
+          "reference": "https://arxiv.org/abs/2602.04118",
+          "citation": "Morris et al. · Learning to Reason in 13 Parameters",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://github.com/huggingface/peft/blob/main/docs/source/package_reference/tinylora.md",
+              "detail": "Use the TinyLoRA configuration for the number of coefficients and tying strategy."
+            }
+          ],
+          "kernels": [
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(ur²) to form a core, then O(r(d + k) + r²) per input.",
+          "storage": "u trainable coefficients per sharing group and ur² random values per module if stored.",
+          "parallelism": "Form one small weighted sum per module, then reuse it for the batch.",
+          "gpu": "Keep the random tensors reproducible across devices.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2026,
+          "kind": "Formulation",
+          "credit": "Morris et al.",
+          "event": "TinyLoRA projects a short vector into an SVD-based core.",
+          "source": "https://arxiv.org/abs/2602.04118"
+        }
+      ],
+      "adapter": {
+        "branch": "Core mixing",
+        "order": 10,
+        "trainable": [
+          "v"
+        ],
+        "parameters": "u per sharing group"
+      },
+      "indices": {
+        "i": "basis index from 1 to u"
+      },
+      "dx": {
+        "formula": "M = ∑ᵢ vᵢPᵢ\nΔW = DMX\nW′ = W + ΔW",
+        "known": "W, r, D, X, Pᵢ, u, data, ℒ",
+        "unknown": "v, M, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "W is frozen. D is d × r. X is r × k. D is frozen. X is frozen. M is r × r. rank(ΔW) ≤ r. Pᵢ is r × r. Pᵢ is frozen. v has u entries.",
+        "symbols": "The weight has d output rows and k input columns. Use the leading left singular vectors scaled by their singular values and the transposed leading right vectors. Mix fixed random core matrices with one coefficient each.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "D": "left SVD basis with scale",
+          "X": "right SVD basis",
+          "Pᵢ": "random core basis",
+          "u": "basis count",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "v": "mixing coefficients",
+          "M": "inner mixer",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "D is d × r.",
+          "X is r × k.",
+          "D is frozen.",
+          "X is frozen.",
+          "M is r × r.",
+          "rank(ΔW) ≤ r.",
+          "Pᵢ is r × r.",
+          "Pᵢ is frozen.",
+          "v has u entries."
+        ],
+        "objective": "Use the leading left singular vectors scaled by their singular values and the transposed leading right vectors. Mix fixed random core matrices with one coefficient each.",
+        "calculation": "Form one small weighted sum per module, then reuse it for the batch.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Core mixing",
+          "order": 10,
+          "trainable": [
+            "v"
+          ],
+          "parameters": "u per sharing group"
+        },
+        "check": "Count tied coefficients once. Restore identical bases and check the reconstructed change after saving."
+      }
+    },
+    {
+      "id": "loha",
+      "short": "LoHa",
+      "name": "Low-Rank Hadamard Product",
+      "family": "Learning",
+      "formula": "ΔW = (B₁A₁) ⊙ (B₂A₂)\nW′ = W + ΔW",
+      "use": "Multiply two low-rank updates entry by entry to raise the possible rank.",
+      "known": "W, r, data, ℒ",
+      "unknown": "B₁, A₁, B₂, A₂, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "B₁": "first output factor",
+        "A₁": "first input factor",
+        "B₂": "second output factor",
+        "A₂": "second input factor",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. B₁ is d × r. B₂ is d × r. A₁ is r × k. A₂ is r × k. rank(ΔW) ≤ r².",
+      "constraint_lines": [
+        "W is frozen.",
+        "B₁ is d × r.",
+        "B₂ is d × r.",
+        "A₁ is r × k.",
+        "A₂ is r × k.",
+        "rank(ΔW) ≤ r²."
+      ],
+      "objective": "The symbol ⊙ multiplies corresponding entries. Expanding each product into rank-one terms produces at most r² pairs. Matrix dimensions can impose a tighter bound.",
+      "check": "Measure the rank of the entrywise product. Compare parameter counts as well as factor widths.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Structured products LoHa hadamard fedpara lycoris",
+      "reference": "https://arxiv.org/abs/2309.14859",
+      "implementation": "https://huggingface.co/docs/peft/main/en/package_reference/loha",
+      "software": "Hugging Face PEFT",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. The symbol ⊙ multiplies corresponding entries. Expanding each product into rank-one terms produces at most r² pairs. Matrix dimensions can impose a tighter bound.",
+      "calculation": "Evaluate both products independently and multiply their matching entries.",
+      "citation": "Yeh et al. · Navigating Text-To-Image Customization with LyCORIS",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Structured products",
+      "factor_target": "ΔW · Hadamard product",
+      "common_order": 137,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "loha",
+          "name": "LoHa · Combine two low-rank branches",
+          "reference": "https://arxiv.org/abs/2309.14859",
+          "citation": "Yeh et al. · Navigating Text-To-Image Customization with LyCORIS",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/loha",
+              "detail": "Use LoHaConfig to adapt linear or convolutional layers."
+            },
+            {
+              "name": "LyCORIS",
+              "url": "https://github.com/KohakuBlueleaf/LyCORIS",
+              "detail": "Choose the adapter type and its factor dimensions in LyCORIS."
+            }
+          ],
+          "kernels": [
+            "GEMM",
+            "Hadamard product"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(dkr) for explicit weight construction plus O(dk) for the elementwise operation.",
+          "storage": "2r(d + k) trainable scalars per adapted matrix.",
+          "parallelism": "Evaluate both products independently and multiply their matching entries.",
+          "gpu": "Tile the merge to avoid retaining two full temporary matrices.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2021,
+          "kind": "Early work",
+          "credit": "Nam, Moon & Oh",
+          "event": "FedPara uses low-rank Hadamard products in federated learning.",
+          "source": "https://arxiv.org/abs/2108.06098"
+        },
+        {
+          "year": 2023,
+          "kind": "Formulation",
+          "credit": "Yeh et al.",
+          "event": "LyCORIS describes LoHa adapters for image models.",
+          "source": "https://arxiv.org/abs/2309.14859"
+        }
+      ],
+      "adapter": {
+        "branch": "Structured products",
+        "order": 11,
+        "trainable": [
+          "B₁",
+          "A₁",
+          "B₂",
+          "A₂"
+        ],
+        "parameters": "2r(d + k)"
+      },
+      "dx": {
+        "formula": "ΔW = (D₁X₁) ⊙ (D₂X₂)\nW′ = W + ΔW",
+        "known": "W, r, data, ℒ",
+        "unknown": "D₁, X₁, D₂, X₂, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "W is frozen. D₁ is d × r. D₂ is d × r. X₁ is r × k. X₂ is r × k. rank(ΔW) ≤ r².",
+        "symbols": "The weight has d output rows and k input columns. The symbol ⊙ multiplies corresponding entries. Expanding each product into rank-one terms produces at most r² pairs. Matrix dimensions can impose a tighter bound.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "D₁": "first output factor",
+          "X₁": "first input factor",
+          "D₂": "second output factor",
+          "X₂": "second input factor",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "D₁ is d × r.",
+          "D₂ is d × r.",
+          "X₁ is r × k.",
+          "X₂ is r × k.",
+          "rank(ΔW) ≤ r²."
+        ],
+        "objective": "The symbol ⊙ multiplies corresponding entries. Expanding each product into rank-one terms produces at most r² pairs. Matrix dimensions can impose a tighter bound.",
+        "calculation": "Evaluate both products independently and multiply their matching entries.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Structured products",
+          "order": 11,
+          "trainable": [
+            "D₁",
+            "X₁",
+            "D₂",
+            "X₂"
+          ],
+          "parameters": "2r(d + k)"
+        },
+        "check": "Measure the rank of the entrywise product. Compare parameter counts as well as factor widths."
+      }
+    },
+    {
+      "id": "lokr",
+      "short": "LoKr",
+      "name": "Low-Rank Kronecker Product",
+      "family": "Learning",
+      "formula": "ΔW = C ⊗ (BA)\nW′ = W + ΔW",
+      "use": "Repeat a small factored block with learned coefficients across the weight.",
+      "known": "W, r, p, q, u, v, data, ℒ",
+      "unknown": "C, B, A, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "p": "block rows",
+        "q": "block columns",
+        "u": "rows per block",
+        "v": "columns per block",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "C": "block coefficients",
+        "B": "output factor",
+        "A": "input factor",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. d = pu. k = qv. C is p × q. B is u × r. A is r × v. rank(ΔW) ≤ r rank(C).",
+      "constraint_lines": [
+        "W is frozen.",
+        "d = pu.",
+        "k = qv.",
+        "C is p × q.",
+        "B is u × r.",
+        "A is r × v.",
+        "rank(ΔW) ≤ r rank(C)."
+      ],
+      "objective": "This LoKr variant keeps the first factor dense. The symbol ⊗ replaces each entry of the first factor by a scaled copy of the second. Other splits change the count.",
+      "check": "Compare the reshaped application with a small explicit Kronecker product. Keep the flattening order fixed.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Structured products LoKr kronecker lycoris",
+      "reference": "https://arxiv.org/abs/2309.14859",
+      "implementation": "https://huggingface.co/docs/peft/main/en/package_reference/lokr",
+      "software": "Hugging Face PEFT",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. This LoKr variant keeps the first factor dense. The symbol ⊗ replaces each entry of the first factor by a scaled copy of the second. Other splits change the count.",
+      "calculation": "Reshape the input into q groups of v values, apply the small block to each group, then mix the groups.",
+      "citation": "Yeh et al. · Navigating Text-To-Image Customization with LyCORIS",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "tensor",
+      "form_kind": "ΔW · Kronecker product",
+      "factor_target": "ΔW · Kronecker product",
+      "common_order": 138,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "lokr",
+          "name": "LoKr · Factor the second Kronecker block",
+          "reference": "https://arxiv.org/abs/2309.14859",
+          "citation": "Yeh et al. · Navigating Text-To-Image Customization with LyCORIS",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/lokr",
+              "detail": "Choose LoKrConfig with a dense first factor and a decomposed second factor."
+            },
+            {
+              "name": "LyCORIS",
+              "url": "https://github.com/KohakuBlueleaf/LyCORIS",
+              "detail": "Choose the adapter type and its factor dimensions in LyCORIS."
+            }
+          ],
+          "kernels": [
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "With the inner block applied first, O(qr(u + v) + upq) per vector.",
+          "storage": "pq + r(u + v) trainable scalars per adapted matrix.",
+          "parallelism": "Reshape the input into q groups of v values, apply the small block to each group, then mix the groups.",
+          "gpu": "Use batched matrix products without materializing the full Kronecker matrix.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2023,
+          "kind": "Formulation",
+          "credit": "Yeh et al.",
+          "event": "LyCORIS documents Kronecker adapters and factor splits.",
+          "source": "https://arxiv.org/abs/2309.14859"
+        }
+      ],
+      "adapter": {
+        "branch": "Structured products",
+        "order": 12,
+        "trainable": [
+          "C",
+          "B",
+          "A"
+        ],
+        "parameters": "pq + r(u + v)"
+      },
+      "dx": {
+        "formula": "ΔW = C ⊗ (DX)\nW′ = W + ΔW",
+        "known": "W, r, p, q, u, v, data, ℒ",
+        "unknown": "C, D, X, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "W is frozen. d = pu. k = qv. C is p × q. D is u × r. X is r × v. rank(ΔW) ≤ r rank(C).",
+        "symbols": "The weight has d output rows and k input columns. This LoKr variant keeps the first factor dense. The symbol ⊗ replaces each entry of the first factor by a scaled copy of the second. Other splits change the count.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "p": "block rows",
+          "q": "block columns",
+          "u": "rows per block",
+          "v": "columns per block",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "C": "block coefficients",
+          "D": "output factor",
+          "X": "input factor",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "d = pu.",
+          "k = qv.",
+          "C is p × q.",
+          "D is u × r.",
+          "X is r × v.",
+          "rank(ΔW) ≤ r rank(C)."
+        ],
+        "objective": "This LoKr variant keeps the first factor dense. The symbol ⊗ replaces each entry of the first factor by a scaled copy of the second. Other splits change the count.",
+        "calculation": "Reshape the input into q groups of v values, apply the small block to each group, then mix the groups.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Structured products",
+          "order": 12,
+          "trainable": [
+            "C",
+            "D",
+            "X"
+          ],
+          "parameters": "pq + r(u + v)"
+        },
+        "check": "Compare the reshaped application with a small explicit Kronecker product. Keep the flattening order fixed."
+      }
+    },
+    {
+      "id": "randlora",
+      "short": "RandLoRA",
+      "name": "Random Low-Rank Basis Expansion",
+      "family": "Learning",
+      "formula": "ΔW = ∑ⱼ BⱼΛⱼAⱼΓⱼ\nW′ = W + ΔW",
+      "use": "Reach potentially full rank by summing many scaled pairs of random projections.",
+      "known": "W, r, n, Bⱼ, Aⱼ, data, ℒ",
+      "unknown": "Λⱼ, Γⱼ, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "n": "branch count",
+        "Bⱼ": "output basis",
+        "Aⱼ": "input basis",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "Λⱼ": "inner scales",
+        "Γⱼ": "input scales",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. Bⱼ is d × r. Bⱼ is frozen. Aⱼ is r × k. Aⱼ is frozen. Λⱼ is r × r. Λⱼ is diagonal. Γⱼ is k × k. Γⱼ is diagonal. rank(ΔW) ≤ nr.",
+      "constraint_lines": [
+        "W is frozen.",
+        "Bⱼ is d × r.",
+        "Bⱼ is frozen.",
+        "Aⱼ is r × k.",
+        "Aⱼ is frozen.",
+        "Λⱼ is r × r.",
+        "Λⱼ is diagonal.",
+        "Γⱼ is k × k.",
+        "Γⱼ is diagonal.",
+        "rank(ΔW) ≤ nr."
+      ],
+      "objective": "Here the input is the smaller dimension. Each summand contributes at most r directions. With enough branches their sum can have full rank, even though only the diagonal entries change.",
+      "check": "Check the rank of the sum. Distinguish the number of branches from the width of a single term.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Structured products RandLoRA rand lora",
+      "reference": "https://arxiv.org/abs/2502.00987",
+      "implementation": "https://huggingface.co/docs/peft/main/en/package_reference/randlora",
+      "software": "Hugging Face PEFT",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. Here the input is the smaller dimension. Each summand contributes at most r directions. With enough branches their sum can have full rank, even though only the diagonal entries change. Concatenate the scaled output bases horizontally and stack the scaled input bases vertically. Their block product is the sum shown.",
+      "calculation": "Process groups of branches independently, then sum their outputs.",
+      "citation": "Albert et al. · RandLoRA",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Structured products",
+      "factor_target": "ΔW · block product",
+      "common_order": 139,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "randlora",
+          "name": "RandLoRA · Sum diagonally scaled random products",
+          "reference": "https://arxiv.org/abs/2502.00987",
+          "citation": "Albert et al. · RandLoRA",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/randlora",
+              "detail": "Set the projection rank and the random projection seed in RandLoraConfig."
+            }
+          ],
+          "kernels": [
+            "GEMM",
+            "Elementwise scaling",
+            "Reduction"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(nr(d + k)) per input without forming the dense update.",
+          "storage": "n(r + k) trainable scalars per adapted matrix.",
+          "parallelism": "Process groups of branches independently, then sum their outputs.",
+          "gpu": "Batch branches and fuse scaling to reduce temporary memory.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2025,
+          "kind": "Formulation",
+          "credit": "Albert et al.",
+          "event": "RandLoRA sums fixed random low-rank bases with learned scales.",
+          "source": "https://arxiv.org/abs/2502.00987"
+        }
+      ],
+      "adapter": {
+        "branch": "Structured products",
+        "order": 13,
+        "trainable": [
+          "Λⱼ",
+          "Γⱼ"
+        ],
+        "parameters": "n(r + k)"
+      },
+      "indices": {
+        "j": "branch from 1 to n"
+      },
+      "dx": {
+        "formula": "ΔW = ∑ⱼ DⱼΛⱼXⱼΓⱼ\nW′ = W + ΔW",
+        "known": "W, r, n, Dⱼ, Xⱼ, data, ℒ",
+        "unknown": "Λⱼ, Γⱼ, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "W is frozen. Dⱼ is d × r. Dⱼ is frozen. Xⱼ is r × k. Xⱼ is frozen. Λⱼ is r × r. Λⱼ is diagonal. Γⱼ is k × k. Γⱼ is diagonal. rank(ΔW) ≤ nr.",
+        "symbols": "The weight has d output rows and k input columns. Here the input is the smaller dimension. Each summand contributes at most r directions. With enough branches their sum can have full rank, even though only the diagonal entries change. Concatenate the scaled output bases horizontally and stack the scaled input bases vertically. Their block product is the sum shown.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "n": "branch count",
+          "Dⱼ": "output basis",
+          "Xⱼ": "input basis",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "Λⱼ": "inner scales",
+          "Γⱼ": "input scales",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "W is frozen.",
+          "Dⱼ is d × r.",
+          "Dⱼ is frozen.",
+          "Xⱼ is r × k.",
+          "Xⱼ is frozen.",
+          "Λⱼ is r × r.",
+          "Λⱼ is diagonal.",
+          "Γⱼ is k × k.",
+          "Γⱼ is diagonal.",
+          "rank(ΔW) ≤ nr."
+        ],
+        "objective": "Here the input is the smaller dimension. Each summand contributes at most r directions. With enough branches their sum can have full rank, even though only the diagonal entries change.",
+        "calculation": "Process groups of branches independently, then sum their outputs.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Structured products",
+          "order": 13,
+          "trainable": [
+            "Λⱼ",
+            "Γⱼ"
+          ],
+          "parameters": "n(r + k)"
+        },
+        "check": "Check the rank of the sum. Distinguish the number of branches from the width of a single term."
+      }
+    },
+    {
+      "id": "pissa",
+      "short": "PiSSA",
+      "name": "Principal Singular Values and Singular Vectors Adaptation",
+      "family": "Learning",
+      "formula": "W = R + B₀A₀\nW′ − R = BA\nΔW = W′ − W",
+      "use": "Start from the dominant singular components and freeze the residual.",
+      "known": "W, r, data, ℒ",
+      "unknown": "B₀, A₀, R, B, A, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "B₀": "initial output factor",
+        "A₀": "initial input factor",
+        "R": "residual",
+        "B": "output factor",
+        "A": "input factor",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "B₀A₀ is the top-r SVD of W. R is frozen. B is d × r. A is r × k. rank(W′ − R) ≤ r. rank(ΔW) ≤ 2r.",
+      "constraint_lines": [
+        "B₀A₀ is the top-r SVD of W.",
+        "R is frozen.",
+        "B is d × r.",
+        "A is r × k.",
+        "rank(W′ − R) ≤ r.",
+        "rank(ΔW) ≤ 2r."
+      ],
+      "objective": "The trainable branch begins at the truncated SVD. The change relative to the original weight is the difference of two rank-limited products.",
+      "check": "At initialization the residual plus the trainable product must reproduce the base to numerical precision.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Base decomposition PiSSA principal singular",
+      "reference": "https://arxiv.org/abs/2404.02948",
+      "implementation": "https://huggingface.co/docs/peft/main/en/package_reference/lora",
+      "software": "Hugging Face PEFT",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. The trainable branch begins at the truncated SVD. The change relative to the original weight is the difference of two rank-limited products.",
+      "calculation": "Compute the leading singular triplets once. Subtract their product from the original weight and train that product.",
+      "citation": "Meng, Wang & Zhang · PiSSA",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Base decomposition",
+      "factor_target": "W′ − R · active branch",
+      "common_order": 140,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "pissa",
+          "name": "PiSSA · Split the base by truncated SVD",
+          "reference": "https://arxiv.org/abs/2404.02948",
+          "citation": "Meng, Wang & Zhang · PiSSA",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/lora",
+              "detail": "Set init_lora_weights to pissa or choose the fast SVD option."
+            }
+          ],
+          "kernels": [
+            "Truncated SVD",
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "A dense SVD costs O(dk min(d,k)) once. Each input adds O(r(d + k)) work.",
+          "storage": "r(d + k) trainable scalars per adapted matrix.",
+          "parallelism": "Compute the leading singular triplets once. Subtract their product from the original weight and train that product.",
+          "gpu": "Use a truncated solver when the selected width is small.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2024,
+          "kind": "Formulation",
+          "credit": "Meng, Wang & Zhang",
+          "event": "PiSSA initializes the trainable factors with leading singular components.",
+          "source": "https://arxiv.org/abs/2404.02948"
+        }
+      ],
+      "adapter": {
+        "branch": "Base decomposition",
+        "order": 14,
+        "trainable": [
+          "B",
+          "A"
+        ],
+        "parameters": "r(d + k)"
+      },
+      "dx": {
+        "formula": "W = R + D₀X₀\nW′ − R = DX\nΔW = W′ − W",
+        "known": "W, r, data, ℒ",
+        "unknown": "D₀, X₀, R, D, X, ΔW, W′",
+        "loss": "ℒ(W′) on data",
+        "constraints": "D₀X₀ is the top-r SVD of W. R is frozen. D is d × r. X is r × k. rank(W′ − R) ≤ r. rank(ΔW) ≤ 2r.",
+        "symbols": "The weight has d output rows and k input columns. The trainable branch begins at the truncated SVD. The change relative to the original weight is the difference of two rank-limited products.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "D₀": "initial output factor",
+          "X₀": "initial input factor",
+          "R": "residual",
+          "D": "output factor",
+          "X": "input factor",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "D₀X₀ is the top-r SVD of W.",
+          "R is frozen.",
+          "D is d × r.",
+          "X is r × k.",
+          "rank(W′ − R) ≤ r.",
+          "rank(ΔW) ≤ 2r."
+        ],
+        "objective": "The trainable branch begins at the truncated SVD. The change relative to the original weight is the difference of two rank-limited products.",
+        "calculation": "Compute the leading singular triplets once. Subtract their product from the original weight and train that product.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Base decomposition",
+          "order": 14,
+          "trainable": [
+            "D",
+            "X"
+          ],
+          "parameters": "r(d + k)"
+        },
+        "check": "At initialization the residual plus the trainable product must reproduce the base to numerical precision."
+      }
+    },
+    {
+      "id": "lq-lora",
+      "short": "LQ-LoRA",
+      "name": "Low-Rank Plus Quantized Matrix Decomposition",
+      "family": "Learning",
+      "formula": "W − Q ≈ BA\nW′ = Q + BA\nΔW = W′ − W",
+      "use": "Choose a quantized base and thin factors together to reconstruct the original weight.",
+      "known": "W, r, h, data, ℒ",
+      "unknown": "Q, B, A, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "r": "factor width",
+        "h": "bit budget",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "Q": "decoded quantized weights",
+        "B": "output factor",
+        "A": "input factor",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "Q must fit the bit budget h. B is d × r. A is r × k. Freeze Q after fitting. rank(W′ − Q) ≤ r.",
+      "constraint_lines": [
+        "Q must fit the bit budget h.",
+        "B is d × r.",
+        "A is r × k.",
+        "Freeze Q after fitting.",
+        "rank(W′ − Q) ≤ r."
+      ],
+      "objective": "First fit a quantized matrix and a low-rank correction. Then keep the codes fixed during task training. The reconstruction loss shown uses the unweighted variant.",
+      "check": "Measure reconstruction before training. Record the bit cost of codes, scales and factors separately.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Quantization LQ-LoRA lqlora loftq",
+      "reference": "https://arxiv.org/abs/2311.12023",
+      "implementation": "https://github.com/HanGuo97/lq-lora",
+      "software": "lq-lora",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "‖W − Q − BA‖²F\nℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. First fit a quantized matrix and a low-rank correction. Then keep the codes fixed during task training. The reconstruction loss shown uses the unweighted variant.",
+      "calculation": "Quantize the residual after removing the current product. Refit the thin factors to the remaining error.",
+      "citation": "Guo, Greengard, Xing & Kim · LQ-LoRA",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Quantization",
+      "factor_target": "W − Q · initial residual",
+      "common_order": 141,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "lq-lora",
+          "name": "LQ-LoRA · Alternate quantization and low-rank fitting",
+          "reference": "https://arxiv.org/abs/2311.12023",
+          "citation": "Guo, Greengard, Xing & Kim · LQ-LoRA",
+          "implementations": [
+            {
+              "name": "lq-lora",
+              "url": "https://github.com/HanGuo97/lq-lora",
+              "detail": "Run the decomposition and fine-tuning code for LQ-LoRA."
+            }
+          ],
+          "kernels": [
+            "Quantization",
+            "Truncated SVD",
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "Each round includes O(dk) quantization and a rank-r approximation.",
+          "storage": "r(d + k) after initialization trainable scalars per adapted matrix.",
+          "parallelism": "Quantize the residual after removing the current product. Refit the thin factors to the remaining error.",
+          "gpu": "Process weight blocks in sequence if SVD workspaces limit memory.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        },
+        {
+          "id": "loftq",
+          "name": "LoftQ · Quantization-aware initialization",
+          "reference": "https://arxiv.org/abs/2310.08659",
+          "citation": "Li et al. · LoftQ",
+          "implementations": [
+            {
+              "name": "LoftQ",
+              "url": "https://github.com/yxli2123/LoftQ",
+              "detail": "Alternate quantization and low-rank initialization."
+            },
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/lora",
+              "detail": "Use replace_lora_weights_loftq for a single residual correction to an existing quantized model."
+            }
+          ],
+          "kernels": [
+            "Quantization",
+            "Truncated SVD",
+            "GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "Each alternating step requires a quantization pass and a truncated SVD.",
+          "storage": "Store codes, scales, thin factors and a temporary residual.",
+          "parallelism": "Quantize after subtracting the low-rank term and initialize both factors from the residual SVD.",
+          "gpu": "Release each layer’s workspace after fitting its factors.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2023,
+          "kind": "Variant",
+          "credit": "Li et al.",
+          "event": "LoftQ alternates quantization and low-rank approximation for initialization.",
+          "source": "https://arxiv.org/abs/2310.08659"
+        },
+        {
+          "year": 2023,
+          "kind": "Formulation",
+          "credit": "Guo, Greengard, Xing & Kim",
+          "event": "LQ-LoRA decomposes a weight into quantized and low-rank components.",
+          "source": "https://arxiv.org/abs/2311.12023"
+        }
+      ],
+      "adapter": {
+        "branch": "Quantization",
+        "order": 15,
+        "trainable": [
+          "B",
+          "A"
+        ],
+        "parameters": "r(d + k) after initialization"
+      },
+      "dx": {
+        "formula": "W − Q ≈ DX\nW′ = Q + DX\nΔW = W′ − W",
+        "known": "W, r, h, data, ℒ",
+        "unknown": "Q, D, X, ΔW, W′",
+        "loss": "‖W − Q − DX‖²F\nℒ(W′) on data",
+        "constraints": "Q must fit the bit budget h. D is d × r. X is r × k. Freeze Q after fitting. rank(W′ − Q) ≤ r.",
+        "symbols": "The weight has d output rows and k input columns. First fit a quantized matrix and a low-rank correction. Then keep the codes fixed during task training. The reconstruction loss shown uses the unweighted variant.",
+        "roles": {
+          "W": "base · d rows × k columns",
+          "r": "factor width",
+          "h": "bit budget",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "Q": "decoded quantized weights",
+          "D": "output factor",
+          "X": "input factor",
+          "ΔW": "weight change",
+          "W′": "adapted weights"
+        },
+        "constraint_lines": [
+          "Q must fit the bit budget h.",
+          "D is d × r.",
+          "X is r × k.",
+          "Freeze Q after fitting.",
+          "rank(W′ − Q) ≤ r."
+        ],
+        "objective": "First fit a quantized matrix and a low-rank correction. Then keep the codes fixed during task training. The reconstruction loss shown uses the unweighted variant.",
+        "calculation": "Quantize the residual after removing the current product. Refit the thin factors to the remaining error.",
+        "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+        "adapter": {
+          "branch": "Quantization",
+          "order": 15,
+          "trainable": [
+            "D",
+            "X"
+          ],
+          "parameters": "r(d + k) after initialization"
+        },
+        "check": "Measure reconstruction before training. Record the bit cost of codes, scales and factors separately."
+      }
+    },
+    {
+      "id": "ia3",
+      "short": "IA³",
+      "name": "IA³ Channel Scaling",
+      "family": "Learning",
+      "formula": "W′ = diag(g) W\nΔW = W′ − W",
+      "use": "Train one multiplier per output channel on a key or value projection.",
+      "known": "W, data, ℒ",
+      "unknown": "g, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "g": "channel scales",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. g has d entries. Scale each output independently.",
+      "constraint_lines": [
+        "W is frozen.",
+        "g has d entries.",
+        "Scale each output independently."
+      ],
+      "objective": "These scales multiply existing output channels. This row shows keys and values. The feed-forward variant scales intermediate activations before the next projection.",
+      "check": "Set all scales to one to recover the base layer. Check the axis before folding in the scales.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Other adapters IA³ ia3 ia 3 infuse",
+      "reference": "https://arxiv.org/abs/2205.05638",
+      "implementation": "https://huggingface.co/docs/peft/main/en/package_reference/ia3",
+      "software": "Hugging Face PEFT",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. These scales multiply existing output channels. This row shows keys and values. The feed-forward variant scales intermediate activations before the next projection.",
+      "calculation": "Scale projected channels independently.",
+      "citation": "Liu et al. · Few-Shot Parameter-Efficient Fine-Tuning is Better and Cheaper than In-Context Learning",
+      "goals": [
+        "Model"
+      ],
+      "scope": "related",
+      "form_kind": "Other adapters",
+      "factor_target": null,
+      "common_order": 142,
+      "imposed_constraints": [
+        "Diagonal scaling"
+      ],
+      "algorithms": [
+        {
+          "id": "ia3",
+          "name": "IA³ · Scale output channels",
+          "reference": "https://arxiv.org/abs/2205.05638",
+          "citation": "Liu et al. · Few-Shot Parameter-Efficient Fine-Tuning is Better and Cheaper than In-Context Learning",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/ia3",
+              "detail": "IA3Config distinguishes feed-forward targets from the other projections."
+            }
+          ],
+          "kernels": [
+            "Elementwise scaling"
+          ],
+          "blas_levels": [],
+          "lapack": [],
+          "arithmetic": "O(d) additional work per output vector.",
+          "storage": "d trainable scalars per adapted matrix.",
+          "parallelism": "Scale projected channels independently.",
+          "gpu": "Fuse with the preceding output operation.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2022,
+          "kind": "Formulation",
+          "credit": "Liu et al.",
+          "event": "IA³ rescales internal activations with learned vectors.",
+          "source": "https://arxiv.org/abs/2205.05638"
+        }
+      ],
+      "adapter": {
+        "branch": "Other adapters",
+        "order": 16,
+        "trainable": [
+          "g"
+        ],
+        "parameters": "d"
+      }
+    },
+    {
+      "id": "oft",
+      "short": "OFT",
+      "name": "Orthogonal Fine-Tuning",
+      "family": "Learning",
+      "formula": "W′ = RW\nΔW = W′ − W",
+      "use": "Rotate a layer output while preserving inner products.",
+      "known": "W, b, data, ℒ",
+      "unknown": "R, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "b": "block size",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "R": "output rotation",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. R is block diagonal. Each block is b × b. b divides d. RᵀR = I.",
+      "constraint_lines": [
+        "W is frozen.",
+        "R is block diagonal.",
+        "Each block is b × b.",
+        "b divides d.",
+        "RᵀR = I."
+      ],
+      "objective": "This form uses independent blocks. Each block can use a skew-symmetric generator and a Cayley transform. Counts describe independent coordinates. Dense parameter storage can be larger.",
+      "check": "Test the Gram matrices of the columns before and after the rotation. They should agree up to roundoff.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Other adapters OFT ",
+      "reference": "https://arxiv.org/abs/2306.07280",
+      "implementation": "https://huggingface.co/docs/peft/main/en/package_reference/oft",
+      "software": "Hugging Face PEFT",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. This form uses independent blocks. Each block can use a skew-symmetric generator and a Cayley transform. Counts describe independent coordinates. Dense parameter storage can be larger.",
+      "calculation": "Compute independent rotations in parallel. Multiply each by its matching output slice.",
+      "citation": "Qiu et al. · Controlling Text-to-Image Diffusion by Orthogonal Finetuning",
+      "goals": [
+        "Model"
+      ],
+      "scope": "related",
+      "form_kind": "Other adapters",
+      "factor_target": null,
+      "common_order": 143,
+      "imposed_constraints": [
+        "Orthogonality"
+      ],
+      "algorithms": [
+        {
+          "id": "oft",
+          "name": "OFT · Independent Cayley rotations",
+          "reference": "https://arxiv.org/abs/2306.07280",
+          "citation": "Qiu et al. · Controlling Text-to-Image Diffusion by Orthogonal Finetuning",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/oft",
+              "detail": "Use OFTConfig to select the block size and whether blocks are shared."
+            }
+          ],
+          "kernels": [
+            "Small linear solves",
+            "Batched GEMM"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(db²) to generate the blocks and O(db) to rotate one output.",
+          "storage": "d(b − 1)/2 independent parameters. Dense block storage also includes redundant entries.",
+          "parallelism": "Compute independent rotations in parallel. Multiply each by its matching output slice.",
+          "gpu": "Batch block solves of the same size.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2023,
+          "kind": "Formulation",
+          "credit": "Qiu et al.",
+          "event": "OFT adapts weights through orthogonal maps.",
+          "source": "https://arxiv.org/abs/2306.07280"
+        }
+      ],
+      "adapter": {
+        "branch": "Other adapters",
+        "order": 17,
+        "trainable": [
+          "R"
+        ],
+        "parameters": "d(b − 1)/2"
+      }
+    },
+    {
+      "id": "boft",
+      "short": "BOFT",
+      "name": "Butterfly Orthogonal Fine-Tuning",
+      "family": "Learning",
+      "formula": "R = ∏ⱼ Rⱼ\nW′ = RW\nΔW = W′ − W",
+      "use": "Mix distant channels with a sequence of structured rotations.",
+      "known": "W, h, b, data, ℒ",
+      "unknown": "Rⱼ, R, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "h": "stage count",
+        "b": "block size",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "R": "combined rotation",
+        "ΔW": "weight change",
+        "W′": "adapted weights",
+        "Rⱼ": "stage rotation"
+      },
+      "constraints": "W is frozen. Each stage is orthogonal. Use b × b rotation blocks. Permute blocks between stages. RᵀR = I.",
+      "constraint_lines": [
+        "W is frozen.",
+        "Each stage is orthogonal.",
+        "Use b × b rotation blocks.",
+        "Permute blocks between stages.",
+        "RᵀR = I."
+      ],
+      "objective": "The h factors follow a butterfly mixing pattern. The count assumes independent blocks with no padding. Each stage rotates groups of channels in a different fixed ordering.",
+      "check": "Check norm preservation after each stage. Compare with the explicit product for a small input.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Other adapters BOFT butterfly orthogonal",
+      "reference": "https://arxiv.org/abs/2311.06243",
+      "implementation": "https://huggingface.co/docs/peft/main/en/package_reference/boft",
+      "software": "Hugging Face PEFT",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. The h factors follow a butterfly mixing pattern. The count assumes independent blocks with no padding. Each stage rotates groups of channels in a different fixed ordering. The index j runs over all h stages. The rightmost stage acts first.",
+      "calculation": "Apply the stages in order. Within a stage, rotate all channel groups concurrently.",
+      "citation": "Liu et al. · Parameter-Efficient Orthogonal Finetuning via Butterfly Factorization",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Other adapters",
+      "factor_target": "R · rotation",
+      "common_order": 144,
+      "imposed_constraints": [
+        "Orthogonality"
+      ],
+      "algorithms": [
+        {
+          "id": "boft",
+          "name": "BOFT · Butterfly of block rotations",
+          "reference": "https://arxiv.org/abs/2311.06243",
+          "citation": "Liu et al. · Parameter-Efficient Orthogonal Finetuning via Butterfly Factorization",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/boft",
+              "detail": "Set the butterfly factor count and block size in BOFTConfig."
+            }
+          ],
+          "kernels": [
+            "Batched GEMM",
+            "Permutation"
+          ],
+          "blas_levels": [
+            3
+          ],
+          "lapack": [],
+          "arithmetic": "O(hdb) per output after constructing the rotations.",
+          "storage": "hd(b − 1)/2 independent parameters. Dense block storage also includes redundant entries.",
+          "parallelism": "Apply the stages in order. Within a stage, rotate all channel groups concurrently.",
+          "gpu": "Minimize memory transfers when changing channel order.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2023,
+          "kind": "Formulation",
+          "credit": "Liu et al.",
+          "event": "BOFT combines orthogonal factors in a butterfly pattern.",
+          "source": "https://arxiv.org/abs/2311.06243"
+        }
+      ],
+      "adapter": {
+        "branch": "Other adapters",
+        "order": 18,
+        "trainable": [
+          "Rⱼ"
+        ],
+        "parameters": "hd(b − 1)/2"
+      },
+      "indices": {
+        "j": "stage, left to right from h to 1"
+      }
+    },
+    {
+      "id": "fourierft",
+      "short": "FourierFT",
+      "name": "Discrete Fourier Fine-Tuning",
+      "family": "Learning",
+      "formula": "ΔW = s Re(F* C G*)\nW′ = W + ΔW",
+      "use": "Learn a few spectral coefficients to produce a dense weight change.",
+      "known": "W, s, F, G, Ω, h, data, ℒ",
+      "unknown": "C, ΔW, W′",
+      "roles": {
+        "W": "base · d rows × k columns",
+        "s": "fixed scale",
+        "F": "output Fourier matrix",
+        "G": "input Fourier matrix",
+        "Ω": "frequency locations",
+        "h": "frequency count",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "C": "spectral coefficients",
+        "ΔW": "weight change",
+        "W′": "adapted weights"
+      },
+      "constraints": "W is frozen. C is d × k. C is real. C vanishes outside Ω. Ω contains h frequencies.",
+      "constraint_lines": [
+        "W is frozen.",
+        "C is d × k.",
+        "C is real.",
+        "C vanishes outside Ω.",
+        "Ω contains h frequencies."
+      ],
+      "objective": "The stars denote conjugate transposes of unitary Fourier matrices. Re takes the real part. The scale absorbs the transform normalization. Sparse frequency support need not imply a small matrix rank.",
+      "check": "Use identical frequency indices across checkpoints. Check the real part and normalization of the inverse transform.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Other adapters FourierFT fourier ft",
+      "reference": "https://arxiv.org/abs/2405.03003",
+      "implementation": "https://huggingface.co/docs/peft/main/en/package_reference/fourierft",
+      "software": "Hugging Face PEFT",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Parameter counts cover one adapted weight unless sharing is specified. Fixed scales are absorbed into the factors when omitted.",
+      "loss": "ℒ(W′) on data",
+      "symbols": "The weight has d output rows and k input columns. The stars denote conjugate transposes of unitary Fourier matrices. Re takes the real part. The scale absorbs the transform normalization. Sparse frequency support need not imply a small matrix rank.",
+      "calculation": "Scatter coefficients at the selected frequencies. Transform rows and columns, then take the real part.",
+      "citation": "Gao et al. · Parameter-Efficient Fine-Tuning with Discrete Fourier Transform",
+      "goals": [
+        "Model"
+      ],
+      "scope": "related",
+      "form_kind": "Other adapters",
+      "factor_target": null,
+      "common_order": 145,
+      "imposed_constraints": [
+        "Fixed support",
+        "Sparsity"
+      ],
+      "algorithms": [
+        {
+          "id": "fourierft",
+          "name": "FourierFT · Synthesize weights by a two-dimensional inverse FFT",
+          "reference": "https://arxiv.org/abs/2405.03003",
+          "citation": "Gao et al. · Parameter-Efficient Fine-Tuning with Discrete Fourier Transform",
+          "implementations": [
+            {
+              "name": "Hugging Face PEFT",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/fourierft",
+              "detail": "Select the number of frequencies and the random location seed in FourierFTConfig."
+            }
+          ],
+          "kernels": [
+            "Scatter",
+            "Inverse FFT",
+            "Real projection"
+          ],
+          "blas_levels": [],
+          "lapack": [],
+          "arithmetic": "O(dk log(dk)) per reconstruction.",
+          "storage": "h trainable scalars per adapted matrix.",
+          "parallelism": "Scatter coefficients at the selected frequencies. Transform rows and columns, then take the real part.",
+          "gpu": "Batch identical shapes and reuse FFT plans.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2024,
+          "kind": "Formulation",
+          "credit": "Gao et al.",
+          "event": "FourierFT parameterizes the update in the frequency domain.",
+          "source": "https://arxiv.org/abs/2405.03003"
+        }
+      ],
+      "adapter": {
+        "branch": "Other adapters",
+        "order": 19,
+        "trainable": [
+          "C"
+        ],
+        "parameters": "h"
+      }
+    },
+    {
+      "id": "compacter",
+      "short": "COMPACTER",
+      "name": "Low-Rank Hypercomplex Adapter Layers",
+      "family": "Learning",
+      "formula": "W = ∑ⱼ Cⱼ ⊗ (BⱼAⱼ)",
+      "use": "Build one projection inside a bottleneck adapter from shared blocks and local rank-one terms.",
+      "known": "n, d, k, data, ℒ",
+      "unknown": "Cⱼ, Bⱼ, Aⱼ, W",
+      "roles": {
+        "n": "term count",
+        "d": "output dimension",
+        "k": "input dimension",
+        "data": "training samples",
+        "ℒ": "task loss",
+        "Cⱼ": "shared block rule",
+        "Bⱼ": "output vector",
+        "Aⱼ": "input row",
+        "W": "adapter projection"
+      },
+      "constraints": "Freeze the pretrained model. n divides d. n divides k. Cⱼ is n × n. Share Cⱼ across layers. Bⱼ is d/n × 1. Aⱼ is 1 × k/n.",
+      "constraint_lines": [
+        "Freeze the pretrained model.",
+        "n divides d.",
+        "n divides k.",
+        "Cⱼ is n × n.",
+        "Share Cⱼ across layers.",
+        "Bⱼ is d/n × 1.",
+        "Aⱼ is 1 × k/n."
+      ],
+      "objective": "This W is one new adapter projection. Each Kronecker product repeats a rank-one block with learned coefficients. The adapter has down and up projections with a nonlinearity between them. Counts exclude biases.",
+      "check": "Sum all local outer products with their Kronecker coefficients. Count the shared rules once for the whole model.",
+      "task": "Model training",
+      "keywords": "LoRA family adapter parameter efficient fine tuning PEFT LLM Other adapters COMPACTER hypercomplex bottleneck",
+      "reference": "https://arxiv.org/abs/2106.04647",
+      "implementation": "https://github.com/rabeehk/compacter",
+      "software": "compacter",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Each block rule is dense and shared. The local outer product has rank at most one.",
+      "loss": "ℒ(W) on data",
+      "symbols": "The weight has d output rows and k input columns. This W is one new adapter projection. Each Kronecker product repeats a rank-one block with learned coefficients. The adapter has down and up projections with a nonlinearity between them. Counts exclude biases.",
+      "calculation": "Build the local rank-one blocks independently. Mix them with the shared rules and sum over terms.",
+      "citation": "Karimi Mahabadi, Henderson & Ruder · Compacter",
+      "goals": [
+        "Model",
+        "Factorize"
+      ],
+      "scope": "tensor",
+      "form_kind": "Other adapters",
+      "factor_target": "W · adapter projection",
+      "common_order": 146,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "id": "compacter",
+          "name": "COMPACTER · Sum Kronecker products",
+          "reference": "https://arxiv.org/abs/2106.04647",
+          "citation": "Karimi Mahabadi, Henderson & Ruder · Compacter",
+          "implementations": [
+            {
+              "name": "compacter",
+              "url": "https://github.com/rabeehk/compacter",
+              "detail": "Reference implementation of the hypercomplex adapter."
+            },
+            {
+              "name": "AdapterHub",
+              "url": "https://docs.adapterhub.ml/methods.html#compacter",
+              "detail": "Use CompacterConfig or CompacterPlusPlusConfig."
+            }
+          ],
+          "kernels": [
+            "Outer product",
+            "Kronecker expansion",
+            "Reduction"
+          ],
+          "blas_levels": [
+            2
+          ],
+          "lapack": [],
+          "arithmetic": "Explicit construction of a d by k projection costs O(ndk).",
+          "storage": "d + k local parameters per projection and n³ parameters shared by all projections.",
+          "parallelism": "Build the local rank-one blocks independently. Mix them with the shared rules and sum over terms.",
+          "gpu": "Use batched contractions or merge once when the trained coefficients are frozen.",
+          "communication": "Synchronize gradients of the trained parameters. Keep frozen weights local."
+        }
+      ],
+      "history": [
+        {
+          "year": 2021,
+          "kind": "Formulation",
+          "credit": "Karimi Mahabadi, Henderson & Ruder",
+          "event": "COMPACTER combines shared Kronecker rules with rank-one factors.",
+          "source": "https://arxiv.org/abs/2106.04647"
+        }
+      ],
+      "adapter": {
+        "branch": "Other adapters",
+        "order": 20,
+        "trainable": [
+          "Cⱼ",
+          "Bⱼ",
+          "Aⱼ"
+        ],
+        "parameters": "d + k per projection, plus n³ shared"
+      },
+      "indices": {
+        "j": "term from 1 to n"
+      },
+      "dx": {
+        "formula": "W = ∑ⱼ Cⱼ ⊗ (DⱼXⱼ)",
+        "known": "n, d, k, data, ℒ",
+        "unknown": "Cⱼ, Dⱼ, Xⱼ, W",
+        "loss": "ℒ(W) on data",
+        "constraints": "Freeze the pretrained model. n divides d. n divides k. Cⱼ is n × n. Share Cⱼ across layers. Dⱼ is d/n × 1. Xⱼ is 1 × k/n.",
+        "symbols": "The weight has d output rows and k input columns. This W is one new adapter projection. Each Kronecker product repeats a rank-one block with learned coefficients. The adapter has down and up projections with a nonlinearity between them. Counts exclude biases.",
+        "roles": {
+          "n": "term count",
+          "d": "output dimension",
+          "k": "input dimension",
+          "data": "training samples",
+          "ℒ": "task loss",
+          "Cⱼ": "shared block rule",
+          "Dⱼ": "output vector",
+          "Xⱼ": "input row",
+          "W": "adapter projection"
+        },
+        "constraint_lines": [
+          "Freeze the pretrained model.",
+          "n divides d.",
+          "n divides k.",
+          "Cⱼ is n × n.",
+          "Share Cⱼ across layers.",
+          "Dⱼ is d/n × 1.",
+          "Xⱼ is 1 × k/n."
+        ],
+        "objective": "This W is one new adapter projection. Each Kronecker product repeats a rank-one block with learned coefficients. The adapter has down and up projections with a nonlinearity between them. Counts exclude biases.",
+        "calculation": "Build the local rank-one blocks independently. Mix them with the shared rules and sum over terms.",
+        "assumptions": "Each block rule is dense and shared. The local outer product has rank at most one.",
+        "adapter": {
+          "branch": "Other adapters",
+          "order": 20,
+          "trainable": [
+            "Cⱼ",
+            "Dⱼ",
+            "Xⱼ"
+          ],
+          "parameters": "d + k per projection, plus n³ shared"
+        },
+        "check": "Sum all local outer products with their Kronecker coefficients. Count the shared rules once for the whole model."
+      }
     },
     {
       "id": "pca",
