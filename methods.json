@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "2.2",
   "methods": [
     {
       "id": "nmf",
@@ -211,7 +211,23 @@
           ]
         }
       ],
-      "original_order": 3
+      "original_order": 3,
+      "history": [
+        {
+          "year": 1994,
+          "kind": "Publication",
+          "credit": "Paatero & Tapper",
+          "event": "Positive matrix factorization with nonnegative factors.",
+          "source": "https://onlinelibrary.wiley.com/doi/pdf/10.1002/env.3170050203"
+        },
+        {
+          "year": 1999,
+          "kind": "Variant",
+          "credit": "Lee & Seung",
+          "event": "Parts-based learning popularizes NMF.",
+          "source": "https://www.nature.com/articles/44565"
+        }
+      ]
     },
     {
       "id": "dictionary-learning",
@@ -279,7 +295,7 @@
       "scope": "matrix",
       "form_kind": "Constrained factorization",
       "factor_target": "Data matrix",
-      "common_order": 14,
+      "common_order": 15,
       "imposed_constraints": [
         "Sparsity"
       ],
@@ -321,7 +337,16 @@
           ]
         }
       ],
-      "original_order": 4
+      "original_order": 4,
+      "history": [
+        {
+          "year": 1996,
+          "kind": "Publication",
+          "credit": "Olshausen & Field",
+          "event": "A learned dictionary and sparse codes for natural images.",
+          "source": "https://www.nature.com/articles/381607a0"
+        }
+      ]
     },
     {
       "id": "sparse-pca",
@@ -394,7 +419,7 @@
       "scope": "matrix",
       "form_kind": "Low-rank factorization",
       "factor_target": "Centered data",
-      "common_order": 13,
+      "common_order": 14,
       "imposed_constraints": [
         "Sparsity",
         "Rank limit"
@@ -428,7 +453,16 @@
           ]
         }
       ],
-      "original_order": 5
+      "original_order": 5,
+      "history": [
+        {
+          "year": 2003,
+          "kind": "Variant",
+          "credit": "Jolliffe, Trendafilov & Uddin",
+          "event": "SCoTLASS constrains principal component loadings.",
+          "source": "https://www.tandfonline.com/doi/abs/10.1198/1061860032148"
+        }
+      ]
     },
     {
       "id": "plsi",
@@ -504,7 +538,7 @@
       "form_kind": "Probabilistic factorization",
       "factor_target": "Word frequencies",
       "calculation": "The estimated distribution in document j is the corresponding column of WH.",
-      "common_order": 71,
+      "common_order": 72,
       "imposed_constraints": [
         "Nonnegativity",
         "Rank limit",
@@ -537,7 +571,16 @@
           ]
         }
       ],
-      "original_order": 2
+      "original_order": 2,
+      "history": [
+        {
+          "year": 1999,
+          "kind": "Formulation",
+          "credit": "Hofmann",
+          "event": "Probabilistic latent semantic indexing.",
+          "source": "https://doi.org/10.1145/312624.312649"
+        }
+      ]
     },
     {
       "id": "compressed-sensing",
@@ -651,6 +694,22 @@
             }
           ]
         }
+      ],
+      "history": [
+        {
+          "year": 2004,
+          "kind": "Publication",
+          "credit": "Candès, Romberg & Tao",
+          "event": "Recovery from incomplete Fourier measurements.",
+          "source": "https://arxiv.org/abs/math/0409186"
+        },
+        {
+          "year": 2006,
+          "kind": "Formulation",
+          "credit": "Donoho",
+          "event": "Compressed sensing as a general sampling framework.",
+          "source": "https://www.itsoc.org/publications/papers/compressed-sensing"
+        }
       ]
     },
     {
@@ -719,7 +778,7 @@
       "scope": "related",
       "form_kind": "Sparse recovery",
       "factor_target": null,
-      "common_order": 15,
+      "common_order": 16,
       "imposed_constraints": [
         "Sparsity",
         "Joint row sparsity"
@@ -758,7 +817,16 @@
           ]
         }
       ],
-      "original_order": 9
+      "original_order": 9,
+      "history": [
+        {
+          "year": 2005,
+          "kind": "Publication",
+          "credit": "Cotter, Rao, Engan & Kreutz-Delgado",
+          "event": "Joint sparse solutions for multiple measurement vectors.",
+          "source": "https://dblp.org/rec/journals/tsp/CotterREK05.html"
+        }
+      ]
     },
     {
       "id": "mcs",
@@ -829,7 +897,7 @@
       "scope": "related",
       "form_kind": "Matrix recovery",
       "factor_target": null,
-      "common_order": 16,
+      "common_order": 17,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -862,7 +930,16 @@
           ]
         }
       ],
-      "original_order": 19
+      "original_order": 19,
+      "history": [
+        {
+          "year": 2007,
+          "kind": "Publication",
+          "credit": "Recht, Fazel & Parrilo",
+          "event": "Low-rank recovery from linear measurements.",
+          "source": "https://arxiv.org/abs/0706.4138"
+        }
+      ]
     },
     {
       "id": "rpca",
@@ -946,7 +1023,16 @@
           ]
         }
       ],
-      "original_order": 22
+      "original_order": 22,
+      "history": [
+        {
+          "year": 2009,
+          "kind": "Publication",
+          "credit": "Candès, Li, Ma & Wright",
+          "event": "Low-rank plus sparse recovery by principal component pursuit.",
+          "source": "https://arxiv.org/abs/0912.3599"
+        }
+      ]
     },
     {
       "id": "matrix-completion",
@@ -1053,7 +1139,16 @@
           ]
         }
       ],
-      "original_order": 23
+      "original_order": 23,
+      "history": [
+        {
+          "year": 2008,
+          "kind": "Publication",
+          "credit": "Candès & Recht",
+          "event": "Exact completion using nuclear norm minimization.",
+          "source": "https://arxiv.org/abs/0805.4471"
+        }
+      ]
     },
     {
       "id": "spcp",
@@ -1099,7 +1194,7 @@
       "scope": "related",
       "form_kind": "Additive decomposition",
       "factor_target": null,
-      "common_order": 58,
+      "common_order": 59,
       "imposed_constraints": [
         "Low rank",
         "Sparsity"
@@ -1133,7 +1228,16 @@
           ]
         }
       ],
-      "original_order": 24
+      "original_order": 24,
+      "history": [
+        {
+          "year": 2010,
+          "kind": "Variant",
+          "credit": "Zhou, Li, Wright, Candès & Ma",
+          "event": "Principal component pursuit with dense noise.",
+          "source": "https://arxiv.org/abs/1001.2363"
+        }
+      ]
     },
     {
       "id": "kmeans",
@@ -1203,7 +1307,7 @@
       "scope": "matrix",
       "form_kind": "Assignment factorization",
       "factor_target": "Sample matrix",
-      "common_order": 11,
+      "common_order": 12,
       "imposed_constraints": [
         "Binary factors"
       ],
@@ -1241,7 +1345,23 @@
           ]
         }
       ],
-      "original_order": 6
+      "original_order": 6,
+      "history": [
+        {
+          "year": 1957,
+          "kind": "Early work",
+          "credit": "Lloyd",
+          "event": "Least-squares quantization presented before its 1982 publication.",
+          "source": "https://www.cs.cmu.edu/~bhiksha/courses/mlsp.fall2010/class14/lloyd.pdf#page=1"
+        },
+        {
+          "year": 1967,
+          "kind": "Formulation",
+          "credit": "MacQueen",
+          "event": "Introduces the name k-means.",
+          "source": "https://ndlsearch.ndl.go.jp/en/books/R100000136-I1570854174938309120"
+        }
+      ]
     },
     {
       "id": "kmedians",
@@ -1303,7 +1423,7 @@
       "scope": "matrix",
       "form_kind": "Assignment factorization",
       "factor_target": "Sample matrix",
-      "common_order": 62,
+      "common_order": 63,
       "imposed_constraints": [
         "Binary factors"
       ],
@@ -1334,7 +1454,16 @@
           ]
         }
       ],
-      "original_order": 7
+      "original_order": 7,
+      "history": [
+        {
+          "year": 1996,
+          "kind": "Variant",
+          "credit": "Bradley, Mangasarian & Street",
+          "event": "A finite k-median algorithm using linear programs.",
+          "source": "https://proceedings.neurips.cc/paper/1996/hash/f4573fc71c731d5c362f0d7860945b88-Abstract.html"
+        }
+      ]
     },
     {
       "id": "subspace-clustering",
@@ -1391,7 +1520,7 @@
       "scope": "related",
       "form_kind": "Self-representation",
       "factor_target": null,
-      "common_order": 64,
+      "common_order": 65,
       "imposed_constraints": [
         "Sparsity",
         "Zero diagonal"
@@ -1425,7 +1554,16 @@
           ]
         }
       ],
-      "original_order": 8
+      "original_order": 8,
+      "history": [
+        {
+          "year": 2009,
+          "kind": "Variant",
+          "credit": "Elhamifar & Vidal",
+          "event": "Sparse self-representation for subspace clustering.",
+          "source": "https://doi.org/10.1109/CVPR.2009.5206547"
+        }
+      ]
     },
     {
       "id": "bss-ica",
@@ -1494,7 +1632,7 @@
       "scope": "matrix",
       "form_kind": "Source separation",
       "factor_target": "Mixture matrix",
-      "common_order": 12,
+      "common_order": 13,
       "imposed_constraints": [
         "Independence"
       ],
@@ -1529,7 +1667,16 @@
           ]
         }
       ],
-      "original_order": 10
+      "original_order": 10,
+      "history": [
+        {
+          "year": 1994,
+          "kind": "Formulation",
+          "credit": "Comon",
+          "event": "Independent component analysis as a statistical framework.",
+          "source": "https://www.sciencedirect.com/science/article/pii/0165168494900299"
+        }
+      ]
     },
     {
       "id": "recommender",
@@ -1593,7 +1740,7 @@
       "scope": "matrix",
       "form_kind": "Observed-entry fit",
       "factor_target": "Ratings matrix",
-      "common_order": 19,
+      "common_order": 20,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -1656,7 +1803,16 @@
           ]
         }
       ],
-      "original_order": 11
+      "original_order": 11,
+      "history": [
+        {
+          "year": 2004,
+          "kind": "Variant",
+          "credit": "Srebro, Rennie & Jaakkola",
+          "event": "Maximum-margin matrix factorization for collaborative filtering.",
+          "source": "https://proceedings.neurips.cc/paper_files/paper/2004/hash/e0688d13958a19e087e123148555e4b4-Abstract.html"
+        }
+      ]
     },
     {
       "id": "lora",
@@ -1706,7 +1862,7 @@
       "scope": "related",
       "form_kind": "Factored update",
       "factor_target": null,
-      "common_order": 17,
+      "common_order": 18,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -1743,7 +1899,16 @@
           ]
         }
       ],
-      "original_order": 12
+      "original_order": 12,
+      "history": [
+        {
+          "year": 2021,
+          "kind": "Formulation",
+          "credit": "Hu et al.",
+          "event": "Low-rank updates for adapting language models.",
+          "source": "https://arxiv.org/abs/2106.09685"
+        }
+      ]
     },
     {
       "id": "autoencoders",
@@ -1803,7 +1968,7 @@
       "scope": "related",
       "form_kind": "Function composition",
       "factor_target": null,
-      "common_order": 69,
+      "common_order": 70,
       "imposed_constraints": [
         "Bottleneck dimension"
       ],
@@ -1836,7 +2001,16 @@
           ]
         }
       ],
-      "original_order": 13
+      "original_order": 13,
+      "history": [
+        {
+          "year": 1988,
+          "kind": "Publication",
+          "credit": "Bourlard & Kamp",
+          "event": "Relates linear auto-association to the singular value decomposition.",
+          "source": "https://pubmed.ncbi.nlm.nih.gov/3196773/"
+        }
+      ]
     },
     {
       "id": "nonconvex",
@@ -1880,7 +2054,7 @@
       "scope": "related",
       "form_kind": "Factored optimization",
       "factor_target": null,
-      "common_order": 70,
+      "common_order": 71,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -1913,7 +2087,16 @@
           ]
         }
       ],
-      "original_order": 14
+      "original_order": 14,
+      "history": [
+        {
+          "year": 2003,
+          "kind": "Variant",
+          "credit": "Burer & Monteiro",
+          "event": "Low-rank factors for semidefinite optimization.",
+          "source": "https://sburer.github.io/papers/007-lowrank.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "tensor",
@@ -1982,7 +2165,7 @@
       "scope": "tensor",
       "form_kind": "Tensor factorization",
       "factor_target": "Input tensor",
-      "common_order": 20,
+      "common_order": 21,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -2026,7 +2209,16 @@
       "original_order": 15,
       "indices": {
         "j": "component index"
-      }
+      },
+      "history": [
+        {
+          "year": 1927,
+          "kind": "Early work",
+          "credit": "Hitchcock",
+          "event": "Represents a tensor as a sum of rank-one terms.",
+          "source": "https://www.cs.cmu.edu/~christos/courses/826-resources/PAPERS%2BBOOK/Kolda-Bader-SAND2007-6702.pdf#page=19"
+        }
+      ]
     },
     {
       "id": "graph-matching",
@@ -2100,7 +2292,7 @@
       "scope": "related",
       "form_kind": "Graph alignment",
       "factor_target": null,
-      "common_order": 65,
+      "common_order": 66,
       "imposed_constraints": [
         "Binary factors",
         "Permutation"
@@ -2134,7 +2326,16 @@
           ]
         }
       ],
-      "original_order": 16
+      "original_order": 16,
+      "history": [
+        {
+          "year": 1988,
+          "kind": "Variant",
+          "credit": "Umeyama",
+          "event": "Eigendecomposition for matching weighted graphs.",
+          "source": "https://ieeexplore.ieee.org/document/6778/"
+        }
+      ]
     },
     {
       "id": "gen-mf",
@@ -2198,7 +2399,7 @@
       "scope": "matrix",
       "form_kind": "Weighted fit",
       "factor_target": "Observed entries",
-      "common_order": 66,
+      "common_order": 67,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -2235,7 +2436,16 @@
           ]
         }
       ],
-      "original_order": 17
+      "original_order": 17,
+      "history": [
+        {
+          "year": 2003,
+          "kind": "Publication",
+          "credit": "Srebro & Jaakkola",
+          "event": "Low-rank approximation with entrywise weights.",
+          "source": "https://home.ttic.edu/~nati/Publications/SrebroJaakkolaICML03.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "archetypal",
@@ -2307,7 +2517,7 @@
       "scope": "matrix",
       "form_kind": "Constrained factorization",
       "factor_target": "Data matrix",
-      "common_order": 67,
+      "common_order": 68,
       "imposed_constraints": [
         "Nonnegativity",
         "Rank limit",
@@ -2341,7 +2551,16 @@
           ]
         }
       ],
-      "original_order": 18
+      "original_order": 18,
+      "history": [
+        {
+          "year": 1994,
+          "kind": "Formulation",
+          "credit": "Cutler & Breiman",
+          "event": "Convex combinations of extreme observations.",
+          "source": "https://www.stat.cmu.edu/technometrics/90-00/vol-36-04/v3604338.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "kernel",
@@ -2407,7 +2626,7 @@
       "scope": "matrix",
       "form_kind": "Low-rank factorization",
       "factor_target": "Kernel matrix",
-      "common_order": 29,
+      "common_order": 30,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -2544,7 +2763,23 @@
           ]
         }
       ],
-      "original_order": 20
+      "original_order": 20,
+      "history": [
+        {
+          "year": 1909,
+          "kind": "Early work",
+          "credit": "Mercer",
+          "event": "Expansion of positive kernels in eigenfunctions.",
+          "source": "https://ndlsearch.ndl.go.jp/en/books/R100000136-I1571980076149728128"
+        },
+        {
+          "year": 2000,
+          "kind": "Variant",
+          "credit": "Williams & Seeger",
+          "event": "Nyström approximation for kernel machines.",
+          "source": "https://dblp.org/rec/conf/nips/WilliamsS00.html"
+        }
+      ]
     },
     {
       "id": "self-attention",
@@ -2597,7 +2832,7 @@
       "scope": "related",
       "form_kind": "Bilinear scores",
       "factor_target": null,
-      "common_order": 18,
+      "common_order": 19,
       "imposed_constraints": [
         "Rank limit",
         "Simplex",
@@ -2631,7 +2866,924 @@
           ]
         }
       ],
-      "original_order": 21
+      "original_order": 21,
+      "history": [
+        {
+          "year": 2017,
+          "kind": "Variant",
+          "credit": "Vaswani et al.",
+          "event": "Scaled dot-product self-attention in the Transformer.",
+          "source": "https://arxiv.org/abs/1706.03762"
+        }
+      ]
+    },
+    {
+      "id": "fft",
+      "short": "Fourier matrix (FFT)",
+      "name": "Fourier matrix factorization · Fast Fourier Transform",
+      "family": "Structured",
+      "formula": "Fₙ = (∏ⱼ Bⱼ) P\ny = Fₙx",
+      "known": "n, Fₙ, x",
+      "unknown": "P, Bⱼ, y",
+      "roles": {
+        "n": "signal length",
+        "Fₙ": "Fourier matrix rule",
+        "x": "input signal",
+        "P": "input permutation",
+        "Bⱼ": "butterfly stage",
+        "y": "Fourier coefficients"
+      },
+      "loss": "‖y − Fₙx‖₂",
+      "constraint_lines": [
+        "n is a power of two.",
+        "P reverses index bits.",
+        "Bⱼ has two nonzeros per row.",
+        "Each Bⱼ is n × n.",
+        "Use negative phase.",
+        "No forward scaling."
+      ],
+      "constraints": "n is a power of two. P reverses index bits. Bⱼ has two nonzeros per row. Each Bⱼ is n × n. Use negative phase. No forward scaling.",
+      "symbols": "The rule Fₙ[k,ℓ] = exp(−2πi kℓ/n) fixes every entry, with i² = −1 and indices from 0 to n − 1. P reorders the samples. Bⱼ combines pairs in groups of length 2ʲ. A butterfly replaces a pair (a, b) with (a + wb, a − wb), where w is a complex phase of unit magnitude.",
+      "calculation": "Apply P first. Apply B₁ next, then B₂ and so on through stage log₂ n. This reads the matrix product from right to left. The result is y.",
+      "objective": "Apply the discrete Fourier transform exactly using sparse factors. The equation shows radix-2 Cooley–Tukey. Good–Thomas and Bluestein use different decompositions for other lengths.",
+      "indices": {
+        "j": "stage, log₂ n down to 1"
+      },
+      "dx": {
+        "formula": "Fₙ = DX\nD = ∏ⱼ Bⱼ\ny = D(Xx)",
+        "known": "n, Fₙ, x",
+        "unknown": "X, Bⱼ, D, y",
+        "roles": {
+          "n": "signal length",
+          "Fₙ": "Fourier matrix rule",
+          "x": "input signal",
+          "X": "input permutation",
+          "Bⱼ": "butterfly stage",
+          "D": "stage product",
+          "y": "Fourier coefficients"
+        },
+        "loss": "‖y − Fₙx‖₂",
+        "constraint_lines": [
+          "n is a power of two.",
+          "X reverses index bits.",
+          "Bⱼ has two nonzeros per row.",
+          "Each Bⱼ is n × n.",
+          "Use negative phase.",
+          "No forward scaling."
+        ],
+        "constraints": "n is a power of two. X reverses index bits. Bⱼ has two nonzeros per row. Each Bⱼ is n × n. Use negative phase. No forward scaling.",
+        "symbols": "The rule Fₙ[k,ℓ] = exp(−2πi kℓ/n) fixes every entry, with i² = −1 and indices from 0 to n − 1. X reorders the samples. Bⱼ combines pairs in groups of length 2ʲ. D groups all butterfly stages. X plays the role of P. A butterfly replaces a pair (a, b) with (a + wb, a − wb), where w is a complex phase of unit magnitude.",
+        "calculation": "Apply X first. Apply B₁ next, then B₂ and so on through stage log₂ n. This reads the matrix product from right to left. The result is y.",
+        "objective": "Apply the discrete Fourier transform exactly using sparse factors. The equation shows radix-2 Cooley–Tukey. Good–Thomas and Bluestein use different decompositions for other lengths."
+      },
+      "use": "Compute a signal’s Fourier coefficients without storing the dense Fourier matrix.",
+      "task": "Fast operators",
+      "keywords": "fast fourier transform matrix factorization discrete Fourier transform DFT FFT butterfly radix 2 mixed radix bit reversal twiddle factors sparse signal processing spectral convolution Cooley Tukey Good Thomas chirp Bluestein",
+      "reference": "https://research.ibm.com/publications/an-algorithm-for-the-machine-calculation-of-complex-fourier-series",
+      "citation": "James W. Cooley, John W. Tukey · An Algorithm for the Machine Calculation of Complex Fourier Series (1965)",
+      "implementation": "https://www.fftw.org/doc/Introduction.html",
+      "software": "FFTW",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "The radix-2 diagram uses powers of two. Other FFT algorithms also handle composite or prime lengths. The product is exact in exact arithmetic.",
+      "check": "For a small test, compare the stage product with the dense Fourier matrix. Check sign, scaling and ordering. The unnormalized forward transform multiplies the Euclidean norm by √n.",
+      "goals": [
+        "Factorize",
+        "Accelerate application"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact sparse product",
+      "factor_target": "Fourier matrix",
+      "common_order": 11,
+      "imposed_constraints": [
+        "Sparsity",
+        "Permutation"
+      ],
+      "algorithms": [
+        {
+          "name": "Cooley–Tukey · radix 2 and mixed radix",
+          "id": "cooley-tukey",
+          "blas_levels": [],
+          "kernels": [
+            "Permutations",
+            "Butterfly sums and differences",
+            "Complex phase multiplications"
+          ],
+          "lapack": [],
+          "arithmetic": "For n a power of two, each of log₂ n stages uses n/2 butterflies. This gives O(n log n) work per vector.",
+          "storage": "O(n) including data and a table of phases. There is no need to store the dense Fourier matrix.",
+          "parallelism": "Each pair in one stage is independent. A later stage consumes pairs of earlier outputs.",
+          "gpu": "Combine small stages in shared memory and batch independent signals.",
+          "communication": "Partitioning across devices can require global rearrangements between sets of stages.",
+          "citation": "James W. Cooley, John W. Tukey · An Algorithm for the Machine Calculation of Complex Fourier Series (1965)",
+          "reference": "https://research.ibm.com/publications/an-algorithm-for-the-machine-calculation-of-complex-fourier-series",
+          "implementations": [
+            {
+              "name": "FFTW",
+              "url": "https://www.fftw.org/doc/Introduction.html",
+              "detail": "The planner can choose Cooley–Tukey decompositions and fuse short transforms. A specific plan may use several radices."
+            },
+            {
+              "name": "RustFFT · MixedRadix",
+              "url": "https://docs.rs/rustfft/latest/rustfft/algorithm/struct.MixedRadix.html",
+              "detail": "Compose two shorter transforms for a composite length. Both inner transforms can have their own plans."
+            }
+          ]
+        },
+        {
+          "name": "Good–Thomas · prime-factor FFT",
+          "id": "good-thomas",
+          "blas_levels": [],
+          "kernels": [
+            "Chinese remainder permutations",
+            "Short Fourier transforms"
+          ],
+          "lapack": [],
+          "arithmetic": "For coprime lengths a and b with n = ab, compute b transforms of length a and a transforms of length b. No phase correction is needed between axes.",
+          "storage": "O(n) for a reordered array and index maps, plus the subtransform workspace.",
+          "parallelism": "Transform the independent rows first and the independent columns second.",
+          "gpu": "Compare permutation traffic with the phase multiplications saved at a coprime split.",
+          "communication": "A change of data layout connects the two batches of transforms.",
+          "citation": "I. J. Good · The Interaction Algorithm and Practical Fourier Analysis (1958)",
+          "reference": "https://doi.org/10.1111/j.2517-6161.1958.tb00300.x",
+          "implementations": [
+            {
+              "name": "RustFFT · GoodThomasAlgorithm",
+              "url": "https://docs.rs/rustfft/latest/rustfft/algorithm/struct.GoodThomasAlgorithm.html",
+              "detail": "Use two coprime transform lengths, for example 3 and 5 for n = 15."
+            },
+            {
+              "name": "FFTW",
+              "url": "https://www.fftw.org/doc/Introduction.html",
+              "detail": "The planner can use the prime factor algorithm for suitable sizes."
+            }
+          ]
+        },
+        {
+          "name": "Bluestein · chirp convolution",
+          "id": "bluestein",
+          "blas_levels": [],
+          "kernels": [
+            "Diagonal chirp products",
+            "Zero padding",
+            "FFT convolution"
+          ],
+          "lapack": [],
+          "arithmetic": "Pad the convolution to length m ≥ 2n − 1. Choosing a nearby power of two gives O(n log n) work, including for prime n.",
+          "storage": "O(m) padded workspace. Reuse the transformed chirp across inputs of the same size.",
+          "parallelism": "Chirp multiplications and frequency-domain products are pointwise.",
+          "gpu": "Batch the padded transforms when many signals share a length.",
+          "communication": "Padded forward and inverse transforms dominate data movement.",
+          "citation": "Leo I. Bluestein · A Linear Filtering Approach to the Computation of Discrete Fourier Transform (1970)",
+          "reference": "https://doi.org/10.1109/TAU.1970.1162132",
+          "implementations": [
+            {
+              "name": "RustFFT · BluesteinsAlgorithm",
+              "url": "https://docs.rs/rustfft/latest/rustfft/algorithm/struct.BluesteinsAlgorithm.html",
+              "detail": "Choose the inner transform length at least 2n − 1."
+            },
+            {
+              "name": "SciPy · fft",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.fft.fft.html",
+              "detail": "SciPy can use Bluestein for poorly factorizable lengths. The library chooses the algorithm."
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "citation": "I. J. Good · The Interaction Algorithm and Practical Fourier Analysis (1958)",
+          "reference": "https://doi.org/10.1111/j.2517-6161.1958.tb00300.x"
+        },
+        {
+          "citation": "Leo I. Bluestein · A Linear Filtering Approach to the Computation of Discrete Fourier Transform (1970)",
+          "reference": "https://doi.org/10.1109/TAU.1970.1162132"
+        },
+        {
+          "citation": "MIT 6.300 · Signal Processing, FFT as a Matrix Factorization",
+          "reference": "https://sigproc.mit.edu/_static/spring26/recitations/Fast_Fourier_Transform-handout.pdf#page=19"
+        }
+      ],
+      "fast_product": {
+        "branch": "Exact transforms",
+        "order": 1
+      },
+      "history": [
+        {
+          "year": 1805,
+          "kind": "Early work",
+          "credit": "Gauss",
+          "event": "Approximate manuscript date for a fast trigonometric interpolation algorithm.",
+          "source": "https://faculty.washington.edu/seattle/physics541/%202010-Fourier-transforms/history-3.pdf#page=2"
+        },
+        {
+          "year": 1965,
+          "kind": "Formulation",
+          "credit": "Cooley & Tukey",
+          "event": "Modern publication of a factored discrete Fourier transform.",
+          "source": "https://research.ibm.com/publications/an-algorithm-for-the-machine-calculation-of-complex-fourier-series"
+        }
+      ]
+    },
+    {
+      "id": "fwht",
+      "short": "Walsh–Hadamard (FWHT)",
+      "name": "Fast Walsh–Hadamard transform",
+      "family": "Structured",
+      "known": "n, H, x",
+      "unknown": "Bⱼ, y",
+      "formula": "H = (∏ⱼ Bⱼ)/√n\ny = Hx",
+      "roles": {
+        "n": "input length",
+        "H": "Hadamard matrix rule",
+        "x": "input vector",
+        "Bⱼ": "pairwise mixing stage",
+        "y": "transform coefficients"
+      },
+      "constraints": "n is a power of two. Each Bⱼ is n × n. Each row has two nonzeros. (a, b) becomes (a + b, a − b).",
+      "constraint_lines": [
+        "n is a power of two.",
+        "Each Bⱼ is n × n.",
+        "Each row has two nonzeros.",
+        "(a, b) becomes (a + b, a − b)."
+      ],
+      "symbols": "H is the orthonormal Walsh–Hadamard matrix in Sylvester order. Its entries are ±1/√n. Stage j pairs entries separated by 2 raised to the power j − 1 within each group of 2ʲ entries.",
+      "calculation": "Apply the stages in increasing order from 1 through log₂ n. Divide the result by √n.",
+      "loss": "‖y − Hx‖₂",
+      "dx": {
+        "known": "n, H, x",
+        "unknown": "Bⱼ, D, X, y",
+        "formula": "H = DX\nD = ∏ⱼ Bⱼ\nX = I/√n\ny = D(Xx)",
+        "roles": {
+          "n": "input length",
+          "H": "Hadamard matrix rule",
+          "x": "input vector",
+          "Bⱼ": "pairwise mixing stage",
+          "D": "product of stages",
+          "X": "normalization matrix",
+          "y": "transform coefficients"
+        },
+        "constraints": "n is a power of two. Each Bⱼ is n × n. Each row has two nonzeros. (a, b) becomes (a + b, a − b). X = I/√n.",
+        "constraint_lines": [
+          "n is a power of two.",
+          "Each Bⱼ is n × n.",
+          "Each row has two nonzeros.",
+          "(a, b) becomes (a + b, a − b).",
+          "X = I/√n."
+        ],
+        "symbols": "H is the orthonormal Walsh–Hadamard matrix in Sylvester order. Its entries are ±1/√n. Stage j pairs entries separated by 2 raised to the power j − 1 within each group of 2ʲ entries.",
+        "calculation": "Scale x by 1/√n using X. Apply stages B₁ through Bₗ, where ℓ = log₂ n.",
+        "loss": "‖y − Hx‖₂"
+      },
+      "use": "Mix all coordinates using only additions, subtractions and a final normalization.",
+      "task": "Fast operators",
+      "keywords": "WHT Walsh Hadamard FHT FWHT PHD Fastfood SRHT SORF orthogonal butterfly fast transform",
+      "reference": "https://downloads.bbc.co.uk/rd/pubs/reports/1974-13.pdf#page=8",
+      "citation": "R. Walker & C. K. P. Clarke · Walsh-Hadamard transformation of television pictures (BBC, 1974)",
+      "implementation": "https://pypi.org/project/fast-hadamard-transform/",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "objective": "Apply the normalized transform without building a dense sign matrix.",
+      "assumptions": "Sylvester order is used throughout the random projection examples. Other orderings may permute the output.",
+      "check": "Apply the transform twice to recover the input. Verify that the Euclidean norm stays constant.",
+      "goals": [
+        "Factorize",
+        "Accelerate application"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact sparse product",
+      "factor_target": "Hadamard matrix",
+      "common_order": 123,
+      "imposed_constraints": [
+        "Sparsity"
+      ],
+      "algorithms": [
+        {
+          "id": "butterfly",
+          "name": "Radix-2 sum and difference butterflies",
+          "kernels": [
+            "Pairwise sums and differences",
+            "Normalization"
+          ],
+          "blas_levels": [],
+          "lapack": [],
+          "arithmetic": "n log₂ n additions or subtractions and n scalings.",
+          "storage": "O(n) including the output.",
+          "parallelism": "Run each pair of additions and subtractions in parallel within a stage. Batch vectors that share the same transform.",
+          "gpu": "Keep short transforms in shared memory. Measure the cost of synchronization between stages.",
+          "communication": "Local butterflies need no cross-device traffic. Splitting a single vector across devices requires exchanges for pairs spanning partitions.",
+          "citation": "R. Walker & C. K. P. Clarke · Walsh-Hadamard transformation of television pictures (BBC, 1974)",
+          "reference": "https://downloads.bbc.co.uk/rd/pubs/reports/1974-13.pdf#page=8",
+          "implementations": [
+            {
+              "name": "NumPy · Walsh–Hadamard (FWHT)",
+              "detail": "The returned vector uses the orthonormal convention.",
+              "code": "import numpy as np\n\ndef fwht(x):\n    y = np.array(x, dtype=float, copy=True)\n    n = y.size\n    if y.ndim != 1 or n == 0 or n & (n-1):\n        raise ValueError(\"Use a vector with power-of-two length.\")\n    h = 1\n    while h < n:\n        t = y.reshape(-1, 2*h)\n        a, b = t[:, :h].copy(), t[:, h:].copy()\n        t[:, :h], t[:, h:] = a+b, a-b\n        h *= 2\n    return y / np.sqrt(n)"
+            },
+            {
+              "name": "Dao AI Lab · fast-hadamard-transform",
+              "url": "https://pypi.org/project/fast-hadamard-transform/",
+              "detail": "Set scale to 1/√n for the normalization used here."
+            }
+          ]
+        }
+      ],
+      "software": "Dao AI Lab · fast-hadamard-transform",
+      "indices": {
+        "j": "stage, log₂ n down to 1"
+      },
+      "fast_product": {
+        "branch": "Exact transforms",
+        "order": 5
+      },
+      "history": [
+        {
+          "year": 1969,
+          "kind": "Publication",
+          "credit": "Shanks",
+          "event": "A fast Walsh–Fourier transform.",
+          "source": "https://www.computer.org/csdl/journal/tc/1969/05/01671278/13rRUwI5UeA"
+        }
+      ]
+    },
+    {
+      "id": "phd",
+      "short": "PHD (FJLT)",
+      "name": "Fast Johnson–Lindenstrauss transform · PHD",
+      "family": "Structured",
+      "known": "n, m, q, H, x",
+      "unknown": "D, P, A, y",
+      "formula": "A = PHD\ny = Ax",
+      "roles": {
+        "n": "input dimension",
+        "m": "output dimension",
+        "q": "entry retention probability",
+        "H": "normalized Hadamard rule",
+        "x": "input difference",
+        "D": "sign matrix",
+        "P": "sparse projection",
+        "A": "embedding map",
+        "y": "embedded difference"
+      },
+      "constraints": "n is a power of two. 1 ≤ m ≤ n. HᵀH = I. D is diagonal. D has independent fair ±1 signs. 0 < q ≤ 1. P is m × n. P entries are independent. Zero probability is 1 − q. Retained values ∼ N(0, 1/(mq)).",
+      "constraint_lines": [
+        "n is a power of two.",
+        "1 ≤ m ≤ n.",
+        "HᵀH = I.",
+        "D is diagonal.",
+        "D has independent fair ±1 signs.",
+        "0 < q ≤ 1.",
+        "P is m × n.",
+        "P entries are independent.",
+        "Zero probability is 1 − q.",
+        "Retained values ∼ N(0, 1/(mq))."
+      ],
+      "symbols": "H is the orthonormal Walsh–Hadamard matrix in Sylvester order. Its entries are ±1/√n. P includes the 1/√m normalization for Euclidean distances. The second Gaussian parameter is variance.",
+      "calculation": "Draw the factors once for the dataset. Flip the signs with D. Apply H with a fast Walsh–Hadamard transform. Multiply by the sampled sparse matrix P.",
+      "loss": "|‖y‖₂² − ‖x‖₂²|",
+      "dx": {
+        "known": "n, m, q, H, x",
+        "unknown": "Z, D, X, A, y",
+        "formula": "A = DX\nX = HZ\ny = D(Xx)",
+        "roles": {
+          "n": "input dimension",
+          "m": "output dimension",
+          "q": "entry retention probability",
+          "H": "normalized Hadamard rule",
+          "x": "input difference",
+          "Z": "sign matrix",
+          "D": "sparse projection",
+          "X": "signed Hadamard map",
+          "A": "embedding map",
+          "y": "embedded difference"
+        },
+        "constraints": "n is a power of two. 1 ≤ m ≤ n. HᵀH = I. Z is diagonal. Z has independent fair ±1 signs. 0 < q ≤ 1. D is m × n. D entries are independent. Zero probability is 1 − q. Retained values ∼ N(0, 1/(mq)).",
+        "constraint_lines": [
+          "n is a power of two.",
+          "1 ≤ m ≤ n.",
+          "HᵀH = I.",
+          "Z is diagonal.",
+          "Z has independent fair ±1 signs.",
+          "0 < q ≤ 1.",
+          "D is m × n.",
+          "D entries are independent.",
+          "Zero probability is 1 − q.",
+          "Retained values ∼ N(0, 1/(mq))."
+        ],
+        "symbols": "H is the orthonormal Walsh–Hadamard matrix in Sylvester order. Its entries are ±1/√n. D includes the 1/√m normalization for Euclidean distances. The second Gaussian parameter is variance. Z takes the role of the sign matrix in the standard notation.",
+        "calculation": "Draw the factors once for the dataset. Flip the signs with Z. Apply H with a fast Walsh–Hadamard transform. Multiply by the sampled sparse matrix D.",
+        "loss": "|‖y‖₂² − ‖x‖₂²|"
+      },
+      "use": "Reduce dimension while approximately preserving pairwise Euclidean distances.",
+      "task": "Random projections",
+      "keywords": "FJLT fast Johnson Lindenstrauss PHD random projection sparse Gaussian randomized embedding",
+      "reference": "https://www.cs.princeton.edu/~chazelle/pubs/FJLT-sicomp09.pdf",
+      "citation": "Nir Ailon & Bernard Chazelle · The Fast Johnson–Lindenstrauss Transform and Approximate Nearest Neighbors (2009), §2",
+      "implementation": null,
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "objective": "Choose the output dimension and sparsity for the target distortion and number of points. Sample the factors and apply them in order.",
+      "assumptions": "Treat every vector in a dataset with the same draw. One trial cannot establish a uniform embedding guarantee. A smaller retention probability saves work but can increase distortion.",
+      "check": "Check relative distortion for nonzero pair differences across independent draws.",
+      "goals": [
+        "Factorize",
+        "Accelerate application"
+      ],
+      "scope": "matrix",
+      "form_kind": "Random factor product",
+      "factor_target": "random embedding",
+      "common_order": 124,
+      "imposed_constraints": [
+        "Sparsity",
+        "Random signs"
+      ],
+      "algorithms": [
+        {
+          "id": "phd-fwht",
+          "name": "Random signs, fast Hadamard mixing and sparse Gaussian projection",
+          "kernels": [
+            "Sign flips",
+            "Fast Walsh–Hadamard transform",
+            "Sparse matrix–vector product"
+          ],
+          "blas_levels": [],
+          "lapack": [],
+          "arithmetic": "Expected O(n log n + m + qmn) per vector with a sparse projection.",
+          "storage": "O(n + m + number of retained entries).",
+          "parallelism": "Run each pair of additions and subtractions in parallel within a stage. Batch vectors that share the same transform.",
+          "gpu": "Keep short transforms in shared memory. Measure the cost of the irregular sparse projection.",
+          "communication": "Local butterflies need no cross-device traffic. Splitting a single vector across devices requires exchanges for pairs spanning partitions.",
+          "citation": "Nir Ailon & Bernard Chazelle · The Fast Johnson–Lindenstrauss Transform and Approximate Nearest Neighbors (2009), §2",
+          "reference": "https://www.cs.princeton.edu/~chazelle/pubs/FJLT-sicomp09.pdf",
+          "implementations": [
+            {
+              "name": "NumPy · PHD (FJLT)",
+              "detail": "NumPy and SciPy. Reuse the seed for vectors in one dataset. The example regenerates the same sparse factors on each call.",
+              "code": "import numpy as np\n\ndef fwht(x):\n    y = np.array(x, dtype=float, copy=True)\n    n = y.size\n    if y.ndim != 1 or n == 0 or n & (n-1):\n        raise ValueError(\"Use a vector with power-of-two length.\")\n    h = 1\n    while h < n:\n        t = y.reshape(-1, 2*h)\n        a, b = t[:, :h].copy(), t[:, h:].copy()\n        t[:, :h], t[:, h:] = a+b, a-b\n        h *= 2\n    return y / np.sqrt(n)\n\ndef phd(x, m, q, seed=0):\n    from scipy.sparse import csr_matrix\n    rng = np.random.default_rng(seed)\n    n = len(x)\n    if not (1 <= m <= n and 0 < q <= 1):\n        raise ValueError(\"Use 1 <= m <= n and 0 < q <= 1.\")\n    d = rng.choice([-1., 1.], n)\n    # Independent Bernoulli mask via geometric gaps.\n    indices = []\n    i = -1\n    while True:\n        i += int(rng.geometric(q))\n        if i >= m*n:\n            break\n        indices.append(i)\n    row, col = np.divmod(np.array(indices, dtype=int), n)\n    values = rng.normal(size=len(row)) / np.sqrt(m*q)\n    P = csr_matrix((values, (row, col)), shape=(m,n))\n    return P @ fwht(d*x)"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "citation": "R. Walker & C. K. P. Clarke · Walsh-Hadamard transformation of television pictures (BBC, 1974)",
+          "reference": "https://downloads.bbc.co.uk/rd/pubs/reports/1974-13.pdf#page=8"
+        }
+      ],
+      "fast_product": {
+        "branch": "Random embeddings",
+        "order": 3
+      },
+      "history": [
+        {
+          "year": 2006,
+          "kind": "Formulation",
+          "credit": "Ailon & Chazelle",
+          "event": "Fast Johnson–Lindenstrauss transform using PHD.",
+          "source": "https://www.cs.princeton.edu/~chazelle/pubs/stoc06.pdf"
+        }
+      ]
+    },
+    {
+      "id": "srht",
+      "short": "SRHT",
+      "name": "Subsampled randomized Hadamard transform",
+      "family": "Structured",
+      "known": "n, m, H, x",
+      "unknown": "D, R, A, y",
+      "formula": "A = √(n/m) RHD\ny = Ax",
+      "roles": {
+        "n": "input dimension",
+        "m": "output dimension",
+        "H": "normalized Hadamard rule",
+        "x": "input difference",
+        "D": "sign matrix",
+        "R": "row selector",
+        "A": "embedding map",
+        "y": "embedded difference"
+      },
+      "constraints": "n is a power of two. 1 ≤ m ≤ n. HᵀH = I. D is diagonal. D has independent fair ±1 signs. R selects m rows uniformly. No row is repeated.",
+      "constraint_lines": [
+        "n is a power of two.",
+        "1 ≤ m ≤ n.",
+        "HᵀH = I.",
+        "D is diagonal.",
+        "D has independent fair ±1 signs.",
+        "R selects m rows uniformly.",
+        "No row is repeated."
+      ],
+      "symbols": "H is the orthonormal Walsh–Hadamard matrix in Sylvester order. Its entries are ±1/√n. R is m × n. It extracts m different coordinates. The scale preserves the expected squared norm.",
+      "calculation": "Draw the factors once for the dataset. Flip the signs with D. Apply H with a fast Walsh–Hadamard transform. Gather the selected coordinates and multiply by √(n/m).",
+      "loss": "|‖y‖₂² − ‖x‖₂²|",
+      "dx": {
+        "known": "n, m, H, x",
+        "unknown": "Z, R, D, X, A, y",
+        "formula": "A = DX\nD = √(n/m) R\nX = HZ\ny = D(Xx)",
+        "roles": {
+          "n": "input dimension",
+          "m": "output dimension",
+          "H": "normalized Hadamard rule",
+          "x": "input difference",
+          "Z": "sign matrix",
+          "R": "row selector",
+          "D": "scaled row selector",
+          "X": "signed Hadamard map",
+          "A": "embedding map",
+          "y": "embedded difference"
+        },
+        "constraints": "n is a power of two. 1 ≤ m ≤ n. HᵀH = I. Z is diagonal. Z has independent fair ±1 signs. R selects m rows uniformly. No row is repeated.",
+        "constraint_lines": [
+          "n is a power of two.",
+          "1 ≤ m ≤ n.",
+          "HᵀH = I.",
+          "Z is diagonal.",
+          "Z has independent fair ±1 signs.",
+          "R selects m rows uniformly.",
+          "No row is repeated."
+        ],
+        "symbols": "H is the orthonormal Walsh–Hadamard matrix in Sylvester order. Its entries are ±1/√n. R is m × n. It extracts m different coordinates. The scale preserves the expected squared norm. Z takes the role of the sign matrix in the standard notation.",
+        "calculation": "Draw the factors once for the dataset. Flip the signs with Z. Apply H with a fast Walsh–Hadamard transform. Gather the selected coordinates and multiply by √(n/m).",
+        "loss": "|‖y‖₂² − ‖x‖₂²|"
+      },
+      "use": "Compress a vector or sketch a matrix while retaining the geometry of a subspace.",
+      "task": "Random projections",
+      "keywords": "SRHT uniform subsampling randomized sketch random projection row sampling embedding",
+      "reference": "https://arxiv.org/abs/1011.1595",
+      "citation": "Joel A. Tropp · Improved Analysis of the Subsampled Randomized Hadamard Transform (2011)",
+      "implementation": null,
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "objective": "Draw the signs and selector. Apply the same embedding to each column of a matrix.",
+      "assumptions": "Treat every vector in a dataset with the same draw. One trial cannot establish a uniform embedding guarantee. Preserving a subspace requires enough sampled rows for its dimension and the target accuracy.",
+      "check": "Check the extreme singular values after sketching an orthonormal basis for the subspace.",
+      "goals": [
+        "Factorize",
+        "Accelerate application"
+      ],
+      "scope": "matrix",
+      "form_kind": "Random factor product",
+      "factor_target": "subspace embedding",
+      "common_order": 125,
+      "imposed_constraints": [
+        "Selected rows or columns",
+        "Random signs"
+      ],
+      "algorithms": [
+        {
+          "id": "srht-fwht",
+          "name": "Sign flips, fast Hadamard transform and row sampling",
+          "kernels": [
+            "Sign flips",
+            "Fast Walsh–Hadamard transform",
+            "Gather"
+          ],
+          "blas_levels": [],
+          "lapack": [],
+          "arithmetic": "O(n log n + m) for a full transform followed by row selection.",
+          "storage": "O(n + m) for the signs, workspace and row indices.",
+          "parallelism": "Run each pair of additions and subtractions in parallel within a stage. Batch vectors that share the same transform.",
+          "gpu": "Keep short transforms in shared memory. Measure the cost of gathering the sampled coordinates.",
+          "communication": "Local butterflies need no cross-device traffic. Splitting a single vector across devices requires exchanges for pairs spanning partitions.",
+          "citation": "Joel A. Tropp · Improved Analysis of the Subsampled Randomized Hadamard Transform (2011)",
+          "reference": "https://arxiv.org/abs/1011.1595",
+          "implementations": [
+            {
+              "name": "NumPy · SRHT",
+              "detail": "Use the same seed across columns to sketch a matrix.",
+              "code": "import numpy as np\n\ndef fwht(x):\n    y = np.array(x, dtype=float, copy=True)\n    n = y.size\n    if y.ndim != 1 or n == 0 or n & (n-1):\n        raise ValueError(\"Use a vector with power-of-two length.\")\n    h = 1\n    while h < n:\n        t = y.reshape(-1, 2*h)\n        a, b = t[:, :h].copy(), t[:, h:].copy()\n        t[:, :h], t[:, h:] = a+b, a-b\n        h *= 2\n    return y / np.sqrt(n)\n\ndef srht(x, m, seed=0):\n    rng = np.random.default_rng(seed)\n    n = len(x)\n    if not 1 <= m <= n:\n        raise ValueError(\"Use 1 <= m <= n.\")\n    d = rng.choice([-1., 1.], n)\n    rows = rng.choice(n, m, replace=False)\n    return np.sqrt(n/m)*fwht(d*x)[rows]"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "citation": "R. Walker & C. K. P. Clarke · Walsh-Hadamard transformation of television pictures (BBC, 1974)",
+          "reference": "https://downloads.bbc.co.uk/rd/pubs/reports/1974-13.pdf#page=8"
+        }
+      ],
+      "fast_product": {
+        "branch": "Random embeddings",
+        "order": 6
+      },
+      "history": [
+        {
+          "year": 2007,
+          "kind": "Early work",
+          "credit": "Drineas, Mahoney, Muthukrishnan & Sarlós",
+          "event": "Randomized Hadamard mixing and sampling in least squares.",
+          "source": "https://arxiv.org/abs/0710.1435"
+        },
+        {
+          "year": 2010,
+          "kind": "Publication",
+          "credit": "Tropp",
+          "event": "Analysis of the subsampled randomized Hadamard transform.",
+          "source": "https://arxiv.org/abs/1011.1595"
+        }
+      ]
+    },
+    {
+      "id": "fastfood",
+      "short": "Fastfood",
+      "name": "Fastfood · structured random features",
+      "family": "Structured",
+      "known": "n, σ, H, x",
+      "unknown": "B, Π, G, S, A, y",
+      "formula": "A = (√n/σ) SHGΠHB\ny = Ax",
+      "roles": {
+        "n": "input dimension",
+        "σ": "kernel bandwidth",
+        "H": "normalized Hadamard rule",
+        "x": "input difference",
+        "B": "sign matrix",
+        "Π": "permutation",
+        "G": "Gaussian weights",
+        "S": "radial scaling",
+        "A": "frequency map",
+        "y": "phase differences"
+      },
+      "constraints": "n is a power of two. σ > 0. HᵀH = I. B is diagonal. B uses independent fair ±1 signs. Π is a uniform permutation. G is diagonal. G uses independent N(0, 1) weights. S is diagonal. S sets row lengths to χₙ draws.",
+      "constraint_lines": [
+        "n is a power of two.",
+        "σ > 0.",
+        "HᵀH = I.",
+        "B is diagonal.",
+        "B uses independent fair ±1 signs.",
+        "Π is a uniform permutation.",
+        "G is diagonal.",
+        "G uses independent N(0, 1) weights.",
+        "S is diagonal.",
+        "S sets row lengths to χₙ draws."
+      ],
+      "symbols": "H is the orthonormal Walsh–Hadamard matrix in Sylvester order. Its entries are ±1/√n. The original paper uses an unnormalized Hadamard matrix twice, hence our prefactor √n/σ. For each row draw an independent radius from the length distribution of an n-dimensional standard Gaussian (χₙ). Divide by the Euclidean norm of the diagonal of G to get the corresponding diagonal entry of S. Each factor is n × n. The mean of cos(yᵢ) estimates the Gaussian kernel for a pair of points with difference x.",
+      "calculation": "Apply B, H, Π, G, H and S in that order. Scale by √n/σ. Reuse these factors for all pairs. Average over independent blocks for more features.",
+      "loss": "|∑ᵢ cos(yᵢ)/n − exp(−‖x‖₂²/(2σ²))|",
+      "dx": {
+        "known": "n, σ, H, x",
+        "unknown": "B, Π, G, S, D, X, A, y",
+        "formula": "A = DX\nD = (√n/σ) SHG\nX = ΠHB\ny = D(Xx)",
+        "roles": {
+          "n": "input dimension",
+          "σ": "kernel bandwidth",
+          "H": "normalized Hadamard rule",
+          "x": "input difference",
+          "B": "sign matrix",
+          "Π": "permutation",
+          "G": "Gaussian weights",
+          "S": "radial scaling",
+          "D": "left factor",
+          "X": "right factor",
+          "A": "frequency map",
+          "y": "phase differences"
+        },
+        "constraints": "n is a power of two. σ > 0. HᵀH = I. B is diagonal. B uses independent fair ±1 signs. Π is a uniform permutation. G is diagonal. G uses independent N(0, 1) weights. S is diagonal. S sets row lengths to χₙ draws.",
+        "constraint_lines": [
+          "n is a power of two.",
+          "σ > 0.",
+          "HᵀH = I.",
+          "B is diagonal.",
+          "B uses independent fair ±1 signs.",
+          "Π is a uniform permutation.",
+          "G is diagonal.",
+          "G uses independent N(0, 1) weights.",
+          "S is diagonal.",
+          "S sets row lengths to χₙ draws."
+        ],
+        "symbols": "H is the orthonormal Walsh–Hadamard matrix in Sylvester order. Its entries are ±1/√n. The original paper uses an unnormalized Hadamard matrix twice, hence our prefactor √n/σ. For each row draw an independent radius from the length distribution of an n-dimensional standard Gaussian (χₙ). Divide by the Euclidean norm of the diagonal of G to get the corresponding diagonal entry of S. Each factor is n × n. The mean of cos(yᵢ) estimates the Gaussian kernel for a pair of points with difference x.",
+        "calculation": "Apply B, H, Π, G, H and S in that order. Scale by √n/σ. Reuse these factors for all pairs. Average over independent blocks for more features.",
+        "loss": "|∑ᵢ cos(yᵢ)/n − exp(−‖x‖₂²/(2σ²))|"
+      },
+      "use": "Generate Gaussian kernel features using two fast Hadamard transforms per block.",
+      "task": "Random projections",
+      "keywords": "random projections random Fourier features Gaussian RBF kernel approximation fastfood",
+      "reference": "https://proceedings.mlr.press/v28/le13.pdf",
+      "citation": "Quoc Le, Tamás Sarlós & Alexander Smola · Fastfood — Approximating Kernel Expansions in Loglinear Time (2013), §3",
+      "implementation": "https://neonnnnn.github.io/pyrfm/generated/pyrfm.random_feature.FastFood.html",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "objective": "Construct a random linear map. The error compares the resulting kernel estimate with the Gaussian kernel. The cosine is applied after the linear product.",
+      "assumptions": "Rows share factors and can be dependent. One block yields n frequencies. More independent blocks add features.",
+      "check": "Measure kernel error on held-out pairs at the intended bandwidth across repeated draws.",
+      "goals": [
+        "Factorize",
+        "Accelerate application"
+      ],
+      "scope": "matrix",
+      "form_kind": "Random factor product",
+      "factor_target": "frequency map",
+      "common_order": 126,
+      "imposed_constraints": [
+        "Random signs",
+        "Permutation"
+      ],
+      "algorithms": [
+        {
+          "id": "fastfood-fwht",
+          "name": "Two Hadamard passes with radial correction",
+          "kernels": [
+            "Fast Walsh–Hadamard transform",
+            "Diagonal products",
+            "Permutation"
+          ],
+          "blas_levels": [],
+          "lapack": [],
+          "arithmetic": "O(n log n) per n-frequency block. The cosine average takes another O(n) operations.",
+          "storage": "O(n) per block. Reuse the draw across all inputs.",
+          "parallelism": "Run each pair of additions and subtractions in parallel within a stage. Batch vectors that share the same transform.",
+          "gpu": "Keep short transforms in shared memory. Measure the cost of the permutation between the two transforms.",
+          "communication": "Local butterflies need no cross-device traffic. Splitting a single vector across devices requires exchanges for pairs spanning partitions.",
+          "citation": "Quoc Le, Tamás Sarlós & Alexander Smola · Fastfood — Approximating Kernel Expansions in Loglinear Time (2013), §3",
+          "reference": "https://proceedings.mlr.press/v28/le13.pdf",
+          "implementations": [
+            {
+              "name": "NumPy · Fastfood",
+              "detail": "Returns phase differences for one block. For an input difference x, take the mean cosine of the result to estimate the Gaussian kernel.",
+              "code": "import numpy as np\n\ndef fwht(x):\n    y = np.array(x, dtype=float, copy=True)\n    n = y.size\n    if y.ndim != 1 or n == 0 or n & (n-1):\n        raise ValueError(\"Use a vector with power-of-two length.\")\n    h = 1\n    while h < n:\n        t = y.reshape(-1, 2*h)\n        a, b = t[:, :h].copy(), t[:, h:].copy()\n        t[:, :h], t[:, h:] = a+b, a-b\n        h *= 2\n    return y / np.sqrt(n)\n\ndef fastfood(x, sigma=1., seed=0):\n    rng = np.random.default_rng(seed)\n    n = len(x)\n    if sigma <= 0:\n        raise ValueError(\"Use positive bandwidth.\")\n    b = rng.choice([-1., 1.], n)\n    perm = rng.permutation(n)\n    g = rng.normal(size=n)\n    s = np.sqrt(rng.chisquare(n, n))/np.linalg.norm(g)\n    return np.sqrt(n)/sigma*s*fwht(g*fwht(b*x)[perm])"
+            },
+            {
+              "name": "pyrfm · FastFood",
+              "url": "https://neonnnnn.github.io/pyrfm/generated/pyrfm.random_feature.FastFood.html",
+              "detail": "See the package conventions for Fourier features and bandwidth."
+            }
+          ]
+        }
+      ],
+      "software": "pyrfm · FastFood",
+      "indices": {
+        "i": "frequency, 1 through n"
+      },
+      "sources": [
+        {
+          "citation": "R. Walker & C. K. P. Clarke · Walsh-Hadamard transformation of television pictures (BBC, 1974)",
+          "reference": "https://downloads.bbc.co.uk/rd/pubs/reports/1974-13.pdf#page=8"
+        }
+      ],
+      "fast_product": {
+        "branch": "Random features",
+        "order": 4
+      },
+      "history": [
+        {
+          "year": 2013,
+          "kind": "Formulation",
+          "credit": "Le, Sarlós & Smola",
+          "event": "Fastfood uses two Hadamard transforms for random features.",
+          "source": "https://proceedings.mlr.press/v28/le13.pdf"
+        }
+      ]
+    },
+    {
+      "id": "sorf",
+      "short": "SORF",
+      "name": "Structured orthogonal random features (SORF)",
+      "family": "Structured",
+      "known": "n, σ, H, x",
+      "unknown": "D₁, D₂, D₃, A, y",
+      "formula": "A = (√n/σ) HD₁HD₂HD₃\ny = Ax",
+      "roles": {
+        "n": "input dimension",
+        "σ": "kernel bandwidth",
+        "H": "normalized Hadamard rule",
+        "x": "input difference",
+        "D₁": "first sign matrix",
+        "D₂": "second sign matrix",
+        "D₃": "third sign matrix",
+        "A": "frequency map",
+        "y": "phase differences"
+      },
+      "constraints": "n is a power of two. σ > 0. HᵀH = I. D₁ is diagonal. D₁ uses independent fair ±1 signs. D₂ is diagonal. D₂ uses independent fair ±1 signs. D₃ is diagonal. D₃ uses independent fair ±1 signs. All three draws are independent.",
+      "constraint_lines": [
+        "n is a power of two.",
+        "σ > 0.",
+        "HᵀH = I.",
+        "D₁ is diagonal.",
+        "D₁ uses independent fair ±1 signs.",
+        "D₂ is diagonal.",
+        "D₂ uses independent fair ±1 signs.",
+        "D₃ is diagonal.",
+        "D₃ uses independent fair ±1 signs.",
+        "All three draws are independent."
+      ],
+      "symbols": "H is the orthonormal Walsh–Hadamard matrix in Sylvester order. Its entries are ±1/√n. Each pair of a sign flip and a Hadamard transform is orthogonal. Multiplication by √n/σ fixes every row length. Each factor is n × n. The mean of cos(yᵢ) estimates the Gaussian kernel for a pair of points with difference x.",
+      "calculation": "Apply D₃, H, D₂, H, D₁ and H in that order. Scale by √n/σ. Reuse these factors for all pairs. Average over independent blocks for more features.",
+      "loss": "|∑ᵢ cos(yᵢ)/n − exp(−‖x‖₂²/(2σ²))|",
+      "dx": {
+        "known": "n, σ, H, x",
+        "unknown": "D₁, D₂, D₃, D, X, A, y",
+        "formula": "A = DX\nD = (√n/σ) HD₁\nX = HD₂HD₃\ny = D(Xx)",
+        "roles": {
+          "n": "input dimension",
+          "σ": "kernel bandwidth",
+          "H": "normalized Hadamard rule",
+          "x": "input difference",
+          "D₁": "first sign matrix",
+          "D₂": "second sign matrix",
+          "D₃": "third sign matrix",
+          "D": "left factor",
+          "X": "right factor",
+          "A": "frequency map",
+          "y": "phase differences"
+        },
+        "constraints": "n is a power of two. σ > 0. HᵀH = I. D₁ is diagonal. D₁ uses independent fair ±1 signs. D₂ is diagonal. D₂ uses independent fair ±1 signs. D₃ is diagonal. D₃ uses independent fair ±1 signs. All three draws are independent.",
+        "constraint_lines": [
+          "n is a power of two.",
+          "σ > 0.",
+          "HᵀH = I.",
+          "D₁ is diagonal.",
+          "D₁ uses independent fair ±1 signs.",
+          "D₂ is diagonal.",
+          "D₂ uses independent fair ±1 signs.",
+          "D₃ is diagonal.",
+          "D₃ uses independent fair ±1 signs.",
+          "All three draws are independent."
+        ],
+        "symbols": "H is the orthonormal Walsh–Hadamard matrix in Sylvester order. Its entries are ±1/√n. Each pair of a sign flip and a Hadamard transform is orthogonal. Multiplication by √n/σ fixes every row length. Each factor is n × n. The mean of cos(yᵢ) estimates the Gaussian kernel for a pair of points with difference x.",
+        "calculation": "Apply D₃, H, D₂, H, D₁ and H in that order. Scale by √n/σ. Reuse these factors for all pairs. Average over independent blocks for more features.",
+        "loss": "|∑ᵢ cos(yᵢ)/n − exp(−‖x‖₂²/(2σ²))|"
+      },
+      "use": "Generate kernel features using three independent sign flips interleaved with Hadamard transforms.",
+      "task": "Random projections",
+      "keywords": "random projections random Fourier features Gaussian RBF kernel approximation sorf",
+      "reference": "https://proceedings.neurips.cc/paper_files/paper/2016/file/53adaf494dc89ef7196d73636eb2451b-Paper.pdf",
+      "citation": "Felix Xinnan Yu, Ananda Theertha Suresh, Krzysztof Choromanski, Daniel Holtmann-Rice & Sanjiv Kumar · Orthogonal Random Features (2016), §4",
+      "implementation": "https://neonnnnn.github.io/pyrfm/generated/pyrfm.random_feature.StructuredOrthogonalRandomFeature.html",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "objective": "Construct a random linear map. The error compares the resulting kernel estimate with the Gaussian kernel. The cosine is applied after the linear product.",
+      "assumptions": "The scaled rows are orthogonal within each block. The finite-dimensional kernel estimate can be biased. One block yields n frequencies. More independent blocks add features.",
+      "check": "Measure kernel error on held-out pairs at the intended bandwidth across repeated draws.",
+      "goals": [
+        "Factorize",
+        "Accelerate application"
+      ],
+      "scope": "matrix",
+      "form_kind": "Random factor product",
+      "factor_target": "frequency map",
+      "common_order": 127,
+      "imposed_constraints": [
+        "Random signs",
+        "Orthogonality"
+      ],
+      "algorithms": [
+        {
+          "id": "sorf-fwht",
+          "name": "Three signed Hadamard passes",
+          "kernels": [
+            "Fast Walsh–Hadamard transform",
+            "Diagonal products"
+          ],
+          "blas_levels": [],
+          "lapack": [],
+          "arithmetic": "O(n log n) per n-frequency block. The cosine average takes another O(n) operations.",
+          "storage": "O(n) per block. Reuse the draw across all inputs.",
+          "parallelism": "Run each pair of additions and subtractions in parallel within a stage. Batch vectors that share the same transform.",
+          "gpu": "Keep short transforms in shared memory. Measure the cost of reading three sign vectors.",
+          "communication": "Local butterflies need no cross-device traffic. Splitting a single vector across devices requires exchanges for pairs spanning partitions.",
+          "citation": "Felix Xinnan Yu, Ananda Theertha Suresh, Krzysztof Choromanski, Daniel Holtmann-Rice & Sanjiv Kumar · Orthogonal Random Features (2016), §4",
+          "reference": "https://proceedings.neurips.cc/paper_files/paper/2016/file/53adaf494dc89ef7196d73636eb2451b-Paper.pdf",
+          "implementations": [
+            {
+              "name": "NumPy · SORF",
+              "detail": "Returns phase differences for one block. For an input difference x, take the mean cosine of the result to estimate the Gaussian kernel.",
+              "code": "import numpy as np\n\ndef fwht(x):\n    y = np.array(x, dtype=float, copy=True)\n    n = y.size\n    if y.ndim != 1 or n == 0 or n & (n-1):\n        raise ValueError(\"Use a vector with power-of-two length.\")\n    h = 1\n    while h < n:\n        t = y.reshape(-1, 2*h)\n        a, b = t[:, :h].copy(), t[:, h:].copy()\n        t[:, :h], t[:, h:] = a+b, a-b\n        h *= 2\n    return y / np.sqrt(n)\n\ndef sorf(x, sigma=1., seed=0):\n    rng = np.random.default_rng(seed)\n    if sigma <= 0:\n        raise ValueError(\"Use positive bandwidth.\")\n    y = np.asarray(x)\n    for _ in range(3):\n        y = fwht(rng.choice([-1., 1.], len(y))*y)\n    return np.sqrt(len(y))/sigma*y"
+            },
+            {
+              "name": "pyrfm · StructuredOrthogonalRandomFeature",
+              "url": "https://neonnnnn.github.io/pyrfm/generated/pyrfm.random_feature.StructuredOrthogonalRandomFeature.html",
+              "detail": "See the package conventions for Fourier features and bandwidth."
+            }
+          ]
+        }
+      ],
+      "software": "pyrfm · StructuredOrthogonalRandomFeature",
+      "indices": {
+        "i": "frequency, 1 through n"
+      },
+      "sources": [
+        {
+          "citation": "R. Walker & C. K. P. Clarke · Walsh-Hadamard transformation of television pictures (BBC, 1974)",
+          "reference": "https://downloads.bbc.co.uk/rd/pubs/reports/1974-13.pdf#page=8"
+        }
+      ],
+      "fast_product": {
+        "branch": "Random features",
+        "order": 7
+      },
+      "history": [
+        {
+          "year": 2016,
+          "kind": "Formulation",
+          "credit": "Yu, Suresh, Choromanski, Holtmann-Rice & Kumar",
+          "event": "Structured orthogonal random features.",
+          "source": "https://proceedings.neurips.cc/paper_files/paper/2016/file/53adaf494dc89ef7196d73636eb2451b-Paper.pdf"
+        }
+      ]
     },
     {
       "id": "binary-mf",
@@ -2697,7 +3849,7 @@
       "scope": "matrix",
       "form_kind": "Constrained factorization",
       "factor_target": "Data matrix",
-      "common_order": 68,
+      "common_order": 69,
       "imposed_constraints": [
         "Rank limit",
         "Binary factors"
@@ -2733,6 +3885,15 @@
               "code": "import numpy as np\nfrom itertools import product\n\ndef binary_fit(A, r, steps=10):\n    if not 1 <= r <= 12:\n        raise ValueError(\"Use 1 to 12 components in this example.\")\n    X = np.random.default_rng(0).normal(size=(r, A.shape[1]))\n    B = np.empty((len(A), r))\n    for _ in range(steps):\n        for i, row in enumerate(A):\n            bits = product([0, 1], repeat=r)\n            B[i] = min(bits, key=lambda b: np.linalg.norm(row - b @ X))\n        X = np.linalg.lstsq(B, A, rcond=None)[0]\n    return B, X\n"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2007,
+          "kind": "Publication",
+          "credit": "Zhang, Ding, Li & Zhang",
+          "event": "Binary factors for a binary matrix.",
+          "source": "https://hero.epa.gov/reference/3334061/"
         }
       ]
     },
@@ -2928,6 +4089,15 @@
             }
           ]
         }
+      ],
+      "history": [
+        {
+          "year": 1901,
+          "kind": "Early work",
+          "credit": "Pearson",
+          "event": "Lines and planes of closest fit.",
+          "source": "https://www.tandfonline.com/doi/abs/10.1080/14786440109462720"
+        }
       ]
     },
     {
@@ -3008,7 +4178,7 @@
       "scope": "matrix",
       "form_kind": "Low-rank factorization",
       "factor_target": "Input matrix",
-      "common_order": 23,
+      "common_order": 24,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -3048,6 +4218,15 @@
               "url": "https://docs.pytorch.org/docs/stable/generated/torch.svd_lowrank.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2006,
+          "kind": "Publication",
+          "credit": "Martinsson, Rokhlin & Tygert",
+          "event": "Randomized low-rank approximation of matrices.",
+          "source": "https://cpsc.yale.edu/sites/default/files/files/tr1352.pdf#page=1"
         }
       ]
     },
@@ -3095,7 +4274,7 @@
       "scope": "matrix",
       "form_kind": "Low-rank factorization",
       "factor_target": "Input matrix",
-      "common_order": 28,
+      "common_order": 29,
       "imposed_constraints": [
         "Selected rows or columns"
       ],
@@ -3129,6 +4308,15 @@
               "code": "import numpy as np\n\ndef intersection_cur(A, rows, cols):\n    C, R = A[:, cols], A[rows, :]\n    return C, np.linalg.pinv(C[rows, :]), R\n"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2006,
+          "kind": "Publication",
+          "credit": "Drineas, Kannan & Mahoney",
+          "event": "Randomized CUR using sampled rows and columns.",
+          "source": "https://epubs.siam.org/doi/abs/10.1137/S0097539704442702"
         }
       ]
     },
@@ -3201,7 +4389,7 @@
       "scope": "matrix",
       "form_kind": "Low-rank factorization",
       "factor_target": "Input matrix",
-      "common_order": 57,
+      "common_order": 58,
       "imposed_constraints": [
         "Rank limit",
         "Selected rows or columns"
@@ -3236,6 +4424,15 @@
               "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.interpolative.interp_decomp.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2005,
+          "kind": "Publication",
+          "credit": "Cheng, Gimbutas, Martinsson & Rokhlin",
+          "event": "Compression using selected columns and interpolation.",
+          "source": "https://www.colorado.edu/amath/sites/default/files/attached-files/2004_skeletonization.pdf#page=1"
         }
       ]
     },
@@ -3289,7 +4486,7 @@
       "scope": "tensor",
       "form_kind": "Tensor factorization",
       "factor_target": "Input tensor",
-      "common_order": 21,
+      "common_order": 22,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -3323,6 +4520,15 @@
               "url": "https://www.tensortoolbox.org/hosvd_doc.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1966,
+          "kind": "Formulation",
+          "credit": "Tucker",
+          "event": "Three-mode factor analysis.",
+          "source": "https://three-mode.leidenuniv.nl/pdf/t/tucker1966pmet.pdf#page=1"
         }
       ]
     },
@@ -3372,7 +4578,7 @@
       "scope": "tensor",
       "form_kind": "Tensor factorization",
       "factor_target": "Input tensor",
-      "common_order": 22,
+      "common_order": 23,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -3418,7 +4624,16 @@
         "j": "mode, 1 through d",
         "iⱼ": "index in mode j"
       },
-      "calculation": "Multiply the selected slices in increasing mode order. The outer dimensions are both one, so each product gives a scalar."
+      "calculation": "Multiply the selected slices in increasing mode order. The outer dimensions are both one, so each product gives a scalar.",
+      "history": [
+        {
+          "year": 2011,
+          "kind": "Formulation",
+          "credit": "Oseledets",
+          "event": "Tensor-train decomposition and its algorithms.",
+          "source": "https://epubs.siam.org/doi/10.1137/090752286"
+        }
+      ]
     },
     {
       "id": "ilu",
@@ -3483,7 +4698,7 @@
       "scope": "matrix",
       "form_kind": "Incomplete factorization",
       "factor_target": "System matrix",
-      "common_order": 47,
+      "common_order": 48,
       "imposed_constraints": [
         "Sparsity",
         "Fill limit"
@@ -3518,6 +4733,15 @@
               "url": "https://petsc.org/release/manualpages/PC/PCILU/"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1977,
+          "kind": "Publication",
+          "credit": "Meijerink & van der Vorst",
+          "event": "Incomplete factors for iterative solution of M-matrix systems.",
+          "source": "https://doi.org/10.1090/S0025-5718-1977-0438681-4"
         }
       ]
     },
@@ -3575,7 +4799,7 @@
       "scope": "matrix",
       "form_kind": "Incomplete factorization",
       "factor_target": "System matrix",
-      "common_order": 48,
+      "common_order": 49,
       "imposed_constraints": [
         "Sparsity",
         "Fill limit"
@@ -3610,6 +4834,15 @@
               "url": "https://www.mathworks.com/help/matlab/ref/ichol.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1977,
+          "kind": "Publication",
+          "credit": "Meijerink & van der Vorst",
+          "event": "Symmetric incomplete factors used for iterative solution.",
+          "source": "https://doi.org/10.1090/S0025-5718-1977-0438681-4"
         }
       ]
     },
@@ -3656,7 +4889,7 @@
       "scope": "matrix",
       "form_kind": "Sparse product",
       "factor_target": "Kernel matrix",
-      "common_order": 54,
+      "common_order": 55,
       "imposed_constraints": [
         "Sparsity"
       ],
@@ -3690,7 +4923,20 @@
       "indices": {
         "j": "level in product order"
       },
-      "calculation": "Order both transfer products from the finest level toward the middle. The star takes the conjugate transpose of the full right product."
+      "calculation": "Order both transfer products from the finest level toward the middle. The star takes the conjugate transpose of the full right product.",
+      "fast_product": {
+        "branch": "Hierarchical approximations",
+        "order": 8
+      },
+      "history": [
+        {
+          "year": 2015,
+          "kind": "Formulation",
+          "credit": "Li, Yang, Martin, Ho & Ying",
+          "event": "Sparse factors for complementary low-rank matrices.",
+          "source": "https://arxiv.org/abs/1502.01379"
+        }
+      ]
     },
     {
       "id": "kronecker",
@@ -3734,7 +4980,7 @@
       "scope": "tensor",
       "form_kind": "Kronecker product",
       "factor_target": "Input matrix",
-      "common_order": 61,
+      "common_order": 62,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -3772,7 +5018,16 @@
       ],
       "indices": {
         "i": "term index"
-      }
+      },
+      "history": [
+        {
+          "year": 1993,
+          "kind": "Variant",
+          "credit": "Van Loan & Pitsianis",
+          "event": "Approximates a given matrix using Kronecker products.",
+          "source": "https://cpb-us-e1.wpmucdn.com/blogs.cornell.edu/dist/c/9924/files/2021/10/Approximation-with-Kronecker-Products-from-Linear-Algebra-for-Large-Scale-and-Real-Time-Applications.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "ilu0",
@@ -3828,7 +5083,7 @@
       "scope": "matrix",
       "form_kind": "Incomplete factorization",
       "factor_target": "System matrix",
-      "common_order": 78,
+      "common_order": 79,
       "imposed_constraints": [
         "Sparsity",
         "Fill limit",
@@ -3863,6 +5118,15 @@
               "url": "https://www.mathworks.com/help/matlab/ref/ilu.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1977,
+          "kind": "Publication",
+          "credit": "Meijerink & van der Vorst",
+          "event": "Incomplete factorization retaining a prescribed sparsity pattern.",
+          "source": "https://doi.org/10.1090/S0025-5718-1977-0438681-4"
         }
       ]
     },
@@ -3922,7 +5186,7 @@
       "scope": "matrix",
       "form_kind": "Incomplete factorization",
       "factor_target": "System matrix",
-      "common_order": 79,
+      "common_order": 80,
       "imposed_constraints": [
         "Sparsity",
         "Fill limit"
@@ -3952,6 +5216,15 @@
               "url": "https://petsc.org/release/manualpages/PC/PCILU/"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1981,
+          "kind": "Variant",
+          "credit": "Watts",
+          "event": "Levels of fill control the entries retained in incomplete LU.",
+          "source": "https://journals.riverpublishers.com/index.php/EJCM/article/download/3643/2467/11121#page=20"
         }
       ]
     },
@@ -4010,7 +5283,7 @@
       "scope": "matrix",
       "form_kind": "Incomplete factorization",
       "factor_target": "System matrix",
-      "common_order": 80,
+      "common_order": 81,
       "imposed_constraints": [
         "Sparsity",
         "Fill limit"
@@ -4040,6 +5313,15 @@
               "url": "https://libeigen.gitlab.io/eigen/docs-master/classEigen_1_1IncompleteLUT.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1994,
+          "kind": "Formulation",
+          "credit": "Saad",
+          "event": "Dual thresholds control dropping and fill.",
+          "source": "https://doi.org/10.1002/nla.1680010405"
         }
       ]
     },
@@ -4098,7 +5380,7 @@
       "scope": "matrix",
       "form_kind": "Incomplete factorization",
       "factor_target": "System matrix",
-      "common_order": 81,
+      "common_order": 82,
       "imposed_constraints": [
         "Sparsity"
       ],
@@ -4127,6 +5409,15 @@
               "url": "https://www.mathworks.com/help/matlab/ref/ilu.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2003,
+          "kind": "Reference",
+          "credit": "Saad",
+          "event": "Description of pivoted ILUT in the second edition, §10.4.4.",
+          "source": "https://www-users.cse.umn.edu/~saad/IterMethBook_2ndEd.pdf#page=347"
         }
       ]
     },
@@ -4183,7 +5474,7 @@
       "scope": "matrix",
       "form_kind": "Incomplete factorization",
       "factor_target": "System matrix",
-      "common_order": 82,
+      "common_order": 83,
       "imposed_constraints": [
         "Sparsity"
       ],
@@ -4212,6 +5503,15 @@
               "url": "https://www.mathworks.com/help/matlab/ref/ilu.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1978,
+          "kind": "Variant",
+          "credit": "Gustafsson",
+          "event": "Modified incomplete LU compensates for dropped entries.",
+          "source": "https://www.sciencedirect.com/science/article/pii/S037704270000412X/pdf#page=20"
         }
       ]
     },
@@ -4274,7 +5574,7 @@
       "form_kind": "Inverse factorization",
       "factor_target": "Inverse matrix",
       "calculation": "B = GᵀG. Apply G first and Gᵀ second.",
-      "common_order": 83,
+      "common_order": 84,
       "imposed_constraints": [
         "Sparsity",
         "Fixed support"
@@ -4310,6 +5610,15 @@
               "url": "https://hypre.readthedocs.io/en/latest/solvers-fsai.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1993,
+          "kind": "Formulation",
+          "credit": "Kolotilina & Yeremin",
+          "event": "A sparse factor of an approximate inverse.",
+          "source": "https://link.springer.com/chapter/10.1007/978-3-031-25820-6_11"
         }
       ]
     },
@@ -4372,7 +5681,7 @@
       "form_kind": "Inverse factorization",
       "factor_target": "Inverse matrix",
       "calculation": "B = Z D⁻¹ Wᵀ. Apply Wᵀ, scale by D⁻¹, then apply Z.",
-      "common_order": 84,
+      "common_order": 85,
       "imposed_constraints": [
         "Sparsity"
       ],
@@ -4401,6 +5710,15 @@
               "url": "https://cusplibrary.github.io/ainv_8h.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1996,
+          "kind": "Publication",
+          "credit": "Benzi, Meyer & Tůma",
+          "event": "Sparse approximate inverse via incomplete conjugation.",
+          "source": "https://www.cs.emory.edu/~benzi/Web_papers/bmt.pdf#page=1"
         }
       ]
     },
@@ -4463,7 +5781,7 @@
       "scope": "matrix",
       "form_kind": "Low-rank factorization",
       "factor_target": "Kernel matrix",
-      "common_order": 111,
+      "common_order": 112,
       "imposed_constraints": [
         "Rank limit"
       ],
@@ -4500,6 +5818,15 @@
               "url": "https://github.com/tjdiamandis/RandomizedPreconditioners.jl"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2021,
+          "kind": "Publication",
+          "credit": "Frangella, Tropp & Udell",
+          "event": "Randomized Nyström approximation as a preconditioner.",
+          "source": "https://arxiv.org/abs/2110.02820"
         }
       ]
     },
@@ -4561,7 +5888,7 @@
       "form_kind": "Low-rank factorization",
       "factor_target": "Kernel matrix",
       "calculation": "M = LLᵀ + μI is the preconditioner for K + μI.",
-      "common_order": 112,
+      "common_order": 113,
       "imposed_constraints": [
         "Rank limit",
         "Selected rows or columns"
@@ -4593,6 +5920,15 @@
               "url": "https://github.com/eepperly/Randomly-Pivoted-Cholesky"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2023,
+          "kind": "Variant",
+          "credit": "Díaz, Epperly, Frangella, Tropp & Webber",
+          "event": "Randomized pivoted Cholesky for kernel ridge regression.",
+          "source": "https://arxiv.org/abs/2304.12465"
         }
       ]
     },
@@ -4650,7 +5986,7 @@
       "scope": "matrix",
       "form_kind": "Learned factorization",
       "factor_target": "System matrix",
-      "common_order": 115,
+      "common_order": 116,
       "imposed_constraints": [
         "Sparsity"
       ],
@@ -4679,6 +6015,15 @@
               "url": "https://github.com/paulhausner/neural-incomplete-factorization"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2024,
+          "kind": "Variant",
+          "credit": "Booth, Sun & Garnett",
+          "event": "Neural acceleration of incomplete Cholesky preconditioning.",
+          "source": "https://arxiv.org/abs/2403.00743"
         }
       ]
     },
@@ -4738,7 +6083,7 @@
       "scope": "matrix",
       "form_kind": "Learned factorization",
       "factor_target": "System matrix",
-      "common_order": 116,
+      "common_order": 117,
       "imposed_constraints": [
         "Sparsity",
         "Fixed support"
@@ -4768,6 +6113,15 @@
               "url": "https://github.com/paulhausner/neural-incomplete-factorization"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2024,
+          "kind": "Variant",
+          "credit": "Häusner, Nieto Juscafresa & Sjölund",
+          "event": "Learning incomplete factors for GMRES.",
+          "source": "https://arxiv.org/abs/2409.08262"
         }
       ]
     },
@@ -4813,11 +6167,20 @@
       "scope": "related",
       "form_kind": "Dynamics model",
       "factor_target": null,
-      "common_order": 30,
+      "common_order": 31,
       "imposed_constraints": [
         "Rank limit"
       ],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2010,
+          "kind": "Publication",
+          "credit": "Schmid",
+          "event": "Dynamic mode decomposition of flow data.",
+          "source": "https://www.cambridge.org/core/journals/journal-of-fluid-mechanics/article/abs/dynamic-mode-decomposition-of-numerical-and-experimental-data/AA4C763B525515AD4521A6CC5E10DBD4"
+        }
+      ]
     },
     {
       "id": "spai",
@@ -4871,11 +6234,20 @@
       "scope": "related",
       "form_kind": "Sparse inverse fit",
       "factor_target": null,
-      "common_order": 50,
+      "common_order": 51,
       "imposed_constraints": [
         "Sparsity"
       ],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1997,
+          "kind": "Publication",
+          "credit": "Grote & Huckle",
+          "event": "Parallel sparse approximate inverse construction.",
+          "source": "https://edoc.unibas.ch/entities/publication/db3ade55-4f27-4849-b996-0a5ddb37f7d6"
+        }
+      ]
     },
     {
       "id": "svd",
@@ -5034,7 +6406,23 @@
           ]
         }
       ],
-      "original_order": 1
+      "original_order": 1,
+      "history": [
+        {
+          "year": 1873,
+          "kind": "Early work",
+          "credit": "Beltrami",
+          "event": "Singular value decomposition of a real square matrix.",
+          "source": "https://epubs.siam.org/doi/10.1137/S0895479892229905"
+        },
+        {
+          "year": 1874,
+          "kind": "Early work",
+          "credit": "Jordan",
+          "event": "Independent development for real square matrices.",
+          "source": "https://epubs.siam.org/doi/10.1137/S0895479892229905"
+        }
+      ]
     },
     {
       "id": "qr",
@@ -5212,6 +6600,22 @@
               "url": "https://netlib.org/lapack/lapack_routine/dgetsqrhrt.f"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1907,
+          "kind": "Early work",
+          "credit": "Schmidt",
+          "event": "Orthogonalization of a sequence of vectors, a route to QR.",
+          "source": "https://onlinelibrary.wiley.com/doi/10.1002/nla.1839"
+        },
+        {
+          "year": 1961,
+          "kind": "Variant",
+          "credit": "Francis",
+          "event": "QR iteration for eigenvalues, distinct from the factorization itself.",
+          "source": "https://www.sciencedirect.com/science/article/pii/S0377042700004131"
         }
       ]
     },
@@ -5410,6 +6814,22 @@
             }
           ]
         }
+      ],
+      "history": [
+        {
+          "year": 1938,
+          "kind": "Early work",
+          "credit": "Banachiewicz",
+          "event": "A triangular decomposition in the development of modern LU.",
+          "source": "https://www.cfm.brown.edu/people/dobrush/cs52/Mathematica/Part2/LU.html"
+        },
+        {
+          "year": 1948,
+          "kind": "Publication",
+          "credit": "Turing",
+          "event": "Analyzes rounding error in triangular elimination.",
+          "source": "https://academic.oup.com/qjmam/article-abstract/1/1/287/1883483"
+        }
       ]
     },
     {
@@ -5548,6 +6968,15 @@
             }
           ]
         }
+      ],
+      "history": [
+        {
+          "year": 1910,
+          "kind": "Early work",
+          "credit": "Cholesky",
+          "event": "Manuscript describing the square-root method for normal equations.",
+          "source": "https://www.bibnum.education.fr/sites/default/files/analysis-cholesky-en.pdf#page=1"
+        }
       ]
     },
     {
@@ -5658,6 +7087,15 @@
             }
           ]
         }
+      ],
+      "history": [
+        {
+          "year": 1829,
+          "kind": "Early work",
+          "credit": "Cauchy",
+          "event": "Proves real eigenvalues for symmetric matrices.",
+          "source": "https://www.sciencedirect.com/science/article/pii/0315086075900324"
+        }
       ]
     },
     {
@@ -5704,7 +7142,7 @@
       "scope": "matrix",
       "form_kind": "Exact factorization",
       "factor_target": "Input matrix",
-      "common_order": 24,
+      "common_order": 25,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -5740,6 +7178,15 @@
               "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.schur.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1909,
+          "kind": "Formulation",
+          "credit": "Schur",
+          "event": "Unitary reduction of a complex matrix to triangular form.",
+          "source": "https://www.hamilton.ie/ollie/Downloads/NLA10.pdf#page=8"
         }
       ]
     },
@@ -5817,7 +7264,7 @@
       "scope": "matrix",
       "form_kind": "Exact factorization",
       "factor_target": "Input matrix",
-      "common_order": 25,
+      "common_order": 26,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -5849,6 +7296,15 @@
               "url": "https://github.com/scipy/scipy/blob/main/scipy/linalg/_decomp_polar.py"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1902,
+          "kind": "Early work",
+          "credit": "Autonne",
+          "event": "Polar decomposition of a matrix.",
+          "source": "https://www.cis.upenn.edu/~cis5150/cis515-18-sl13.pdf#page=9"
         }
       ]
     },
@@ -5902,7 +7358,7 @@
       "scope": "matrix",
       "form_kind": "Exact factorization",
       "factor_target": "Input matrix",
-      "common_order": 26,
+      "common_order": 27,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -5939,6 +7395,15 @@
               "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.ldl.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1977,
+          "kind": "Variant",
+          "credit": "Bunch & Kaufman",
+          "event": "Stable diagonal pivoting for symmetric indefinite systems.",
+          "source": "https://cir.nii.ac.jp/crid/1360855568883106944"
         }
       ]
     },
@@ -6013,7 +7478,7 @@
       "scope": "matrix",
       "form_kind": "Exact factorization",
       "factor_target": "Input matrix",
-      "common_order": 27,
+      "common_order": 28,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6050,6 +7515,15 @@
               "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.qr.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1987,
+          "kind": "Variant",
+          "credit": "Chan",
+          "event": "A rank-revealing QR procedure.",
+          "source": "https://www.sciencedirect.com/science/article/pii/0024379587901030"
         }
       ]
     },
@@ -6140,7 +7614,7 @@
       "scope": "matrix",
       "form_kind": "Matrix function factorization",
       "factor_target": "Matrix function",
-      "common_order": 31,
+      "common_order": 32,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6178,7 +7652,23 @@
       "indices": {
         "z": "complex variable",
         "j": "diagonal position"
-      }
+      },
+      "history": [
+        {
+          "year": 1931,
+          "kind": "Early work",
+          "credit": "Wiener & Hopf",
+          "event": "Original convolution equation on a half-line.",
+          "source": "https://academic.oup.com/nsr/article-pdf/8/2/nwaa225/38882452/nwaa225.pdf#page=1"
+        },
+        {
+          "year": 1958,
+          "kind": "Publication",
+          "credit": "Gohberg & Krein",
+          "event": "Matrix factorization for systems of convolution equations.",
+          "source": "https://academic.oup.com/nsr/article/8/2/nwaa225/5902871"
+        }
+      ]
     },
     {
       "id": "polynomial-wh",
@@ -6238,7 +7728,7 @@
       "scope": "matrix",
       "form_kind": "Matrix function factorization",
       "factor_target": "Matrix function",
-      "common_order": 32,
+      "common_order": 33,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6270,7 +7760,16 @@
       "indices": {
         "z": "complex variable",
         "j": "diagonal position"
-      }
+      },
+      "history": [
+        {
+          "year": 2022,
+          "kind": "Variant",
+          "credit": "Adukov, Adukova & Mishuris",
+          "event": "Explicit algorithm for a class of polynomial matrices.",
+          "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9257591/"
+        }
+      ]
     },
     {
       "id": "smith",
@@ -6319,7 +7818,7 @@
       "scope": "matrix",
       "form_kind": "Matrix function factorization",
       "factor_target": "Matrix function",
-      "common_order": 33,
+      "common_order": 34,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6350,7 +7849,23 @@
       ],
       "indices": {
         "z": "complex variable"
-      }
+      },
+      "history": [
+        {
+          "year": 1861,
+          "kind": "Early work",
+          "credit": "H. J. S. Smith",
+          "event": "Normal form for integer systems.",
+          "source": "https://upload.wikimedia.org/wikipedia/commons/5/56/On_Systems_of_Linear_Indeterminate_Equations_and_Congruences_%28IA_jstor-108738%29.pdf#page=1"
+        },
+        {
+          "year": 1878,
+          "kind": "Publication",
+          "credit": "Frobenius",
+          "event": "The polynomial-matrix form.",
+          "source": "https://eprints.maths.manchester.ac.uk/2293/1/VM60_review.pdf#page=6"
+        }
+      ]
     },
     {
       "id": "smith-mcmillan",
@@ -6401,7 +7916,7 @@
       "scope": "matrix",
       "form_kind": "Matrix function factorization",
       "factor_target": "Matrix function",
-      "common_order": 34,
+      "common_order": 35,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6432,7 +7947,16 @@
       ],
       "indices": {
         "z": "complex variable"
-      }
+      },
+      "history": [
+        {
+          "year": 1952,
+          "kind": "Publication",
+          "credit": "McMillan",
+          "event": "Realizability theory for rational transfer matrices.",
+          "source": "https://bitsavers.trailing-edge.com/magazines/Bell_System_Technical_Journal/BSTJ_V31N02_195203.pdf#page=3"
+        }
+      ]
     },
     {
       "id": "fejer-riesz",
@@ -6476,7 +8000,7 @@
       "scope": "matrix",
       "form_kind": "Matrix function factorization",
       "factor_target": "Matrix function",
-      "common_order": 35,
+      "common_order": 36,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6511,7 +8035,16 @@
       ],
       "indices": {
         "z": "complex variable"
-      }
+      },
+      "history": [
+        {
+          "year": 1968,
+          "kind": "Variant",
+          "credit": "Rosenblum",
+          "event": "Operator-valued extension of Fejér–Riesz factorization.",
+          "source": "https://uva.theopenscholar.com/files/james-rovnyak/files/p71.pdf#page=2"
+        }
+      ]
     },
     {
       "id": "spectral-factorization",
@@ -6563,7 +8096,7 @@
       "scope": "matrix",
       "form_kind": "Matrix function factorization",
       "factor_target": "Matrix function",
-      "common_order": 36,
+      "common_order": 37,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6601,7 +8134,16 @@
       "indices": {
         "ω": "angular frequency",
         "i": "imaginary unit"
-      }
+      },
+      "history": [
+        {
+          "year": 1957,
+          "kind": "Publication",
+          "credit": "Wiener & Masani",
+          "event": "Matrix spectral densities in multivariate prediction.",
+          "source": "https://projecteuclid.org/journals/acta-mathematica/volume-98/issue-none/The-prediction-theory-of-multivariate-stochastic-processes--I-The/10.1007/BF02404472.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "inner-outer",
@@ -6650,7 +8192,7 @@
       "scope": "matrix",
       "form_kind": "Matrix function factorization",
       "factor_target": "Matrix function",
-      "common_order": 37,
+      "common_order": 38,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6687,7 +8229,16 @@
       ],
       "indices": {
         "z": "complex variable"
-      }
+      },
+      "history": [
+        {
+          "year": 2000,
+          "kind": "Variant",
+          "credit": "Oară & Varga",
+          "event": "An algorithm for general inner–outer factorization.",
+          "source": "https://elib.dlr.de/3506/"
+        }
+      ]
     },
     {
       "id": "coprime",
@@ -6736,7 +8287,7 @@
       "scope": "matrix",
       "form_kind": "Matrix function factorization",
       "factor_target": "Matrix function",
-      "common_order": 38,
+      "common_order": 39,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6773,7 +8324,16 @@
       ],
       "indices": {
         "z": "complex variable"
-      }
+      },
+      "history": [
+        {
+          "year": 1984,
+          "kind": "Variant",
+          "credit": "Nett, Jacobson & Balas",
+          "event": "State-space formulas for doubly coprime factors.",
+          "source": "https://scholars.library.tamu.edu/vivo/display/n478812SE"
+        }
+      ]
     },
     {
       "id": "blaschke-potapov",
@@ -6822,7 +8382,7 @@
       "scope": "matrix",
       "form_kind": "Matrix function factorization",
       "factor_target": "Matrix function",
-      "common_order": 39,
+      "common_order": 40,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6859,7 +8419,16 @@
       "indices": {
         "z": "complex variable",
         "j": "position in product"
-      }
+      },
+      "history": [
+        {
+          "year": 1955,
+          "kind": "Formulation",
+          "credit": "Potapov",
+          "event": "Multiplicative structure of matrix-valued contractive functions.",
+          "source": "https://www.mathnet.ru/php/archive.phtml?jrnid=mmo&option_lang=eng&paperid=38&wshow=paper"
+        }
+      ]
     },
     {
       "id": "ldu",
@@ -6905,7 +8474,7 @@
       "scope": "matrix",
       "form_kind": "Exact factorization",
       "factor_target": "Input matrix",
-      "common_order": 40,
+      "common_order": 41,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -6934,6 +8503,15 @@
               "code": "import numpy as np\n\ndef ldu(A):\n    U = np.array(A, dtype=float, copy=True)\n    L = np.eye(len(U))\n    for i in range(len(U)):\n        if U[i, i] == 0:\n            raise ValueError(\"Zero pivot.\")\n        L[i+1:, i] = U[i+1:, i] / U[i, i]\n        U[i+1:, i:] -= np.outer(L[i+1:, i], U[i, i:])\n    d = U.diagonal().copy()\n    return L, np.diag(d), np.triu(U / d[:, None])\n"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1948,
+          "kind": "Publication",
+          "credit": "Turing",
+          "event": "Elimination expressed in triangular and diagonal factors.",
+          "source": "https://academic.oup.com/qjmam/article-abstract/1/1/287/1883483"
         }
       ]
     },
@@ -7046,7 +8624,7 @@
       "scope": "matrix",
       "form_kind": "Far-field factorization",
       "factor_target": "Far field",
-      "common_order": 41,
+      "common_order": 42,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -7114,6 +8692,19 @@
               "detail": "Flatiron Institute · The 3D Laplace solver uses plane-wave expansions for outgoing-to-incoming translations. Its Helmholtz solver changes translation scheme with frequency."
             }
           ]
+        }
+      ],
+      "fast_product": {
+        "branch": "Hierarchical approximations",
+        "order": 2
+      },
+      "history": [
+        {
+          "year": 1987,
+          "kind": "Formulation",
+          "credit": "Greengard & Rokhlin",
+          "event": "Fast multipole algorithm for particle simulations.",
+          "source": "https://doi.org/10.1016/0021-9991(87)90140-9"
         }
       ]
     },
@@ -7196,7 +8787,7 @@
         "j": "source box"
       },
       "calculation": "Apply the factors to qⱼ to obtain the contribution uᵢⱼ. Sum the distant contributions and add direct near interactions for the full potential in box i.",
-      "common_order": 42,
+      "common_order": 43,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -7230,6 +8821,19 @@
               "url": "https://github.com/lexingying/Kernel-independent-fast-multipole-method"
             }
           ]
+        }
+      ],
+      "fast_product": {
+        "branch": "Hierarchical approximations",
+        "order": 10
+      },
+      "history": [
+        {
+          "year": 2004,
+          "kind": "Variant",
+          "credit": "Ying, Biros & Zorin",
+          "event": "Adaptive kernel-independent multipole evaluation.",
+          "source": "https://doi.org/10.1016/j.jcp.2003.11.021"
         }
       ]
     },
@@ -7312,7 +8916,7 @@
         "j": "source box"
       },
       "calculation": "Apply the factors to qⱼ to obtain the contribution uᵢⱼ. Sum the distant contributions and add direct near interactions for the full potential in box i.",
-      "common_order": 43,
+      "common_order": 44,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -7344,6 +8948,19 @@
               "url": "https://github.com/ruoxi-wang/BBFMM3D"
             }
           ]
+        }
+      ],
+      "fast_product": {
+        "branch": "Hierarchical approximations",
+        "order": 11
+      },
+      "history": [
+        {
+          "year": 2009,
+          "kind": "Variant",
+          "credit": "Fong & Darve",
+          "event": "Black-box multipole interpolation.",
+          "source": "https://www.sciencedirect.com/science/article/pii/S0021999109004665"
         }
       ]
     },
@@ -7425,7 +9042,7 @@
       "form_kind": "Block factorization",
       "factor_target": "Separated block",
       "calculation": "Apply the factors to qⱼ to obtain the contribution uᵢⱼ. Sum the distant contributions and add direct near interactions for the full potential in box i.",
-      "common_order": 44,
+      "common_order": 45,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -7457,6 +9074,19 @@
               "url": "https://github.com/IChollet/defmm"
             }
           ]
+        }
+      ],
+      "fast_product": {
+        "branch": "Hierarchical approximations",
+        "order": 12
+      },
+      "history": [
+        {
+          "year": 2007,
+          "kind": "Publication",
+          "credit": "Engquist & Ying",
+          "event": "Directional multilevel algorithm for oscillatory kernels.",
+          "source": "https://stanford.edu/~lexing/helm3d.pdf#page=1"
         }
       ]
     },
@@ -7539,7 +9169,7 @@
       "form_kind": "Far-field factorization",
       "factor_target": "Far field",
       "calculation": "Build N and the far-field factors from the kernel and geometry at tolerance ε. Apply the factors to q from right to left and add Nq to obtain u. If Aq vanishes, use absolute error ‖u − Aq‖₂.",
-      "common_order": 45,
+      "common_order": 46,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -7571,6 +9201,19 @@
               "url": "https://github.com/wenyan4work/STKFMM"
             }
           ]
+        }
+      ],
+      "fast_product": {
+        "branch": "Hierarchical approximations",
+        "order": 13
+      },
+      "history": [
+        {
+          "year": 2017,
+          "kind": "Variant",
+          "credit": "Yan & Shelley",
+          "event": "Periodic kernel-independent multipole translations.",
+          "source": "https://arxiv.org/abs/1705.02043"
         }
       ]
     },
@@ -7640,7 +9283,7 @@
         "i": "row cluster",
         "j": "column cluster"
       },
-      "common_order": 52,
+      "common_order": 53,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -7670,6 +9313,19 @@
               "url": "https://github.com/H2Lib/H2Lib"
             }
           ]
+        }
+      ],
+      "fast_product": {
+        "branch": "Hierarchical approximations",
+        "order": 9
+      },
+      "history": [
+        {
+          "year": 2000,
+          "kind": "Formulation",
+          "credit": "Hackbusch, Khoromskij & Sauter",
+          "event": "Nested bases in H²-matrices.",
+          "source": "https://ideas.repec.org/h/spr/sprchp/978-3-642-59709-1_2.html"
         }
       ]
     },
@@ -7744,9 +9400,18 @@
       "scope": "related",
       "form_kind": "Approximate solve",
       "factor_target": null,
-      "common_order": 46,
+      "common_order": 47,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2014,
+          "kind": "Formulation",
+          "credit": "Ambikasaran & Darve",
+          "event": "Inverse fast multipole method.",
+          "source": "https://arxiv.org/abs/1407.1572"
+        }
+      ]
     },
     {
       "id": "h2-pc",
@@ -7805,9 +9470,18 @@
       "scope": "related",
       "form_kind": "Compressed inverse",
       "factor_target": null,
-      "common_order": 108,
+      "common_order": 109,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2015,
+          "kind": "Variant",
+          "credit": "Coulier, Pouransari & Darve",
+          "event": "Approximate inverse for hierarchical kernel systems.",
+          "source": "https://arxiv.org/abs/1508.01835"
+        }
+      ]
     },
     {
       "id": "block-jacobi",
@@ -7862,9 +9536,18 @@
       "scope": "related",
       "form_kind": "Block preconditioner",
       "factor_target": null,
-      "common_order": 49,
+      "common_order": 50,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1962,
+          "kind": "Reference",
+          "credit": "Varga",
+          "event": "First edition of Matrix Iterative Analysis, a reference on block iterations.",
+          "source": "https://link.springer.com/book/10.1007/978-3-642-05156-2"
+        }
+      ]
     },
     {
       "id": "h-matrix",
@@ -7920,7 +9603,7 @@
           "citation": "Per-Gunnar Martinsson · Compressing rank-structured matrices via randomized sampling"
         }
       ],
-      "common_order": 51,
+      "common_order": 52,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -7950,6 +9633,19 @@
               "url": "https://github.com/H2Lib/H2Lib"
             }
           ]
+        }
+      ],
+      "fast_product": {
+        "branch": "Hierarchical approximations",
+        "order": 14
+      },
+      "history": [
+        {
+          "year": 1999,
+          "kind": "Formulation",
+          "credit": "Hackbusch",
+          "event": "Hierarchical matrix arithmetic.",
+          "source": "https://link.springer.com/content/pdf/10.1007/s00211-008-0143-0.pdf#page=18"
         }
       ]
     },
@@ -8007,7 +9703,7 @@
           "citation": "Per-Gunnar Martinsson · Compressing rank-structured matrices via randomized sampling"
         }
       ],
-      "common_order": 53,
+      "common_order": 54,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -8039,6 +9735,19 @@
               "url": "https://github.com/pghysels/STRUMPACK"
             }
           ]
+        }
+      ],
+      "fast_product": {
+        "branch": "Hierarchical approximations",
+        "order": 15
+      },
+      "history": [
+        {
+          "year": 2006,
+          "kind": "Publication",
+          "credit": "Chandrasekaran, Gu & Pals",
+          "event": "ULV solver for hierarchically semiseparable matrices.",
+          "source": "https://epubs.siam.org/doi/10.1137/S0895479803436652"
         }
       ]
     },
@@ -8092,7 +9801,7 @@
       "scope": "matrix",
       "form_kind": "Joint factorization",
       "factor_target": "Matrix pair",
-      "common_order": 55,
+      "common_order": 56,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -8129,6 +9838,15 @@
               "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.qz.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1973,
+          "kind": "Formulation",
+          "credit": "Moler & Stewart",
+          "event": "QZ algorithm for generalized eigenvalue problems.",
+          "source": "https://epubs.siam.org/doi/10.1137/0710024"
         }
       ]
     },
@@ -8175,7 +9893,7 @@
       "scope": "matrix",
       "form_kind": "Exact factorization",
       "factor_target": "Input matrix",
-      "common_order": 56,
+      "common_order": 57,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -8213,6 +9931,15 @@
               "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.hessenberg.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1940,
+          "kind": "Early work",
+          "credit": "Hessenberg",
+          "event": "Report on reduction to Hessenberg form.",
+          "source": "https://www.tuhh.de/~matjz/papers/talks/Zemke_2012_Kickoff.pdf#page=13"
         }
       ]
     },
@@ -8258,7 +9985,7 @@
       "scope": "matrix",
       "form_kind": "Exact factorization",
       "factor_target": "Input matrix",
-      "common_order": 59,
+      "common_order": 60,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -8291,6 +10018,15 @@
               "url": "https://the-walrus.readthedocs.io/en/stable/code/decompositions.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1924,
+          "kind": "Publication",
+          "credit": "Takagi",
+          "event": "Diagonal representation for complex symmetric matrices.",
+          "source": "https://www.jstage.jst.go.jp/article/jjm1924/1/0/1_0_83/_article/-char/ja"
         }
       ]
     },
@@ -8339,7 +10075,7 @@
       "scope": "matrix",
       "form_kind": "Symplectic factorization",
       "factor_target": "Positive definite matrix",
-      "common_order": 60,
+      "common_order": 61,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -8372,6 +10108,15 @@
               "url": "https://the-walrus.readthedocs.io/en/stable/code/decompositions.html"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1936,
+          "kind": "Formulation",
+          "credit": "Williamson",
+          "event": "Symplectic normal form for quadratic Hamiltonians.",
+          "source": "https://scixplorer.org/abs/1936AmJM...58..141W/abstract"
         }
       ]
     },
@@ -8418,10 +10163,26 @@
       "scope": "related",
       "form_kind": "Graph embedding",
       "factor_target": null,
-      "common_order": 63,
+      "common_order": 64,
       "imposed_constraints": [],
       "algorithms": [],
-      "calculation": "Use the k eigenvectors as columns of U, then cluster its rows to obtain c. Fix the initialization for reproducible labels."
+      "calculation": "Use the k eigenvectors as columns of U, then cluster its rows to obtain c. Fix the initialization for reproducible labels.",
+      "history": [
+        {
+          "year": 1973,
+          "kind": "Early work",
+          "credit": "Fiedler",
+          "event": "Algebraic connectivity and the graph Laplacian.",
+          "source": "https://dmlcz-proxy.ics.muni.cz/bitstream/handle/10338.dmlcz/101168/CzechMathJ_23-1973-2_11.pdf#page=2"
+        },
+        {
+          "year": 2001,
+          "kind": "Variant",
+          "credit": "Ng, Jordan & Weiss",
+          "event": "A normalized spectral clustering algorithm.",
+          "source": "https://papers.nips.cc/paper/2092-on-spectral-clustering-analysis-and-an-algorithm"
+        }
+      ]
     },
     {
       "id": "jacobi",
@@ -8472,9 +10233,18 @@
       "scope": "related",
       "form_kind": "Scaling",
       "factor_target": null,
-      "common_order": 72,
+      "common_order": 73,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1845,
+          "kind": "Publication",
+          "credit": "Jacobi",
+          "event": "Simultaneous iterative updates for linear systems.",
+          "source": "https://pages.stat.wisc.edu/~bwu62/771/hingham2002.pdf#page=351"
+        }
+      ]
     },
     {
       "id": "weighted-jacobi",
@@ -8526,9 +10296,18 @@
       "scope": "related",
       "form_kind": "Scaling",
       "factor_target": null,
-      "common_order": 73,
+      "common_order": 74,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1964,
+          "kind": "Variant",
+          "credit": "Fedorenko",
+          "event": "Damped Jacobi relaxation in early multigrid work.",
+          "source": "https://homepage.tudelft.nl/a1k53/Papers/Other/ESEG2011NM.pdf#page=2"
+        }
+      ]
     },
     {
       "id": "equilibration",
@@ -8586,9 +10365,18 @@
       "scope": "related",
       "form_kind": "Scaling",
       "factor_target": null,
-      "common_order": 74,
+      "common_order": 75,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2001,
+          "kind": "Variant",
+          "credit": "Ruiz",
+          "event": "Iterative row and column equilibration.",
+          "source": "https://www.numerical.rl.ac.uk/media/reports/drRAL2001034.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "gauss-seidel",
@@ -8643,9 +10431,18 @@
       "scope": "related",
       "form_kind": "Triangular splitting",
       "factor_target": null,
-      "common_order": 75,
+      "common_order": 76,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1874,
+          "kind": "Publication",
+          "credit": "Seidel",
+          "event": "Publication on successive updates for linear systems.",
+          "source": "https://pages.stat.wisc.edu/~bwu62/771/hingham2002.pdf#page=351"
+        }
+      ]
     },
     {
       "id": "sor",
@@ -8701,9 +10498,18 @@
       "scope": "related",
       "form_kind": "Triangular splitting",
       "factor_target": null,
-      "common_order": 76,
+      "common_order": 77,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1950,
+          "kind": "Publication",
+          "credit": "Young",
+          "event": "Doctoral work on overrelaxation for difference equations.",
+          "source": "https://web.stanford.edu/class/cme324/young.pdf#page=3"
+        }
+      ]
     },
     {
       "id": "ssor",
@@ -8766,9 +10572,18 @@
       "form_kind": "Factored preconditioner",
       "factor_target": null,
       "calculation": "M is the preconditioner. The scale is c = 1 / [ω(2 − ω)].",
-      "common_order": 77,
+      "common_order": 78,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1955,
+          "kind": "Variant",
+          "credit": "Sheldon",
+          "event": "Symmetric successive overrelaxation.",
+          "source": "https://ir.cwi.nl/pub/9174/9174D.pdf#page=3"
+        }
+      ]
     },
     {
       "id": "parasails",
@@ -8824,9 +10639,18 @@
       "scope": "related",
       "form_kind": "Sparse inverse fit",
       "factor_target": null,
-      "common_order": 85,
+      "common_order": 86,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2001,
+          "kind": "Variant",
+          "credit": "Chow",
+          "event": "Parallel sparse approximate inverse with prescribed sparsity patterns.",
+          "source": "https://journals.sagepub.com/doi/10.1177/109434200101500106"
+        }
+      ]
     },
     {
       "id": "neumann",
@@ -8880,12 +10704,21 @@
       "scope": "related",
       "form_kind": "Polynomial operator",
       "factor_target": null,
-      "common_order": 86,
+      "common_order": 87,
       "imposed_constraints": [],
       "algorithms": [],
       "indices": {
         "j": "term, 0 to k − 1"
-      }
+      },
+      "history": [
+        {
+          "year": 1877,
+          "kind": "Early work",
+          "credit": "Carl Neumann",
+          "event": "Potential theory and iterative series expansions.",
+          "source": "https://encyclopediaofmath.org/wiki/Neumann_series"
+        }
+      ]
     },
     {
       "id": "chebyshev",
@@ -8944,9 +10777,18 @@
       "scope": "related",
       "form_kind": "Polynomial operator",
       "factor_target": null,
-      "common_order": 87,
+      "common_order": 88,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1961,
+          "kind": "Variant",
+          "credit": "Golub & Varga",
+          "event": "Chebyshev semi-iterative methods.",
+          "source": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2FABE7BD50568960C8CD86A6F4D77D72/S0962492924000096a.pdf/acceleration-methods-for-fixed-point-iterations.pdf#page=21"
+        }
+      ]
     },
     {
       "id": "block-diagonal",
@@ -9003,9 +10845,18 @@
       "scope": "related",
       "form_kind": "Block preconditioner",
       "factor_target": null,
-      "common_order": 88,
+      "common_order": 89,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2000,
+          "kind": "Variant",
+          "credit": "Murphy, Golub & Wathen",
+          "event": "Ideal block preconditioning for indefinite systems.",
+          "source": "https://epubs.siam.org/doi/abs/10.1137/S1064827599355153"
+        }
+      ]
     },
     {
       "id": "block-triangular",
@@ -9061,9 +10912,18 @@
       "scope": "related",
       "form_kind": "Block preconditioner",
       "factor_target": null,
-      "common_order": 89,
+      "common_order": 90,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1988,
+          "kind": "Variant",
+          "credit": "Bramble & Pasciak",
+          "event": "Triangular preconditioning for indefinite systems.",
+          "source": "https://electronicsandbooks.com/edt/manual/Magazine/M/Mathematics%20of%20Computation/1960-2002/pdf/1988_v050_n181/2007912.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "schur-pc",
@@ -9180,7 +11040,7 @@
         "related": "dsa",
         "link": "See the diffusion correction used in transport"
       },
-      "common_order": 90,
+      "common_order": 91,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -9212,6 +11072,15 @@
               "url": "https://petsc.org/release/manualpages/PC/PCFieldSplitSetSchurFactType/"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 1917,
+          "kind": "Early work",
+          "credit": "Schur",
+          "event": "Determinant identity underlying Schur complement reduction.",
+          "source": "https://spiral.imperial.ac.uk/server/api/core/bitstreams/590dda79-dd11-4de4-893d-19ccded4c177/content#page=10"
         }
       ]
     },
@@ -9265,9 +11134,18 @@
       "scope": "related",
       "form_kind": "Schur approximation",
       "factor_target": null,
-      "common_order": 91,
+      "common_order": 92,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1972,
+          "kind": "Formulation",
+          "credit": "Patankar & Spalding",
+          "event": "Pressure correction for coupled flow equations.",
+          "source": "https://www.sciencedirect.com/science/article/abs/pii/0017931072900543"
+        }
+      ]
     },
     {
       "id": "pcd",
@@ -9323,9 +11201,18 @@
       "scope": "related",
       "form_kind": "Inverse Schur action",
       "factor_target": null,
-      "common_order": 92,
+      "common_order": 93,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2002,
+          "kind": "Publication",
+          "credit": "Kay, Loghin & Wathen",
+          "event": "Convection–diffusion preconditioner for the Oseen equations.",
+          "source": "https://ora.ox.ac.uk/objects/uuid%3A457aa1e4-2f1e-4f19-b295-724fd813bed7/files/mbf869dbb8fa091a40332adcda4603d60#page=1"
+        }
+      ]
     },
     {
       "id": "lsc",
@@ -9379,9 +11266,18 @@
       "scope": "related",
       "form_kind": "Inverse Schur action",
       "factor_target": null,
-      "common_order": 93,
+      "common_order": 94,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2006,
+          "kind": "Publication",
+          "credit": "Elman, Howle, Shadid, Shuttleworth & Tuminaro",
+          "event": "Comparison of commutator-based flow preconditioners.",
+          "source": "https://www.cs.umd.edu/~elman/papers/tax.pdf"
+        }
+      ]
     },
     {
       "id": "amg",
@@ -9435,9 +11331,18 @@
       "scope": "related",
       "form_kind": "Coarse projection",
       "factor_target": null,
-      "common_order": 94,
+      "common_order": 95,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1984,
+          "kind": "Publication",
+          "credit": "Brandt, McCormick & Ruge",
+          "event": "Algebraic multigrid for sparse systems.",
+          "source": "https://netlib.sandia.gov/bibnet/authors/b/brandt-achi.html"
+        }
+      ]
     },
     {
       "id": "gmg",
@@ -9490,9 +11395,18 @@
       "scope": "related",
       "form_kind": "Multigrid cycle",
       "factor_target": null,
-      "common_order": 95,
+      "common_order": 96,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1961,
+          "kind": "Early work",
+          "credit": "Fedorenko",
+          "event": "A multilevel relaxation scheme for elliptic problems.",
+          "source": "https://www.mathnet.ru/php/archive.phtml?jrnid=zvmmf&option_lang=eng&paperid=8014&wshow=paper"
+        }
+      ]
     },
     {
       "id": "smoothed-aggregation",
@@ -9549,9 +11463,18 @@
       "scope": "related",
       "form_kind": "Transfer operator",
       "factor_target": null,
-      "common_order": 96,
+      "common_order": 97,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1996,
+          "kind": "Formulation",
+          "credit": "Vaněk, Mandel & Brezina",
+          "event": "Algebraic multigrid using smoothed aggregation.",
+          "source": "https://doi.org/10.1007/BF02238511"
+        }
+      ]
     },
     {
       "id": "mgr",
@@ -9606,9 +11529,18 @@
       "scope": "related",
       "form_kind": "Coarse projection",
       "factor_target": null,
-      "common_order": 97,
+      "common_order": 98,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1983,
+          "kind": "Publication",
+          "credit": "Ries, Trottenberg & Winter",
+          "event": "A note on multigrid reduction methods.",
+          "source": "https://portal.mardi4nfdi.de/wiki/A_note_on_MGR_methods"
+        }
+      ]
     },
     {
       "id": "schwarz",
@@ -9662,12 +11594,21 @@
       "scope": "related",
       "form_kind": "Additive correction",
       "factor_target": null,
-      "common_order": 98,
+      "common_order": 99,
       "imposed_constraints": [],
       "algorithms": [],
       "indices": {
         "i": "subdomain index"
-      }
+      },
+      "history": [
+        {
+          "year": 1987,
+          "kind": "Formulation",
+          "credit": "Dryja & Widlund",
+          "event": "Additive variant of the Schwarz method.",
+          "source": "https://www.unige.ch/~gander/Preprints/7Things.pdf#page=3"
+        }
+      ]
     },
     {
       "id": "ras",
@@ -9723,12 +11664,21 @@
       "scope": "related",
       "form_kind": "Additive correction",
       "factor_target": null,
-      "common_order": 99,
+      "common_order": 100,
       "imposed_constraints": [],
       "algorithms": [],
       "indices": {
         "i": "subdomain index"
-      }
+      },
+      "history": [
+        {
+          "year": 1999,
+          "kind": "Formulation",
+          "credit": "Cai & Sarkis",
+          "event": "Restricted additive Schwarz preconditioning.",
+          "source": "https://epubs.siam.org/doi/abs/10.1137/S106482759732678X"
+        }
+      ]
     },
     {
       "id": "multiplicative-schwarz",
@@ -9781,12 +11731,21 @@
       "scope": "related",
       "form_kind": "Error propagation",
       "factor_target": null,
-      "common_order": 100,
+      "common_order": 101,
       "imposed_constraints": [],
       "algorithms": [],
       "indices": {
         "i": "subdomain index"
-      }
+      },
+      "history": [
+        {
+          "year": 1870,
+          "kind": "Early work",
+          "credit": "H. A. Schwarz",
+          "event": "Alternating subdomain solves.",
+          "source": "https://beckassets.blob.core.windows.net/product/readingsample/759174/9780521602860_excerpt_001.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "bddc",
@@ -9839,9 +11798,18 @@
       "scope": "related",
       "form_kind": "Interface correction",
       "factor_target": null,
-      "common_order": 101,
+      "common_order": 102,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2003,
+          "kind": "Formulation",
+          "credit": "Dohrmann",
+          "event": "Substructuring by constrained energy minimization.",
+          "source": "https://doi.org/10.1137/S1064827502412887"
+        }
+      ]
     },
     {
       "id": "feti-dp",
@@ -9894,9 +11862,18 @@
       "scope": "related",
       "form_kind": "Dual operator",
       "factor_target": null,
-      "common_order": 102,
+      "common_order": 103,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2001,
+          "kind": "Formulation",
+          "credit": "Farhat et al.",
+          "event": "Dual–primal finite element tearing and interconnecting.",
+          "source": "https://onlinelibrary.wiley.com/doi/10.1002/nme.76"
+        }
+      ]
     },
     {
       "id": "deflation",
@@ -9951,9 +11928,18 @@
       "scope": "related",
       "form_kind": "Projection",
       "factor_target": null,
-      "common_order": 103,
+      "common_order": 104,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1987,
+          "kind": "Publication",
+          "credit": "Nicolaides",
+          "event": "Deflation for conjugate gradients in boundary value problems.",
+          "source": "https://epubs.siam.org/doi/10.1137/0724027"
+        }
+      ]
     },
     {
       "id": "coarse-correction",
@@ -10008,9 +11994,18 @@
       "scope": "related",
       "form_kind": "Additive correction",
       "factor_target": null,
-      "common_order": 104,
+      "common_order": 105,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1987,
+          "kind": "Variant",
+          "credit": "Dryja & Widlund",
+          "event": "A two-level Schwarz framework with coarse correction.",
+          "source": "https://cs.nyu.edu/media/publications/TR1994-654.pdf#page=3"
+        }
+      ]
     },
     {
       "id": "circulant",
@@ -10062,9 +12057,18 @@
       "scope": "related",
       "form_kind": "Structured surrogate",
       "factor_target": null,
-      "common_order": 105,
+      "common_order": 106,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1986,
+          "kind": "Publication",
+          "credit": "Strang",
+          "event": "A circulant preconditioner for Toeplitz systems.",
+          "source": "https://www.siue.edu/~juliu/teaching/2020Spring/LectureSlides/strang1986.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "kronecker-pc",
@@ -10123,7 +12127,7 @@
       "scope": "tensor",
       "form_kind": "Kronecker product",
       "factor_target": "Input matrix",
-      "common_order": 106,
+      "common_order": 107,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -10155,6 +12159,15 @@
               "code": "import numpy as np\n\ndef pairs(A, shape, r):\n    # The first factor has shape (m, n).\n    m, n = shape\n    p, q = A.shape[0] // m, A.shape[1] // n\n    T = A.reshape(m, p, n, q).transpose(0, 2, 1, 3)\n    U, s, Vh = np.linalg.svd(T.reshape(m*n, p*q), full_matrices=False)\n    return [(U[:, i].reshape(m, n) * np.sqrt(s[i]),\n             Vh[i].reshape(p, q) * np.sqrt(s[i]))\n            for i in range(min(r, len(s)))]\n\ndef preconditioner(A, m, n):\n    if A.shape != (m*n, m*n):\n        raise ValueError(\"Check the two block sizes.\")\n    C, D = pairs(A, (m, m), 1)[0]\n    if np.linalg.matrix_rank(C) < m or np.linalg.matrix_rank(D) < n:\n        raise ValueError(\"Singular Kronecker factor.\")\n    return C, D\n"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2010,
+          "kind": "Variant",
+          "credit": "Ullmann",
+          "event": "Kronecker product preconditioning for stochastic Galerkin systems.",
+          "source": "https://epubs.siam.org/doi/abs/10.1137/080742853"
         }
       ]
     },
@@ -10214,7 +12227,7 @@
       "scope": "matrix",
       "form_kind": "Approximate factorization",
       "factor_target": "System matrix",
-      "common_order": 107,
+      "common_order": 108,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -10247,6 +12260,15 @@
               "url": "https://github.com/H2Lib/H2Lib/blob/master/Library/harith.h"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2005,
+          "kind": "Publication",
+          "credit": "Bebendorf",
+          "event": "Preprint on hierarchical approximate LU for finite element matrices.",
+          "source": "https://www.mis.mpg.de/de/publications/preprint-repository/article/2005/issue-8"
         }
       ]
     },
@@ -10310,9 +12332,18 @@
           "citation": "Per-Gunnar Martinsson · Compressing rank-structured matrices via randomized sampling"
         }
       ],
-      "common_order": 109,
+      "common_order": 110,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2010,
+          "kind": "Variant",
+          "credit": "Xia & Gu",
+          "event": "HSS-based approximate Cholesky preconditioning.",
+          "source": "https://www.math.purdue.edu/~xiaj/work/schurmonospd.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "hodlr-pc",
@@ -10373,9 +12404,18 @@
           "citation": "Per-Gunnar Martinsson · Compressing rank-structured matrices via randomized sampling"
         }
       ],
-      "common_order": 110,
+      "common_order": 111,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2016,
+          "kind": "Variant",
+          "credit": "Aminfar, Ambikasaran & Darve",
+          "event": "A block low-rank solver applied to frontal matrices.",
+          "source": "https://www.sciencedirect.com/science/article/abs/pii/S0021999115006750"
+        }
+      ]
     },
     {
       "id": "blendenpik",
@@ -10431,7 +12471,7 @@
       "scope": "matrix",
       "form_kind": "Sketch factorization",
       "factor_target": "Sketched matrix",
-      "common_order": 113,
+      "common_order": 114,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -10462,6 +12502,15 @@
               "url": "https://github.com/haimav/Blendenpik"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2010,
+          "kind": "Formulation",
+          "credit": "Avron, Maymounkov & Toledo",
+          "event": "Blendenpik for least squares.",
+          "source": "https://dspace.mit.edu/entities/publication/5fda68e7-5bf9-4029-bdb1-4ddfcc30e712"
         }
       ]
     },
@@ -10523,7 +12572,7 @@
       "scope": "matrix",
       "form_kind": "Sketch factorization",
       "factor_target": "Sketched matrix",
-      "common_order": 114,
+      "common_order": 115,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -10554,6 +12603,15 @@
               "url": "https://web.stanford.edu/group/SOL/software/lsrn/"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2011,
+          "kind": "Formulation",
+          "credit": "Meng, Saunders & Mahoney",
+          "event": "Parallel randomized least-squares solver.",
+          "source": "https://arxiv.org/abs/1109.5981"
         }
       ]
     },
@@ -10665,9 +12723,18 @@
         "related": "schur-pc",
         "link": "See the general block LDU factorization"
       },
-      "common_order": 117,
+      "common_order": 118,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 1977,
+          "kind": "Publication",
+          "credit": "Alcouffe",
+          "event": "Diffusion synthetic acceleration for transport iteration.",
+          "source": "https://wx1.ans.org/pubs/journals/nse/a_27375"
+        }
+      ]
     },
     {
       "id": "shifted-laplacian",
@@ -10722,9 +12789,18 @@
       "scope": "related",
       "form_kind": "Shifted operator",
       "factor_target": null,
-      "common_order": 118,
+      "common_order": 119,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2004,
+          "kind": "Variant",
+          "credit": "Erlangga, Vuik & Oosterlee",
+          "event": "Complex shifted Laplace preconditioning for Helmholtz systems.",
+          "source": "https://diamhomes.ewi.tudelft.nl/~kvuik/workshop_waves/erlangga.pdf#page=1"
+        }
+      ]
     },
     {
       "id": "sweeping",
@@ -10782,7 +12858,7 @@
       "scope": "matrix",
       "form_kind": "Approximate factorization",
       "factor_target": "System matrix",
-      "common_order": 119,
+      "common_order": 120,
       "imposed_constraints": [],
       "algorithms": [
         {
@@ -10809,6 +12885,15 @@
               "url": "https://github.com/lexingying/Sweeping-preconditioner"
             }
           ]
+        }
+      ],
+      "history": [
+        {
+          "year": 2011,
+          "kind": "Publication",
+          "credit": "Engquist & Ying",
+          "event": "Sweeping with moving perfectly matched layers.",
+          "source": "https://stanford.edu/~lexing/sweeppml.pdf#page=1"
         }
       ]
     },
@@ -10867,9 +12952,18 @@
       "scope": "related",
       "form_kind": "Additive preconditioner",
       "factor_target": null,
-      "common_order": 120,
+      "common_order": 121,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2007,
+          "kind": "Publication",
+          "credit": "Hiptmair & Xu",
+          "event": "Nodal auxiliary space preconditioning for curl and divergence spaces.",
+          "source": "https://www.research-collection.ethz.ch/items/74b56557-c294-48c1-bbe5-dabc44ffd749"
+        }
+      ]
     },
     {
       "id": "calderon",
@@ -10924,9 +13018,18 @@
       "scope": "related",
       "form_kind": "Operator composition",
       "factor_target": null,
-      "common_order": 121,
+      "common_order": 122,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "history": [
+        {
+          "year": 2008,
+          "kind": "Variant",
+          "credit": "Andriulli et al.",
+          "event": "Multiplicative Calderón preconditioning of the electric field integral equation.",
+          "source": "https://backoffice.biblio.ugent.be/download/677845/679404#page=1"
+        }
+      ]
     }
   ]
 }

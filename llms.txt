@@ -8,11 +8,21 @@ Igor Carron started this guide in 2011 to compare the constraints imposed on unk
 
 ## Catalog
 
-- [Methods](./methods.json) — Version 2.0, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 2.2, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
 - [Original notes](./archive.html) — Long-form discussion, diagrams and bibliographies from the original edition.
+
+## Dates and sources
+
+The [timeline](./#timeline) uses methods[].history[]. Each item includes year, kind, credit, event and source. Cite the linked work for its specific milestone. Keep early work distinct from a later variant or textbook treatment. Do not equate the earliest listed date with proof of invention. Use ./#timeline/fft for a single technique or ./#timeline/fast-products for a group.
+
+## Fast structured matrix–vector products
+
+Open [Fast products](./#fast-products) or call search_methods with {"query":"fast products"}. Group by fast_product.branch and use fast_product.order when no sort is requested. Exact transforms (FFT, FWHT) apply a prescribed map. Hierarchical approximations (multipole, butterfly and hierarchical formats) exploit structure in a given operator. Inverse solvers remain separate. Use ./#multipole for the full multipole group.
+
+Open [Random projections](./#random-projections) or use {"query":"random projections"}. For distance preservation or sketching use phd (FJLT) or srht. For Gaussian kernel features use fastfood or sorf. The equality defines a sampled map. Use the same draw across inputs. The error concerns geometry or a kernel estimate. H is orthonormal throughout. The factor √n/σ in Fastfood accounts for both normalized Hadamard passes. The PHD sparse factor includes 1/√m. Read each record’s dx definition before changing symbols.
 
 ## Mathematical form
 
@@ -75,3 +85,7 @@ Use ./#multipole or query "fast multipole methods" for the illustrated topic. So
 ## Kernel factorization and classical maps
 
 Use ./#kernel for the Gram matrix technique and ./#implementation/kernel for algorithm profiles. Nyström is one of its algorithms. See ./#maps and ./#maps/conditions for Jun Lu’s Figures 1 and 2, respectively. Attribution and source links are in credits.json. Follow the links into individual techniques for the full input, factor and constraint definitions.
+
+## Fourier matrix factorization
+
+Use ./#fft or query FFT, DFT or Fourier matrix. The example uses radix-2 Cooley–Tukey, with product indices in descending order. Apply P first, then B₁, B₂ and the remaining stages in ascending order. In the alternate notation X is the permutation and D is the stage product. Check algorithms for mixed radices, coprime lengths and Bluestein convolution.

@@ -180,7 +180,7 @@ for(const notation of ['standard','dx']){
 console.log('Verified directional multipole indices in both notations.');
 
 // A solver goal alone must never qualify a method as a matrix factorization.
-const matrixIds = new Set(('svd pca qr lu cholesky eigen nmf kmeans bss-ica sparse-pca dictionary-learning recommender randnla schur polar ldl rrqr cur kernel wiener-hopf polynomial-wh smith smith-mcmillan fejer-riesz spectral-factorization inner-outer coprime blaschke-potapov ldu fmm kernel-independent-multipole black-box-multipole directional-multipole periodic-multipole ilu icc h-matrix h2 hss butterfly qz hessenberg id takagi williamson kmedians gen-mf archetypal binary-mf plsi ilu0 iluk ilut ilutp milu fsai ainv schur-pc h-lu nystrom-pc rpcholesky blendenpik lsrn neural-ic neural-ilu sweeping').split(' '));
+const matrixIds = new Set(('svd pca qr lu cholesky eigen nmf kmeans bss-ica sparse-pca dictionary-learning recommender randnla schur polar ldl rrqr cur kernel wiener-hopf polynomial-wh smith smith-mcmillan fejer-riesz spectral-factorization inner-outer coprime blaschke-potapov ldu fmm kernel-independent-multipole black-box-multipole directional-multipole periodic-multipole ilu icc h-matrix h2 hss fft fwht phd fastfood srht sorf butterfly qz hessenberg id takagi williamson kmedians gen-mf archetypal binary-mf plsi ilu0 iluk ilut ilutp milu fsai ainv schur-pc h-lu nystrom-pc rpcholesky blendenpik lsrn neural-ic neural-ilu sweeping').split(' '));
 const tensorIds=new Set(['tensor','tensor-train','tucker','kronecker','kronecker-pc']);
 for(const notation of ['standard','dx']){
   const rows=await queryCatalog('all methods',{notation});
@@ -313,7 +313,7 @@ function equationRoles(v) {
   assert.deepEqual(Object.keys(v.roles).sort(),[...known,...unknown].sort(),msg+' roles');
   for(const name of all)assert.ok(v.roles[name]?.trim(),msg+' missing role '+name);
   for(const key of ['derived','computed'])assert.ok(!(key in v),msg+' extra category '+key);
-  const strip=x=>x.replace(/softmax_rows|k-means|blockdiag|diag|tril|rows|V-cycle|tr\(|or |Weighted |KL| on data/g,' ');
+  const strip=x=>x.replace(/cos\(|exp\(|softmax_rows|k-means|blockdiag|diag|tril|rows|V-cycle|tr\(|or |Weighted |KL| on data/g,' ');
   const eq=strip(v.formula);
   for(const name of unknown)assert.ok(eq.includes(name),msg+' missing '+name+' from '+eq);
   const loss=/^(Exact\b|No fitting loss|Task loss|ICA contrast)/.test(v.loss)?'':strip(v.loss);
@@ -372,3 +372,90 @@ assert.deepEqual(grouped,[[31],[9]]);
 console.log('Verified '+(methods.length*2)+' equation and role sets, both agent paths, multipole products and both map link sets.');
 
 assert.doesNotMatch(app,/class="derived"|>Computed<|hasDerived/);
+
+const fftView={};
+runInNewContext(app.slice(app.indexOf('function fourierFactors'),app.indexOf('function fftDiagram')),fftView);
+const factors=fftView.fourierFactors();
+assert.deepEqual(Array.from(factors,m=>m.flat().filter(v=>v!==null).length),[8,16,16,16,64]);
+for(let i=0;i<8;i++){
+  const {trace,error}=fftView.fourierTrace(factors,i);
+  assert.ok(error<1e-12);
+  assert.deepEqual(Array.from(trace,t=>t.filter(([a,b])=>Math.hypot(a,b)>1e-12).length),[1,1,2,4,8]);
+  for(let j=0;j<8;j++){
+    const [a,b]=trace[4][j],angle=-2*Math.PI*i*j/8;
+    assert.ok(Math.hypot(a-Math.cos(angle),b-Math.sin(angle))<1e-12);
+  }
+}
+for(const notation of ['standard','dx']){
+  for(const name of ['FFT','DFT','fast Fourier transform','Fourier matrix','Bluestein','Good Thomas']){
+    const [match]=await queryCatalog(name,{notation});
+    assert.equal(match.id,'fft',name);
+    assert.equal(match.known,'n, Fₙ, x');
+    assert.equal(match.unknown,notation==='dx'?'X, Bⱼ, D, y':'P, Bⱼ, y');
+    assert.equal(match.algorithms.length,3);
+  }
+}
+assert.ok(!app.includes('raw.githubusercontent.com'));
+console.log('Verified all 64 entries in the Fourier matrix, every stage and both agent notation modes.');
+
+const demo = {};
+runInNewContext(read('products.js').split('function productLinks')[0],demo);
+for(const irregular of [false,true]){
+  for (const order of [0,4,8,12]){
+    const t=demo.logProduct(irregular,order);
+    const covered=new Uint8Array(64*64);
+    for(const [x,y,w] of t.blocks)for(let i=x;i<x+w;i++)for(let j=y;j<y+w;j++)covered[i*64+j]++;
+    assert.ok(covered.every(c=>c===1));
+    if(irregular)assert.equal(t.fourier,null);else assert.ok(t.fftError<1e-13);
+    assert.ok(t.mpError<({0:.3,4:.001,8:.00002,12:.000001})[order]);
+  }
+}
+for(const notation of ['standard','dx']){
+  const rows=await queryCatalog('fast matrix-vector products',{notation});
+  assert.equal(rows.length,15);
+  assert.deepEqual(Array.from(rows,r=>r.id).slice(0,4),['fft','fmm','phd','fastfood']);
+  assert.ok(rows.every(m=>m.fast_product&&m.scope==='matrix'&&!m.preconditioner));
+  const rand=await queryCatalog('random projections',{notation});
+  assert.deepEqual(new Set(rand.map(m=>m.id)),new Set(['srht','fastfood','sorf','phd']));
+  for(const [query,id] of [['FJLT','phd'],['PHD','phd'],['fast food','fastfood'],['Walsh Hadamard','fwht']])assert.equal((await queryCatalog(query,{notation}))[0].id,id);
+  for(const m of rand)for(let seed=1;seed<65;seed++){
+    const t=demo.sampledMap(m.id,seed);
+    const values=t.factors.reduceRight((x,f)=>f.M.map(row=>row.reduce((s,v,i)=>s+v*x[i],0)),[1,0,0,0,0,0,0,0]);
+    assert.ok(t.y.every((v,i)=>Math.abs(values[i]*t.scale-v)<1e-12));
+    if(m.id==='sorf'||m.id==='srht'){
+      const gram=times(t.A,t.A[0].map((_,i)=>t.A.map(row=>row[i])));
+      const diag=m.id==='sorf'?8:2;
+      assert.ok(gram.every((r,i)=>r.every((v,j)=>Math.abs(v-(i===j?diag:0))<1e-12)));
+    }
+  }
+}
+for(const page of ['index.html','archive.html','credits.html'])assert.equal((read(page).match(/src="counter.js/g)||[]).length,1);
+for(const hostname of ['igorcarron.github.io','matrix-jungle-carron.igorcarron.chatgpt.site','localhost','127.0.0.1','other.example']){
+  const scripts=[],host={location:{hostname},window:{},document:{querySelector:()=>scripts[0],createElement:()=>({dataset:{}}),head:{append:x=>scripts.push(x)}}};
+  for(let i=0;i<2;i++)runInNewContext(read('counter.js'),host);
+  const allow=['igorcarron.github.io','matrix-jungle-carron.igorcarron.chatgpt.site'].includes(hostname);
+  assert.equal(scripts.length,allow?1:0);
+  if(allow){
+    assert.equal(host.window.sc_project,13196972);
+    assert.equal(host.window.sc_security,'68d6eb6e');
+    assert.equal(scripts[0].src,'https://www.statcounter.com/counter/counter.js');
+  }
+}
+console.log('Verified fast product examples, projection draws and Statcounter loading by hostname.');
+const timeline={};
+runInNewContext(read('timeline.js'),timeline);
+const events=timeline.datedMethods(methods);
+assert.equal(new Set(events.map(e=>e.id)).size,methods.length);
+assert.ok(events.every(e=>new URL(e.source).protocol==='https:'&&e.credit&&e.event&&e.kind));
+const decades=timeline.timelineColumns(events,null);
+assert.equal(decades.flatMap(d=>d.entries).length,events.length);
+for (const d of decades)assert.deepEqual(Array.from(timeline.timelineColumns(events,d.date).flatMap(year=>year.entries)),Array.from(d.entries));
+for (const id of ['phd','fft','fmm','fastfood','wiener-hopf']){
+  const record=mock.byId[id];
+  const api=(await queryCatalog('all methods')).find(m=>m.id===id);
+  assert.deepEqual(record.history,api.history);
+  assert.ok(home.includes('href="#timeline"'));
+}
+assert.deepEqual(mock.byId.fft.history.map(h=>h.year),[1805,1965]);
+assert.deepEqual(mock.byId['wiener-hopf'].history.map(h=>h.year),[1931,1958]);
+console.log('Verified '+events.length+' milestones, decade and year counts across '+methods.length+' techniques.');

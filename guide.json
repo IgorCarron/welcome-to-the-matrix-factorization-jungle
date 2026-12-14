@@ -38,6 +38,55 @@
     ]
   },
   {
+    "task": "Apply a structured matrix quickly",
+    "options": [
+      {
+        "condition": "A translation-invariant kernel on a uniform line",
+        "reason": "Constant diagonals allow zero padding and a circulant FFT product. A multipole expansion is also possible when distant interactions are compressible.",
+        "methods": [
+          "fft",
+          "fmm",
+          "h2"
+        ]
+      },
+      {
+        "condition": "Interactions between irregularly spaced points",
+        "reason": "Test whether distant clusters admit short expansions. Compare an analytic multipole expansion with interpolation and nested low-rank bases.",
+        "methods": [
+          "fmm",
+          "black-box-multipole",
+          "h2"
+        ]
+      },
+      {
+        "condition": "Preserve distances or a low-dimensional subspace",
+        "reason": "PHD uses a sparse random projection after mixing. SRHT samples rows after mixing. Reuse one draw for all inputs and measure distortion.",
+        "methods": [
+          "phd",
+          "srht",
+          "fwht"
+        ]
+      },
+      {
+        "condition": "Approximate a Gaussian kernel with random features",
+        "reason": "Fastfood uses two Hadamard passes and random radii. SORF uses three passes with fixed row lengths. Compare kernel error at the same bandwidth and feature count.",
+        "methods": [
+          "fastfood",
+          "sorf",
+          "kernel"
+        ]
+      },
+      {
+        "condition": "An exact discrete transform",
+        "reason": "Use the FFT for complex exponentials or the fast Walsh–Hadamard transform for orthogonal sign patterns.",
+        "methods": [
+          "fft",
+          "fwht"
+        ]
+      }
+    ]
+  },
+  {
     "task": "Choose a preconditioner",
     "options": [
       {
@@ -385,6 +434,28 @@
         "methods": [
           "dmd",
           "pca"
+        ]
+      }
+    ]
+  },
+  {
+    "task": "Apply a Fourier transform",
+    "options": [
+      {
+        "condition": "Equally spaced samples at standard Fourier frequencies",
+        "reason": "Use the FFT to apply the exact discrete Fourier matrix. The radix-2 example shows the sparsity at each stage. Compare with the general butterfly construction for oscillatory kernels.",
+        "methods": [
+          "fft",
+          "butterfly"
+        ]
+      },
+      {
+        "condition": "An oscillatory kernel beyond the ordinary DFT",
+        "reason": "Check complementary low rank for butterfly compression and directional separation for wave kernels. A standard FFT applies only with suitable Fourier structure.",
+        "methods": [
+          "butterfly",
+          "directional-multipole",
+          "fft"
         ]
       }
     ]

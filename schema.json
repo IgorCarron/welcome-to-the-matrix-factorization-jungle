@@ -8,7 +8,7 @@
   ],
   "properties": {
     "version": {
-      "const": "2.0"
+      "const": "2.2"
     },
     "methods": {
       "type": "array",
@@ -45,7 +45,8 @@
           "factor_target",
           "algorithms",
           "imposed_constraints",
-          "common_order"
+          "common_order",
+          "history"
         ],
         "properties": {
           "id": {
@@ -889,7 +890,9 @@
                 "Selected rows or columns",
                 "Simplex",
                 "Sparsity",
-                "Zero diagonal"
+                "Zero diagonal",
+                "Random signs",
+                "Orthogonality"
               ]
             },
             "uniqueItems": true,
@@ -904,6 +907,72 @@
             "type": "integer",
             "minimum": 1,
             "description": "Position in Igor Carron’s original Quick Reference tables, including the additive decompositions. Omitted on later additions."
+          },
+          "fast_product": {
+            "type": "object",
+            "required": [
+              "branch",
+              "order"
+            ],
+            "description": "Fast structured matrix–vector products. The branch states what the product is built to do.",
+            "properties": {
+              "branch": {
+                "enum": [
+                  "Exact transforms",
+                  "Hierarchical approximations",
+                  "Random embeddings",
+                  "Random features"
+                ]
+              },
+              "order": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "history": {
+            "type": "array",
+            "minItems": 1,
+            "description": "Dated milestones for this technique. A cited milestone need not establish priority.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "year",
+                "kind",
+                "credit",
+                "event",
+                "source"
+              ],
+              "properties": {
+                "year": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "kind": {
+                  "enum": [
+                    "Early work",
+                    "Formulation",
+                    "Publication",
+                    "Variant",
+                    "Reference"
+                  ]
+                },
+                "credit": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "event": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
           }
         },
         "additionalProperties": false,

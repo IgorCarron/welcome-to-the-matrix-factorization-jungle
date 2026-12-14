@@ -28,6 +28,13 @@ const scopes={
 const pcQuery=q=>['precondition','preconditioner','preconditioners','preconditioning','preconditionners','preconditionner'].includes(q);
 const fnQuery=q=>['matrix functions','matrices of functions','matrix of functions','matrix valued functions','matrix valued function','function matrices','matrix function factorizations'].includes(q);
 const mpQuery=q=>['fmm','multipole','multipoles','multipole methods','fast multipole','fast multipoles','fast multipole method','fast multipole methods'].includes(q);
+const productsTitle='Fast matrix–vector products';
+const projectionsTitle='Random projections';
+const productQuery=q=>['fast products','fast transforms','fast operators','fast matvec','fast matvecs','fast structured transforms','fast linear transforms','fast matrix vector multiplication','fast matrix vector product','fast matrix vector products','fast structured matrix vector products','structured matrix vector products','structured operators','fft and fmm','fft fmm','fft and fast multipole methods','fft vs fmm','fmm and fft','fft and multipole','fft and fast multipole method'].includes(q);
+const projectionQuery=q=>/^(?:(?:fast |structured )*(?:random |randomized )(?:projections?|embeddings?|transforms?|projections? and features)|structured projections?|fast projections?)$/.test(q);
+const isProjection=m=>['Random embeddings','Random features'].includes(m.fast_product?.branch);
+const mapAlias=q=>({__proto__:null,'phd':'phd','p h d':'phd','fjlt':'phd','fast jl':'phd','fast johnson lindenstrauss transform':'phd','fast food':'fastfood','fastfood':'fastfood','srht':'srht','sorf':'sorf','fwht':'fwht','fht':'fwht','wht':'fwht','hadamard':'fwht','fast hadamard transform':'fwht','walsh hadamard':'fwht','fast walsh hadamard transform':'fwht'})[q];
+const fftQuery=q=>['fft','dft','fourier','fourier matrix','fourier transform','fast fourier transform','discrete fourier transform','fourier matrix factorization','fourier factorization'].includes(q);
 const gramQuery=q=>/^(?:kernel(?: matrix)?|gram(?: matrix)?)(?: factori[sz]ations?)?$/.test(q);
 const mapsQuery=q=>['jun lu','world map','world maps','jun lu maps','jun lu taxonomy','classical decompositions','matrix decomposition world map'].includes(q);
 const originalQuery=q=>['original table','original list','original quick reference'].includes(q);
@@ -126,6 +133,7 @@ function tile(m){
     let a=seed*.82+.16;
     if(m.id==='svd') a=i===j?1:.08+.61*Math.exp(-Math.abs(i-j)/1.3);
     else if(m.id==='nmf') a=i<3?(j<3?.93:.22):(j>=3?.72:.4),a+=seed*.23-.115;
+    else if(m.id==='fft')a=(i===j||Math.abs(i-j)===3)?1:.12;
     else if(m.family==='Sparse')a=seed>.72?.52+seed*.48:.12;
     else if(m.family==='Operators')a=.15+.85*((i-j+6)%6)/5;
     else if(['cholesky','lu','qr','rrqr','ldl'].includes(m.id))a=(m.id==='cholesky'?i>=j:j>=i)?1-.09*Math.abs(i-j):.1;
@@ -153,7 +161,7 @@ function explain(m,key){
   const symbols=m[key].split(', ');
   return symbols.map(symbol=>'<span class="term"><b>'+formulaText(symbol)+'</b> '+esc(m.roles[symbol])+'</span>').join(' ')||'—';
 }
-const subtitle=m=>m.id==='kernel'?'Positive semidefinite Gram matrix':m.id==='dsa'?'Particle transport · DSA':m.id==='fmm'?'Classical expansion · FMM':m.id==='ifmm'?'Approximate solve · IFMM':m.id==='compressed-sensing'?'Single measurement vector (SMV)':esc(m.name);
+const subtitle=m=>m.id==='fft'?'Fast Fourier Transform':m.id==='kernel'?'Positive semidefinite Gram matrix':m.id==='dsa'?'Particle transport · DSA':m.id==='fmm'?'Classical expansion · FMM':m.id==='ifmm'?'Approximate solve · IFMM':m.id==='compressed-sensing'?'Single measurement vector (SMV)':esc(m.name);
 function pcDetails(m){
   const p=m.preconditioner;
   if(!p)return '—';
@@ -170,7 +178,8 @@ function implLink(m,includeFamily=true){
   const levels=[...new Set(m.algorithms.flatMap(a=>a.blas_levels))].sort();
   const label=levels.length?' · BLAS '+levels.join('/'):'';
   const count=m.algorithms.length;
-  return familyLink+'<a class="implLink" href="#implementation/'+m.id+'" aria-label="Algorithms and implementations for '+esc(m.short)+label+'">'+icon('tree')+'<span>'+count+(count===1?' algorithm':' algorithms')+'</span>'+(levels.length?'<span class="kernelTag">BLAS '+levels.join('/')+'</span>':'')+'</a>';
+  const parent=includeFamily&&['fft','fmm','phd','fastfood','fwht'].includes(m.id)?'<a class="familyLink" href="#fast-products">Fast matrix–vector products →</a>':'';
+  return parent+familyLink+'<a class="implLink" href="#implementation/'+m.id+'" aria-label="Algorithms and implementations for '+esc(m.short)+label+'">'+icon('tree')+'<span>'+count+(count===1?' algorithm':' algorithms')+'</span>'+(levels.length?'<span class="kernelTag">BLAS '+levels.join('/')+'</span>':'')+'</a>';
 }
 function card(m){
   const facts=Object.entries(visibleFields).map(([field,label])=>'<dt>'+label+'</dt><dd>'+explain(m,field)+'</dd>').join('');
@@ -232,6 +241,10 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
     if(intent)return m.goals.includes(intent);
     if(topic)return m.resource_group==='fast-solvers'||!!m.multipole;
     if(mapsQuery(q))return m.family==='Classical';
+    if(productQuery(q))return !!m.fast_product;
+    if(projectionQuery(q))return isProjection(m);
+    if(mapAlias(q))return mapAlias(q)===m.id;
+    if(fftQuery(q))return m.id==='fft';
     if(kernel&&q!=='kernel')return m.id==='kernel';
     if(pcQuery(q))return true;
     if(fnQuery(q))return !!m.function_order;
@@ -247,6 +260,7 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
   if(sort==='common')matches.sort((a,b)=>a.common_order-b.common_order);
   else if(sort)matches.sort((a,b)=>(sort==='family'?a.family.localeCompare(b.family):0)||a.short.localeCompare(b.short));
   else if(originalQuery(q))matches.sort(priority);
+  else if(productQuery(q)||projectionQuery(q))matches.sort((a,b)=>a.fast_product.order-b.fast_product.order);
   else if(topic)matches.sort((a,b)=>(a.multipole?.order||100)-(b.multipole?.order||100));
   else if(mpQuery(q))matches.sort((a,b)=>a.multipole.order-b.multipole.order);
   else if(fnQuery(q))matches.sort((a,b)=>a.function_order-b.function_order);
@@ -258,6 +272,9 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
 function render(){
   if(!loaded)return;
   const functions=fnQuery(plain(search.value))&&!family;
+  const products=productQuery(plain(search.value))&&!family;
+  const projections=projectionQuery(plain(search.value))&&!family;
+  const fft=fftQuery(plain(search.value))&&!family;
   const gram=gramQuery(plain(search.value))&&!family&&plain(search.value)!=='kernel';
   const pc=pcActive(),multi=mpQuery(plain(search.value))&&!family;
   $('#pcPanel').hidden=!pc;
@@ -268,7 +285,7 @@ function render(){
   $('#emptySearch').hidden=!search.value;$('kbd').hidden=!!search.value;
   const sensing=plain(search.value)==='compressed sensing'&&!family;
   const fast=fastQuery(plain(search.value))&&!family;
-  $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.hasAttribute('data-sensing')?sensing:el.hasAttribute('data-kernel')?gram:el.hasAttribute('data-pc')?pc:el.hasAttribute('data-multipole')?multi:el.hasAttribute('data-functions')?functions:el.dataset.family===family&&!gram&&!sensing&&!fast&&!multi&&!functions&&(!pc||!!family)));
+  $$('.chip').forEach(el=>el.setAttribute('aria-pressed',el.hasAttribute('data-sensing')?sensing:el.hasAttribute('data-products')?products:el.hasAttribute('data-projections')?projections:el.hasAttribute('data-fft')?fft:el.hasAttribute('data-kernel')?gram:el.hasAttribute('data-pc')?pc:el.hasAttribute('data-multipole')?multi:el.hasAttribute('data-functions')?functions:el.dataset.family===family&&!products&&!projections&&!fft&&!gram&&!sensing&&!fast&&!multi&&!functions&&(!pc||!!family)));
   $$('[data-view]').forEach(el=>el.setAttribute('aria-pressed',el.dataset.view===view));
   const candidates=findMethods({goal,pc:picked,value:search.value,group:family,task:$('#task').value,phase:$('#phase').checked,examples:$('#examples').checked,sort:$('#sort').value,constraint:$('#constraint').value,blas:$('#blasLevel').value});
   const matches=chooseScope(candidates);
@@ -281,6 +298,14 @@ function render(){
   const summary=$('#summary');summary.hidden=!(count||search.value||family||constraint||blas);
   summary.innerHTML='<span>'+[search.value?'“'+esc(search.value)+'”':'',family,goal,$('#task').value,constraint==='imposed'?'Imposed constraints':esc(constraint),blas==='other'?'Other kernels':blas?'BLAS '+esc(blas):'',$('#phase').checked?'Phase transition':'',$('#examples').checked?'Code example':''].filter(Boolean).join(' · ')+'</span><button class="text-btn" data-reset>Clear all</button>';
   if(family==='Classical'||mapsQuery(plain(search.value)))summary.insertAdjacentHTML('beforeend','<a class="out" href="#maps">Jun Lu’s world maps</a><a class="out" href="#maps/conditions">Choose by matrix structure</a>');
+  if(products||projections){
+    summary.innerHTML=productGuide(projections);
+  }else if(mapAlias(plain(search.value))&&matches.length&&isProjection(matches[0])){
+    summary.insertAdjacentHTML('beforeend',productLinks(matches[0])+projectionDemo(matches[0].id));
+  }else if(fft||multi||family==='Structured'||goal==='Accelerate application'||mapAlias(plain(search.value))==='fwht'){
+    summary.insertAdjacentHTML('beforeend',productLinks());
+  }
+  if(fft&&candidates.length)summary.insertAdjacentHTML('beforeend','<a class="out" href="#fft">Fourier matrix and algorithms</a><a class="out" href="#compare=fft,butterfly">Compare FFT and butterfly factorization</a>'+fftDemo());
   if(gram&&candidates.length)summary.insertAdjacentHTML('beforeend','<a class="out" href="#implementation/kernel">Explore kernel algorithms</a><a class="out" href="archive.html#kernel">Original kernel references</a>');
   if(sensing&&candidates.length===3)summary.insertAdjacentHTML('beforeend','<a class="text-btn" href="#compare='+sensingIds.join(',')+'">Compare all three</a>');
   if(pc&&!constraint&&!blas&&!family&&!$('#task').value&&!$('#phase').checked&&!$('#examples').checked&&(!search.value||pcQuery(plain(search.value))))summary.hidden=true;
@@ -290,7 +315,7 @@ function render(){
   }
   if(multi){
     summary.innerHTML='<div id="fastTopic"><div class="row"><h3>Fast Multipole Methods</h3><button class="text-btn" data-reset>Clear all</button></div>'+
-      '<p>Five forward methods evaluate kernel products. H² describes the shared matrix structure. The two inverse methods approximate a solve.</p>'+
+      productLinks(byId.fmm)+'<p>Five forward methods evaluate kernel products. H² describes the shared matrix structure. The two inverse methods approximate a solve.</p>'+
       '<div class="resourceLinks"><a class="out" href="#compare=fmm,ifmm,h2">Compare forward, inverse and H²</a><a class="out" href="#preconditioners">Explore preconditioners →</a></div></div>';
   }
   if(fast){
@@ -298,7 +323,7 @@ function render(){
       '<p>The fast multipole method evaluates a dense kernel product. The inverse fast multipole method approximates a solve. Preconditioners aim to reduce the work of an iterative solver.</p>'+
       '<div class="resourceLinks"><a class="out" href="#compare=fmm,ifmm,h2">Compare multipole methods and H²</a><a class="out" href="#compare=ilu,icc,spai">Compare sparse preconditioners</a><a class="out" href="archive.html#fast-solvers">Original section and figures</a><a class="out" href="#preconditioners">All preconditioners</a></div></div>';
   }
-  if((fast||multi||search.value.trim())&&candidates.some(m=>m.id==='fmm')&&(fast||multi||/multipole|\bfmm\b/i.test(search.value))){
+  if(!products&&(fast||multi||search.value.trim())&&candidates.some(m=>m.id==='fmm')&&(fast||multi||/multipole|\bfmm\b/i.test(search.value))){
     summary.insertAdjacentHTML('beforeend',multipoleFamily()+multipoleFigures(byId.fmm));
   }
   history.replaceState(history.state,'',queryUrl());
@@ -353,17 +378,17 @@ document.addEventListener('click',e=>{
   if('family' in d){
     scopeChoice='';
     if(!d.family){family='';render();return}
-    if(gramQuery(plain(search.value))||plain(search.value)==='compressed sensing'||fastQuery(plain(search.value))||mpQuery(plain(search.value))||fnQuery(plain(search.value)))search.value='';
+    if(productQuery(plain(search.value))||projectionQuery(plain(search.value))||fftQuery(plain(search.value))||gramQuery(plain(search.value))||plain(search.value)==='compressed sensing'||fastQuery(plain(search.value))||mpQuery(plain(search.value))||fnQuery(plain(search.value)))search.value='';
     family=d.family;render();
   }
   if('shift' in d)drawShift(+d.shift);
   if('pcReset' in d){scopeChoice='';clearPC();family='';render()}
-  if('sensing' in d||'kernel' in d||'pc' in d||'multipole' in d||'functions' in d){
+  if('products' in d||'projections' in d||'sensing' in d||'kernel' in d||'fft' in d||'pc' in d||'multipole' in d||'functions' in d){
     const wasOn=b.getAttribute('aria-pressed')==='true';
     reset();
     if(!wasOn){
       if('pc' in d)$('#goal').value='Precondition';
-      else search.value='kernel' in d?'Kernel factorization':'functions' in d?'Matrices of functions':'multipole' in d?'Fast Multipole Methods':'compressed sensing';
+      else search.value='products' in d?productsTitle:'projections' in d?projectionsTitle:'fft' in d?'FFT':'kernel' in d?'Kernel factorization':'functions' in d?'Matrices of functions':'multipole' in d?'Fast Multipole Methods':'compressed sensing';
       render();
     }
     $('#catalog').scrollIntoView();
@@ -387,7 +412,7 @@ async function start(){
   family=Object.hasOwn(families,searchParams.get('family'))?searchParams.get('family'):'';
   view=['grid','tree'].includes(searchParams.get('view'))?searchParams.get('view'):'list';
   setupFilters();
-  drawJungleTree();
+  drawJungleTree();startHistory();
   for(const key of ['task','sort','goal','constraint','blas']){
     const select=$(key==='blas'?'#blasLevel':'#'+key),value=searchParams.get(key);
     if(value&&[...select.options].some(o=>o.value===value))select.value=value;
@@ -439,6 +464,7 @@ function links(m){
   if(m.implementation&&m.implementation!==m.reference&&!m.algorithms.some(a=>a.implementations.some(c=>c.url===m.implementation)))entries.push(external(m.implementation,(m.id==='wiener-hopf'?'Polynomial case':'Related software')+' · '+m.software));
   for(const entry of m.sources||[])entries.push(external(entry.reference,entry.citation));
   if(m.family==='Classical')entries.push('<a class="out" href="#maps">Jun Lu’s world maps</a>');
+  if(isProjection(m))entries.push('<a class="out" href="#fwht">Fast Walsh–Hadamard transform</a>');
   if(m.function_order)entries.push('<a class="out" href="#matrix-functions">Matrices of functions</a>');
   if(m.preconditioner)entries.push('<a class="out" href="credits.html#preconditioning">Classification and sources</a>');
   if(m.resource_group)entries.push('<a class="out" href="archive.html#'+m.resource_group+'">Original notes</a>');
@@ -568,21 +594,92 @@ function showBlas(){
       ['https://docs.nvidia.com/cuda/cusparse/','NVIDIA · cuSPARSE']
     ].map(([url,name])=>external(url,name)).join('')+'</div></section>');
 }
+// An entry is an eighth-root exponent, or null for a structural zero.
+// With zero-based indices, F[k,l] = exp(-2πi k l/8).
+function fourierFactors(){
+  const matrix=fn=>Array.from({length:8},(_,r)=>Array.from({length:8},(_,c)=>fn(r,c)));
+  const reverse=k=>((k&1)<<2)|(k&2)|(k>>2);
+  const F=matrix((r,c)=>r*c%8),P=matrix((r,c)=>reverse(r)===c?0:null);
+  const stages=[2,4,8].map(width=>matrix((r,c)=>{
+    const half=width/2;
+    if(Math.floor(r/width)!==Math.floor(c/width)||r%half!==c%half)return null;
+    if(c%width<half)return 0;
+    return ((r%half)*8/width+(r%width>=half?4:0))%8;
+  }));
+  return [P,...stages,F];
+}
+function fourierTrace(matrices,sample){
+  const apply=(M,x)=>M.map(row=>row.reduce(([real,imag],e,col)=>{
+    if(e===null)return [real,imag];
+    const a=-Math.PI*e/4,c=Math.cos(a),s=Math.sin(a),[u,v]=x[col];
+    return [real+c*u-s*v,imag+s*u+c*v];
+  },[0,0]));
+  const x=Array.from({length:8},(_,i)=>[+(i===sample),0]);
+  const trace=[x];
+  for(const M of matrices.slice(0,4))trace.push(apply(M,trace.at(-1)));
+  const direct=apply(matrices[4],x);
+  const error=Math.max(...direct.map(([a,b],k)=>Math.hypot(a-trace[4][k][0],b-trace[4][k][1])));
+  return {trace,error};
+}
+function fftDiagram(step=4,sample=1){
+  const mats=fourierFactors(),{trace,error}=fourierTrace(mats,sample);
+  const colors=['#047350','#106c9d','#4547a6','#7f44a1','#b53155','#b74e11','#956304','#4d7516'];
+  const phases=['1','(1−i)/√2','−i','(−1−i)/√2','−1','(−1+i)/√2','i','(1+i)/√2'];
+  const dx=notation==='dx',perm=dx?'X':'P';
+  const names=[perm,'B₁','B₂','B₃','F₈'];
+  const caption=['Reverse the three bits of each sample index. This only reorders the entries.','Mix neighboring pairs. Each input now contributes to two positions.','Combine the pairs into groups of four. Each input now contributes to four positions.','Combine the two halves. Every input now contributes to all eight frequencies.','The dense Fourier matrix gives the same output as the three stages after the permutation.'];
+  function matrix(i){
+    const M=mats[i],entries=M.flat(),active=i===step;
+    const squares=entries.map((e,j)=>'<rect x="'+(j%8*10+1)+'" y="'+(Math.floor(j/8)*10+1)+'" rx="1" width="8" height="8" fill="'+(e===null?'#e7efec':colors[e])+'"><title>Row '+Math.floor(j/8)+', column '+j%8+' · '+(e===null?'0':phases[e])+'</title></rect>').join('');
+    const count=entries.filter(e=>e!==null).length;
+    return '<button class="fftGrid" data-fftstage="'+i+'" aria-label="'+names[i]+', '+count+' nonzeros" aria-pressed="'+active+'"><b>'+names[i]+'</b><svg viewBox="0 0 80 80" aria-hidden="true">'+squares+'</svg><span>'+count+'</span></button>';
+  }
+  const format=([a,b])=>{
+    if(Math.hypot(a,b)<1e-10)return '<span class="fftZero">0</span>';
+    const e=(Math.round(-Math.atan2(b,a)*4/Math.PI)+8)%8;
+    return '<span style="color:'+colors[e]+'" title="'+phases[e]+'">'+(e%2?'ω'+['⁰','¹','²','³','⁴','⁵','⁶','⁷'][e]:phases[e])+'</span>';
+  };
+  const vector=trace[Math.min(step+1,4)];
+  const explanation=step===4?'y':step===0?perm+'x':['','B₁','B₂ B₁','B₃ B₂ B₁'][step]+' '+perm+'x';
+  return '<h3>One dense matrix, three sparse stages</h3>'+
+    '<p>Select a matrix. Read from right to left, starting with '+perm+'. Numbers below the grids count nonzero entries. Gray cells are zero. Colors show complex phase.</p>'+
+    '<div class="fftLine">'+matrix(4)+'<b>=</b>'+matrix(3)+matrix(2)+matrix(1)+matrix(0)+'</div>'+
+    (dx?'<p class="fftGroup">D = B₃ B₂ B₁ &nbsp; · &nbsp; X is the bit-reversal permutation.</p>':'')+
+    '<div class="fftSample"><span>Unit input at index</span><div role="group" aria-label="Input index">'+Array.from({length:8},(_,i)=>'<button data-fftsample="'+i+'" aria-pressed="'+(i===sample)+'">'+i+'</button>').join('')+'</div></div>'+
+    '<div aria-live="polite" class="fftReadout"><b>'+names[step]+'</b> · '+caption[step]+'<div class="fftValues"><b>'+explanation+'</b><div>'+vector.map(format).join('')+'</div></div>'+
+    '<small>ω = exp(−2πi/8). The other seven input values are zero. Maximum difference between dense and factored outputs '+(error<1e-12?'&lt; 10⁻¹²':error.toExponential(2))+'.</small></div>'+
+    '<p class="fftCredit">Original diagram calculated from the eight-point DFT. '+external(byId.fft.reference,'Cooley & Tukey (1965)')+' · '+external(byId.fft.sources[2].reference,'MIT 6.300 · FFT as a matrix factorization')+'</p>';
+}
+function fftDemo(){
+  return '<section class="fftDemo" data-step="4" data-sample="1">'+fftDiagram()+'</section>';
+}
+document.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-fftstage],button[data-fftsample]');
+  if(!button)return;
+  const root=button.closest('.fftDemo'),stage=button.hasAttribute('data-fftstage');
+  const step=Number(button.dataset.fftstage??root.dataset.step);
+  const sample=Number(button.dataset.fftsample??root.dataset.sample);
+  root.dataset.step=step;root.dataset.sample=sample;
+  root.innerHTML=fftDiagram(step,sample);
+  root.querySelector(stage?'[data-fftstage="'+step+'"]':'[data-fftsample="'+sample+'"]').focus({preventScroll:true});
+});
 function showMethod(m){
   let group=resources[m.resource_group],details=Object.entries(labels).filter(([k])=>m[k]||k==='pc'&&m.preconditioner).map(([k,v])=>'<dt>'+v+'</dt><dd>'+explain(m,k)+'</dd>').join('');
   let example=m.example?'<section class="block"><div class="row"><h3>'+m.example.language+' example</h3>'+copyBtn('snippet','Copy code')+'</div><pre id="snippet">'+esc(m.example.code)+'</pre></section>':'';
   let more=group?.items.length?'<details class="block"><summary>'+group.items.length+' related resources · '+esc(group.title)+'</summary>'+related(group.items)+'</details>':'';
   const actions='<div class="actions">'+add(m)+'<button class="text-btn" data-add="'+m.id+'">Compare</button><button class="btn" data-copy="link">'+icon('link')+'Copy link</button>'+copyBtn('json','Copy JSON')+implLink(m,false)+'</div>';
-  modal(esc(m.name),'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task,
+  modal(esc(m.name),'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task+' '+methodDate(m),
     '<p class="lead">'+esc(m.use)+'</p>'+notationChoice()+'<div '+color(m)+'>'+formula(m)+'</div>'+actions+blockIdentity(m)+
     (m.function_order||m.id==='ldu'?'<div class="resourceLinks"><a class="out" href="#matrix-functions">Matrices of functions · Explore the shifts</a><a class="out" href="#compare=ldu,wiener-hopf,smith">Compare LDU, Wiener–Hopf &amp; Smith</a></div>':'')+
+    (m.fast_product?productLinks(m):'')+(isProjection(m)?projectionDemo(m.id):'')+
     (m.multipole?'<div class="resourceLinks familyJump"><a class="out" href="#multipole">All 8 entries in a table →</a><a class="out" href="#compare=fmm,kernel-independent-multipole,black-box-multipole">Compare three forward methods</a></div>':'')+
+    (m.id==='fft'?fftDemo()+'<div class="resourceLinks"><a class="out" href="#compare=fft,butterfly">Compare FFT and butterfly factorization</a></div>':m.id==='butterfly'?'<div class="resourceLinks"><a class="out" href="#fft">See an exact Fourier matrix factorization</a></div>':'')+
     (m.multipole?multipoleFamily(m):'')+multipoleFigures(m)+'<dl>'+details+'</dl>'+profiles(m)+(m.id==='smith-mcmillan'?smithExample():'')+(m.id==='wiener-hopf'?whDemo():'')+
     (sensingIds.includes(m.id)?'<a class="out" href="#compare=compressed-sensing,mmv,mcs">Compare compressed sensing, MMV and matrix sensing</a>':'')+
     (m.id==='compressed-sensing'?sensingDemo():'')+
     (['svd','randnla','pca'].includes(m.id)?'<a href="#lab" class="btn primary">Try truncated SVD in the lab</a>':'')+
     (m.phase_transition?'<section class="block note" id="phaseStudy"><h3>Phase transition</h3><p>'+esc(m.phase_transition.scope)+'</p>'+external(m.phase_transition.evidence,m.phase_citation)+'</section>':'')+
-    fastLinks(m)+example+'<section class="block"><h3>Further reading and software</h3>'+links(m)+'</section>'+more,m.multipole?'wide':'');
+    fastLinks(m)+example+'<section class="block"><h3>Further reading and software</h3>'+links(m)+'</section>'+more,(m.multipole||m.id==='fft'||isProjection(m))?'wide':'');
   if(jumpToEvidence){
     jumpToEvidence=false;
     $('#phaseStudy')?.scrollIntoView({block:'center'});
@@ -695,20 +792,21 @@ function comparePanel(){
   if($('#sample'))$('#sample').onclick=()=>{selected=['svd','nmf','rpca'];updateTray();comparePanel()};
 }
 function showAgents(){
-  const path=location.hostname.endsWith('chatgpt.site')?'https://raw.githubusercontent.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/codex/matrix-jungle-explorer/methods.json':new URL('methods.json',location.href).href;
+  const path=new URL('methods.json',location.href).href;
+  const local=location.hostname.endsWith('chatgpt.site');
   modal('For agents','Machine-readable reference',
   '<p class="lead">Read the same records used by the explorer. Use <code>scope</code> to separate matrix products, tensor products and related methods. For matrix factorizations, request <code>scope</code> set to <code>matrix</code> and check <code>factor_target</code>. The roles object explains known inputs and unknowns. Read each line of <code>formula</code> as an equation. Use <code>known</code> for the supplied inputs and <code>unknown</code> for everything to compute, including intermediate factors and the final result. The optional <code>calculation</code> field explains the steps. The optional <code>indices</code> object identifies labels on blocks and factors. Each record has a stable ID. For the A = DX view, overlay the optional <code>dx</code> fields on the standard record. For preconditioners, filter <code>goals</code> by Precondition and inspect <code>preconditioner</code> for system, access and cost. Both browser tools accept <code>notation</code> set to <code>standard</code> or <code>dx</code>.</p>'+
   '<p class="lead">Each factorization record describes a technique. Follow <code>algorithms[]</code> and then <code>implementations[]</code> for its software and examples. A package can appear under several algorithms. Use <code>original_order</code> to recover the original table sequence. Read <code>imposed_constraints</code> for the priority group and <code>algorithms</code> for costs, kernels and sources. Try <code>search_methods</code> with <code>{"query":"all methods","constraint":"Sparsity","blas":"3"}</code>. Use <code>common_order</code> for the familiarity ranking.</p>'+
   '<div class="datafiles">'+[['methods.json',methods.length+' catalog records · v'+esc(catalogVersion)],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['credits.json','Image provenance and source links'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
-  '<section class="block"><div class="row"><h3>Retrieve Wiener–Hopf</h3>'+copyBtn('query','Copy')+'</div><pre id="query">'+esc("curl -fsSL '"+path+"' | jq '.methods[] | select(.id == \"wiener-hopf\")'")+'</pre><p>For more papers and software, use the method’s <code>resource_group</code> as a key in <code>resources.json</code>. A null phase transition means this guide has no scoped entry for that method.</p></section>'+
-  '<section class="block"><h3>Browser tools</h3><p>Browsers with WebMCP can call <code>search_methods</code> and <code>get_methods</code> while this page is open. Both are read-only. Use the JSON files for an independent client.</p></section>'+
+  '<section class="block"><div class="row"><h3>Retrieve Wiener–Hopf</h3>'+copyBtn('query','Copy')+'</div><pre id="query">'+esc(local?"jq '.methods[] | select(.id == \"wiener-hopf\")' methods.json":"curl -fsSL '"+path+"' | jq '.methods[] | select(.id == \"wiener-hopf\")'")+'</pre>'+(local?'<p>Save <a class="out" href="methods.json" download>methods.json</a> from this site before running the example.</p>':'')+'<p>For more papers and software, use the method’s <code>resource_group</code> as a key in <code>resources.json</code>. A null phase transition means this guide has no scoped entry for that method.</p></section>'+
+  '<section class="block"><h3>Browser tools</h3><p>Browsers with WebMCP can call <code>search_methods</code> and <code>get_methods</code> while this page is open. Both are read-only. Use the JSON files for an independent client. Use <code>history[]</code> for dated milestones, contributors and sources. Search for <code>fast products</code> and group results by <code>fast_product.branch</code>. Search for <code>random projections</code> to compare embeddings and kernel features.</p></section>'+
   '<section class="block"><h3>Deep links</h3><p>Append a method ID to the page URL as a fragment, as in <a class="out" href="#wiener-hopf">#wiener-hopf</a>. A comparison also has a shareable URL.</p></section>');
 }
 function showReferences(){
   const keys=Object.keys(resources).filter(k=>resources[k].items.length);
   const count=keys.reduce((s,k)=>s+resources[k].items.length,0);
   modal('References','The Advanced Matrix Factorization Jungle · Since 2011','<p class="lead">Search '+count+' paper and software entries from Igor Carron’s collection. Search by author, title, algorithm or project. The source index includes figure-level credits.</p>'+
-    '<div class="actions"><a class="btn primary" href="credits.html">Sources &amp; credits</a><a class="btn" href="archive.html">Original edition</a><a class="btn" href="#preconditioners">Preconditioners</a><a class="btn" href="#multipole">Fast Multipole Methods</a><a class="btn" href="archive.html#self-attention">Attention notes</a><a class="btn" href="https://github.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/issues/new/choose">Suggest a paper</a></div>'+
+    '<div class="actions"><a class="btn primary" href="credits.html">Sources &amp; credits</a><a class="btn" href="#timeline">Technique timeline</a><a class="btn" href="archive.html">Original edition</a><a class="btn" href="#preconditioners">Preconditioners</a><a class="btn" href="#multipole">Fast Multipole Methods</a><a class="btn" href="archive.html#self-attention">Attention notes</a><a class="btn" href="https://github.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/issues/new/choose">Suggest a paper</a></div>'+
     '<div class="search">'+icon('search')+'<input type="search" placeholder="Search papers, code or languages…" id="refs" aria-label="Search references"></div><div id="reading"></div>');
   const load=()=>{
     const q=plain($('#refs').value);let html='';
@@ -820,7 +918,10 @@ function route(){
   const mode=new URLSearchParams(location.search).get('notation')==='dx'?'dx':'standard';
   if(mode!==notation){setNotation(mode);render()}
   const hash=location.hash.slice(1);
+  if(hash==='timeline'||hash.startsWith('timeline/'))return timelinePanel(hash.split('/')[1]);
   if(hash==='maps'||hash==='maps/conditions')return showMaps(hash==='maps/conditions'?2:1);
+  if(hash==='fjlt'||hash==='fast-food'||hash==='hadamard')return showMethod(byId[mapAlias(plain(hash))]);
+  if(['dft','fourier','fourier-transform'].includes(hash))return showMethod(byId.fft);
   if(hash==='blas')return showBlas();
   if(hash.startsWith('implementation/')){
     const [,id,algorithm]=hash.split('/');
@@ -838,11 +939,11 @@ function route(){
   if(hash==='references')return showReferences();
   if(hash==='lab')return showLab();
   if(dialog.open){stopLab();dialog.close();document.body.classList.remove('locked')}
-  if(['fast-solvers','preconditioners','multipole','matrix-functions','matrices-of-functions'].includes(hash)){
+  if(['fast-products','random-projections','fast-solvers','preconditioners','multipole','matrix-functions','matrices-of-functions'].includes(hash)){
     history.replaceState(null,'',location.pathname+location.search+'#catalog');
     reset();
     if(hash==='preconditioners')$('#goal').value='Precondition';
-    else search.value=hash.endsWith('functions')?'Matrices of functions':hash==='multipole'?'Fast Multipole Methods':fastTitle;
+    else search.value=hash==='fast-products'?productsTitle:hash==='random-projections'?projectionsTitle:hash.endsWith('functions')?'Matrices of functions':hash==='multipole'?'Fast Multipole Methods':fastTitle;
     render();$('#catalog').scrollIntoView();return;
   }
   if(hash==='catalog')$('#catalog').scrollIntoView();

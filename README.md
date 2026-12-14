@@ -4,6 +4,10 @@
 
 The [original introduction](archive.html#introduction) and [August 2011 announcement](https://nuit-blanche.blogspot.com/2011/08/current-jungle-in-matrix-factorization.html) explain the name. A name such as sparse PCA can cover several formulations. Compare the unknowns, constraints and losses before picking an algorithm. Phase transitions show where recovery becomes reliable under a specified model. The [Jungle illustration](credits.html#jungle-art) was generated for this edition.
 
+## Timeline
+
+The [interactive timeline](./#timeline) covers every technique. Select a decade to inspect individual years. Filter by family, contributor or milestone and download the selection as CSV. Use [the history of fast products](./#timeline/fast-products) or link to a single record with [the history of FFT](./#timeline/fft). Each entry in `history` has a source and an event type. A dated paper may describe a later variant. Do not assign priority from a date alone.
+
 ## Technique explorer
 
 The [default view](./#catalog) starts with the 23 constrained techniques from Igor Carron’s [original table](./?q=Original+table#catalog) and single-vector compressed sensing. They span matrix and tensor products, inverse problems, learned models and additive decompositions. Full SVD remains available in the original selection, outside the priority group. The optional field `original_order` gives the published sequence.
@@ -13,6 +17,10 @@ The [matrix factorization view](./?scope=matrix#catalog) names the target of eac
 [Diffusion synthetic acceleration](./?q=dsa#dsa) illustrates the distinction between an additive correction and the [exact block LDU factorization](./#schur-pc) of the coupled system.
 
 [Jun Lu’s first map](./#maps) links related decompositions. [The second](./#maps/conditions) starts with the structure of the matrix. Both reproduce Jun Lu’s figures from [Matrix Decomposition and Applications](https://arxiv.org/abs/2201.00145). The links over the figures lead to catalog entries.
+
+[Fast matrix–vector products](./#fast-products) groups exact transforms, hierarchical approximations and [structured random projections](./#random-projections). Try the same logarithmic interaction matrix with a circulant embedding and with multipole expansions. Change the spacing or expansion order. The random map diagrams show PHD, SRHT, Fastfood and SORF with the same normalized Hadamard convention. Use `fast_product.branch` in the catalog or browser tools.
+
+[Fourier matrix factorization](./#fft) shows how the eight-point Fourier matrix splits into a permutation and three sparse butterfly stages. Follow an input through each stage, or [compare FFT algorithms](./#implementation/fft) for different signal lengths.
 
 [Kernel factorization](./#kernel) seeks a feature matrix Φ for a positive semidefinite kernel K. [Compare algorithms](./#implementation/kernel) for spectral features, Nyström sampling, pivoted Cholesky and random Fourier features. The last approach needs the sample coordinates and a compatible kernel.
 
@@ -52,6 +60,8 @@ The [preconditioner explorer](./#preconditioners) filters by method family, syst
 - [llms.txt](llms.txt) explains retrieval. In compatible browsers the page registers read-only WebMCP tools `search_methods` and `get_methods`.
 
 The site runs directly from GitHub Pages with relative URLs and no build step. For local testing, run `python3 -m http.server 8000` from the directory containing `index.html`. Run `node checks.mjs` to validate references between data files, examples of numerical reconstruction, and the read-only tool handlers. This uses a mock registry and does not check browser support.
+
+The original Statcounter project runs once per document on the two published domains. Local previews do not request the counter.
 
 ### Background
 
