@@ -40,6 +40,16 @@ const isProjection=m=>['Random embeddings','Random features'].includes(m.fast_pr
 const mapAlias=q=>({__proto__:null,'phd':'phd','p h d':'phd','fjlt':'phd','fast jl':'phd','fast johnson lindenstrauss transform':'phd','fast food':'fastfood','fastfood':'fastfood','srht':'srht','sorf':'sorf','fwht':'fwht','fht':'fwht','wht':'fwht','hadamard':'fwht','fast hadamard transform':'fwht','walsh hadamard':'fwht','fast walsh hadamard transform':'fwht'})[q];
 const fftQuery=q=>['fft','dft','fourier','fourier matrix','fourier transform','fast fourier transform','discrete fourier transform','fourier matrix factorization','fourier factorization'].includes(q);
 const gramQuery=q=>/^(?:kernel(?: matrix)?|gram(?: matrix)?)(?: factori[sz]ations?)?$/.test(q);
+const luAliases=q=>({__proto__:null,
+ 'procrustes':'procrustes','orthogonal procrustes':'procrustes','orthogonal procrustes problem':'procrustes',
+ 'full rank':'rank-factorization','full rank decomposition':'rank-factorization','rank':'rank-factorization','rank decomposition':'rank-factorization','rank factorization':'rank-factorization','cr':'cr','lq':'lq',
+ 'two sided':'two-sided-orthogonal','two sided orthogonal':'two-sided-orthogonal','two sided orthogonal decomposition':'two-sided-orthogonal',
+ 'qr with column pivoting':'rrqr','cpqr':'rrqr','rrqr':'strong-rrqr','rank revealing qr':'strong-rrqr','strong rank revealing qr':'strong-rrqr','strong rrqr':'strong-rrqr',
+ 'rrlu':'rrlu','rank revealing lu':'rrlu','complete pivoting':'complete-pivot-lu','complete pivoting lu':'complete-pivot-lu','lu with complete pivoting':'complete-pivot-lu','plu':'lu',
+ 'semidefinite':'psd-cholesky','semidefinite decomposition':'psd-cholesky','semidefinite cholesky':'psd-cholesky','psd cholesky':'psd-cholesky','rank revealing semidefinite':'rr-cholesky','rank revealing cholesky':'rr-cholesky','rank revealing semidefinite decomposition':'rr-cholesky',
+ 'utv':'utv','ulv':'utv','urv':'utv','spectral':'spectral','spectral factorization':'spectral-factorization','spectral theorem':'spectral','spectral decomposition':'spectral','jordan':'jordan','jordan decomposition':'jordan','jordan canonical form':'jordan',
+ 'bidiagonal':'bidiagonal','bidiagonal decomposition':'bidiagonal','tridiagonal':'tridiagonal','tridiagonal decomposition':'tridiagonal','biconjugate':'biconjugate','biconjugate decomposition':'biconjugate','bunch kaufman':'ldl','als':'recommender'
+})[q];
 const mapsQuery=q=>['jun lu','world map','world maps','jun lu maps','jun lu taxonomy','classical decompositions','matrix decomposition world map'].includes(q);
 const originalQuery=q=>['original table','original list','original quick reference'].includes(q);
 const constraintTags=pool=>[...new Set(pool.flatMap(m=>m.imposed_constraints))].sort();
@@ -226,6 +236,7 @@ function queryUrl(){
 }
 function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=false,examples=false,sort='',constraint='',blas='',pool=methods}){
   const q=plain(value.replace(/factori[sz]ation/ig,'factorization').replace(/compressive sensing/ig,'compressed sensing'));
+  const luHit=luAliases(q)||luAliases(q.replace(/ (?:decomposition|factorization)$/,''));
   const adapterHit=adapterAlgorithm(q)?.split('/')[0]||adapterKey(q)||pool.find(m=>m.adapter&&plain(m.short)===q)?.id;
   const words=q.split(' ').filter(x=>!['a','of','the','for','to','my','with','and','is'].includes(x));
   const topic=fastQuery(q);
@@ -248,7 +259,9 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
     if(requestedScope)return requestedScope==='all'||requestedScope===m.scope;
     if(intent)return m.goals.includes(intent);
     if(topic)return m.resource_group==='fast-solvers'||!!m.multipole;
-    if(mapsQuery(q))return m.family==='Classical';
+    if(q==='classical decompositions')return m.family==='Classical';
+    if(mapsQuery(q))return !!m.lu_figures;
+    if(luHit)return m.id===luHit;
     if(adapterQuery(q))return !!m.adapter;
     if(adapterHit)return m.id===adapterHit;
     if(productQuery(q))return !!m.fast_product;
@@ -471,7 +484,7 @@ function modal(title,kicker,content,mode=''){
   dialog.scrollTop=0;document.body.classList.add('locked');$('[data-close]').focus({preventScroll:true});
 }
 function closePanel(){
-  stopLab();
+  stopLab();mapReturn=0;
   history.replaceState(null,'',location.pathname+location.search);
   dialog.close();document.body.classList.remove('locked');
 }
@@ -482,7 +495,7 @@ function links(m){
   const entries=[external(m.reference,m.citation)];
   if(m.implementation&&m.implementation!==m.reference&&!m.algorithms.some(a=>a.implementations.some(c=>c.url===m.implementation)))entries.push(external(m.implementation,(m.id==='wiener-hopf'?'Polynomial case':'Related software')+' · '+m.software));
   for(const entry of m.sources||[])entries.push(external(entry.reference,entry.citation));
-  if(m.family==='Classical')entries.push('<a class="out" href="#maps">Jun Lu’s world maps</a>');
+  if(m.family==='Classical'||m.lu_figures)entries.push('<a class="out" href="#maps">Jun Lu’s world maps</a>');
   if(isProjection(m))entries.push('<a class="out" href="#fwht">Fast Walsh–Hadamard transform</a>');
   if(m.function_order)entries.push('<a class="out" href="#matrix-functions">Matrices of functions</a>');
   if(m.preconditioner)entries.push('<a class="out" href="credits.html#preconditioning">Classification and sources</a>');
@@ -573,15 +586,17 @@ function profiles(m,mode='inline',focus=''){
     const rows=[['Kernels',esc(a.kernels.join(' · '))],['LAPACK routines',routines||'No LAPACK routine listed for this variant.'],['Arithmetic',esc(a.arithmetic)],['Storage',esc(a.storage)],['Parallelism',esc(a.parallelism)],['GPU',esc(a.gpu)],['Communication',esc(a.communication)]];
     const open=mode==='standalone'&&(a===target||(!target&&m.algorithms.length===1));
     const ref=external(a.reference,a.citation);
+    const als=a.id==='alternating-least-squares-with-optional-ridge-penalty'?
+      '<p class="lead">In '+external('https://arxiv.org/pdf/2201.00145#page=211','Jun Lu’s Chapter 12')+', the model is A ≈ WZ. Hold Z fixed and solve for W by least squares, then reverse their roles. For ratings, fit only observed entries. The two factors here are U and Vᵀ.</p>':'';
     return '<li class="algorithmNode" data-algorithm="'+a.id+'"><div class="algoTitle"><div><small>Algorithm</small><a class="algoName" href="#implementation/'+m.id+'/'+a.id+'">'+esc(a.name)+'</a></div><span class="levelLabel">'+levelLabel(a.blas_levels)+'</span></div>'+
-      '<div class="childLinks"><small>Implementations</small><ul>'+a.implementations.map(c=>'<li>'+software(c)+'</li>').join('')+'</ul></div>'+
+      als+'<div class="childLinks"><small>Implementations</small><ul>'+a.implementations.map(c=>'<li>'+software(c)+'</li>').join('')+'</ul></div>'+
       '<details class="variant"'+(open?' open':'')+'><summary>Computational details</summary><dl>'+rows.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('')+'</dl><p class="kernelNote">Unless specified, m × n is the input size, n is the order of a square matrix and r is the target rank. Storage counts scalar entries. LAPACK routines can cover a single step. GPU guidance is qualitative.</p></details>'+
       '<div class="algoRef">Algorithm reference · '+ref+'</div></li>';
   }).join('');
   return '<section class="block implementations">'+summary+'<ul class="algorithmForest">'+content+'</ul></section>';
 }
 function showImplementation(m,focus=''){
-  modal(esc(m.short)+' · Algorithms and implementations','Technique · '+esc(m.name),
+  modal(esc(m.short)+' · Algorithms and implementations',mapBack()+'Technique · '+esc(m.name),
     (m.adapter?adapterNav(m):'')+(m.multipole?multipoleFamily(m):'')+'<div class="resourceLinks"><a class="out" href="#'+m.id+'">Technique and constraints</a><a class="out" href="#blas">BLAS &amp; LAPACK guide</a>'+copyBtn('json','Copy JSON')+copyBtn('link','Copy link')+'</div>'+
     (m.imposed_constraints.length?'<p class="priorityText"><b>Imposed constraints</b> '+m.imposed_constraints.map(esc).join(' · ')+'</p>':'')+profiles(m,'standalone',focus));
   const found=[...panel.querySelectorAll('.algorithmNode')].find(el=>el.dataset.algorithm===focus);
@@ -682,13 +697,22 @@ document.addEventListener('click',event=>{
   root.innerHTML=fftDiagram(step,sample);
   root.querySelector(stage?'[data-fftstage="'+step+'"]':'[data-fftsample="'+sample+'"]').focus({preventScroll:true});
 });
+function procrustesStep(){
+  const [source,map]=notation==='dx'?['D','X']:['A','R'];
+  return '<section class="procrustesStep"><h3>One optimal alignment</h3>'+
+    '<p>Take the singular value decomposition of the cross-product of the matched coordinates.</p>'+
+    '<div class="math"><span>'+source+'ᵀB = UΣVᵀ</span><span aria-hidden="true">→</span><span>'+map+' = UVᵀ</span></div>'+
+    '<p>Apply '+map+' to each row of '+source+'. This preserves distances and allows reflections.</p></section>';
+}
 function showMethod(m){
   let group=resources[m.resource_group],details=Object.entries(labels).filter(([k])=>m[k]||k==='pc'&&m.preconditioner).map(([k,v])=>'<dt>'+v+'</dt><dd>'+explain(m,k)+'</dd>').join('');
   let example=m.example?'<section class="block"><div class="row"><h3>'+m.example.language+' example</h3>'+copyBtn('snippet','Copy code')+'</div><pre id="snippet">'+esc(m.example.code)+'</pre></section>':'';
   let more=group?.items.length?'<details class="block"><summary>'+group.items.length+' related resources · '+esc(group.title)+'</summary>'+related(group.items)+'</details>':'';
   const actions='<div class="actions">'+add(m)+'<button class="text-btn" data-add="'+m.id+'">Compare</button><button class="btn" data-copy="link">'+icon('link')+'Copy link</button>'+copyBtn('json','Copy JSON')+implLink(m,false)+'</div>';
-  modal(esc(m.name),'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task+' '+methodDate(m),
+  modal(esc(m.name),mapBack()+'<span '+color(m)+'>'+badge(m)+'</span> · '+m.task+' '+methodDate(m),
     '<p class="lead">'+esc(m.use)+'</p>'+notationChoice()+'<div '+color(m)+'>'+formula(m)+'</div>'+actions+blockIdentity(m)+
+    (m.id==='procrustes'?procrustesStep()+'<div class="resourceLinks"><a class="out" href="#compare=procrustes,polar,svd">Compare Procrustes, polar and SVD</a></div>':'')+
+    (['rrqr','strong-rrqr'].includes(m.id)?'<div class="resourceLinks"><a class="out" href="#compare=rrqr,strong-rrqr,rrlu">Compare ordinary pivoted QR, strong RRQR and RRLU</a></div>':'')+
     (m.function_order||m.id==='ldu'?'<div class="resourceLinks"><a class="out" href="#matrix-functions">Matrices of functions · Explore the shifts</a><a class="out" href="#compare=ldu,wiener-hopf,smith">Compare LDU, Wiener–Hopf &amp; Smith</a></div>':'')+
     (m.adapter?adapterNav(m):'')+(m.fast_product?productLinks(m):'')+(isProjection(m)?projectionDemo(m.id):'')+
     (m.multipole?'<div class="resourceLinks familyJump"><a class="out" href="#multipole">All 8 entries in a table →</a><a class="out" href="#compare=fmm,kernel-independent-multipole,black-box-multipole">Compare three forward methods</a></div>':'')+
@@ -899,39 +923,109 @@ function showLab(){
 // Link coordinates are in the unmodified source figures' pixel grids.
 const luMaps=[
   {width:674,height:794,title:'Matrix Decomposition World Map',
-    alt:'Relationships among decompositions. Examples include LU and Cholesky, QR and Hessenberg, and the singular value and polar decompositions.',
-    regions:[['eigen',494,51,81,41],['schur',548,119,82,41],['id',191,214,89,41],['cur',412,214,82,41],
-      ['lu',86,282,81,41],['cholesky',521,282,82,41],['ldl',494,344,130,27],['nmf',430,369,57,28],
-      ['polar',520,404,82,41],['qr',86,499,81,41],['svd',521,499,82,41],['hessenberg',303,580,82,41],['eigen',521,594,82,41]]},
+    alt:'Jun Lu’s relationships among elimination, rank factorizations, orthogonal reductions and spectral methods.',
+    regions:[
+      ['rr-cholesky',73,51,106,41],['psd-cholesky',303,51,84,41],['spectral',494,51,81,41],
+      ['rank-factorization',303,121,82,42],['schur',548,119,82,41],
+      ['cr',303,186,82,42],['id',191,214,89,41],['cur',412,214,82,41],
+      ['lu',86,282,81,41],['cholesky',521,282,82,41],
+      ['ldl',471,345,148,23],['two-sided-orthogonal',126,353,83,41],['nmf',430,369,57,27],
+      ['biconjugate',303,390,82,41],['polar',521,404,81,41],
+      ['lq',58,420,82,41],['utv',200,420,81,41],['recommender',433,424,50,27],
+      ['qr',86,499,81,41],['svd',521,499,82,41],['hessenberg',303,580,82,41],
+      ['eigen',521,594,82,41],['tridiagonal',303,689,82,41],
+      ['bidiagonal',86,702,81,41],['jordan',521,702,81,41]]},
   {width:689,height:741,title:'Matrix Decomposition World Map Under Conditions',
-    alt:'A decision tree starts with square or rectangular matrices. The square branch separates symmetric from asymmetric matrices. The rectangular branch separates full rank from general matrices.',
-    regions:[['cholesky',33,317,114,42],['ldl',33,462,114,42],['eigen',33,586,114,45],['eigen',161,319,113,42],
-      ['schur',161,365,113,43],['hessenberg',287,316,114,46],['lu',288,492,112,30],['ldu',288,522,112,41],
-      ['qr',420,241,114,59],['cur',420,518,114,41],['id',420,563,114,42],['nmf',420,656,114,39],
-      ['svd',542,240,114,41],['polar',542,286,114,42],['rrqr',542,426,114,43]]}
+    alt:'Jun Lu’s decision tree by matrix shape, symmetry, definiteness, rank and intended use.',
+    regions:[
+      ['qr',420,241,114,59],['svd',542,240,114,41],['polar',542,286,114,42],
+      ['lq',420,306,114,42],['cholesky',33,317,114,42],['eigen',161,319,113,42],
+      ['hessenberg',287,316,114,46],['bidiagonal',542,334,114,42],
+      ['psd-cholesky',33,367,114,41],['schur',161,365,113,43],['tridiagonal',287,370,114,44],
+      ['utv',542,382,114,41],['rr-cholesky',33,414,114,43],['jordan',161,417,113,41],
+      ['cr',420,427,114,42],['strong-rrqr',542,426,114,43],
+      ['ldl',33,462,114,42],['rank-factorization',420,474,114,42],
+      ['lu',288,493,112,30,'LU'],['ldu',288,523,112,20],['lu',288,543,112,20,'Permuted LU'],
+      ['cur',420,518,114,41],['two-sided-orthogonal',161,536,113,42],
+      ['id',420,564,114,41],['rrlu',287,570,114,41],['spectral',33,586,114,45],
+      ['recommender',420,611,114,41],['complete-pivot-lu',287,618,114,61],['nmf',420,656,114,39]]}
 ];
+const luLabels={ldl:'Bunch–Kaufman',recommender:'Alternating least squares (ALS)',cr:'CR decomposition',utv:'UTV · ULV and URV',
+  id:'Interpolative decomposition',cur:'Skeleton (CUR)',eigen:'Eigendecomposition',rrlu:'Rank-revealing LU',
+  'rr-cholesky':'Rank-revealing semidefinite', 'complete-pivot-lu':'Complete pivoting LU', 'strong-rrqr':'Rank-revealing QR'};
+const luDest={ldl:'implementation/ldl/bunch-kaufman-pivoting',recommender:'implementation/recommender/alternating-least-squares-with-optional-ridge-penalty'};
+const luLabel=id=>luLabels[id]||byId[id].short;
+const luPath=id=>luDest[id]||id;
+let mapReturn=0;
+const mapPosition={};
+function mapBack(){
+  if(!mapReturn)return '';
+  return '<a class="out mapBack" href="#maps'+(mapReturn===2?'/conditions':'')+'">Back to Figure '+mapReturn+'</a>';
+}
 function showMaps(n){
   const fig=luMaps[n-1],src='images/jun-lu-figure'+n+'.png';
+  const restored=mapReturn===n?mapPosition[n]:null;
+  mapReturn=0;
   const tabs=luMaps.map((f,i)=>'<a class="mapTab" '+(n===i+1?'aria-current="page"':'')+' href="#maps'+(i?'/conditions':'')+'"><img src="images/jun-lu-figure'+(i+1)+'.png" alt=""><span>Figure '+(i+1)+'<b>'+(i?'By matrix structure':'By decomposition')+'</b></span></a>').join('');
-  const regions=fig.regions.map(([id,x,y,w,h])=>{
-    const title='Open '+byId[id].short;
-    return '<a class="mapTarget" href="#'+id+'" title="'+esc(title)+'" aria-label="'+esc(title)+'" style="left:'+100*x/fig.width+'%;top:'+100*y/fig.height+'%;width:'+100*w/fig.width+'%;height:'+100*h/fig.height+'%"></a>';
+  const jump=(id,extra='')=>'<a class="out" data-lu="'+id+'" href="#'+luPath(id)+'">'+esc(extra||luLabel(id))+'</a>';
+  const regions=fig.regions.map(([id,x,y,w,h,alias])=>{
+    const title='Open '+(alias||luLabel(id));
+    return '<a class="mapTarget" data-lu="'+id+'" href="#'+luPath(id)+'" title="'+esc(title)+'" aria-label="'+esc(title)+'" style="left:'+100*x/fig.width+'%;top:'+100*y/fig.height+'%;width:'+100*w/fig.width+'%;height:'+100*h/fig.height+'%"></a>';
   }).join('');
-  const groups=n===1?[['Elimination',['lu','ldu','cholesky','ldl']],['Orthogonal transformations',['qr','hessenberg','schur','eigen']],['Representing data',['svd','polar','id','cur','nmf']]]:
-    [['Symmetric',['cholesky','ldl','eigen']],['General square',['lu','ldu','hessenberg','schur']],['Rectangular',['qr','rrqr','svd','polar']],['From selected data',['id','cur']]];
-  const routes=groups.map(([label,ids])=>'<div class="mapLinks"><h4>'+label+'</h4>'+ids.map(id=>'<a class="out" href="#'+id+'">'+esc(byId[id].short)+'</a>').join('')+'</div>').join('');
+  const annotations=n===1?[['rrqr',74,213,38,19,'CPQR'],['strong-rrqr',127,213,39,19,'RRQR']].map(([id,x,y,w,h,label])=>
+    '<a class="mapTarget mapAnnotation" data-lu="'+id+'" href="#'+id+'" title="Open '+label+'" aria-label="Open '+label+'" style="left:'+100*x/fig.width+'%;top:'+100*y/fig.height+'%;width:'+100*w/fig.width+'%;height:'+100*h/fig.height+'%"></a>').join(''):'';
+  const all=methods.filter(m=>m.lu_figures).map(m=>m.id).sort((a,b)=>luLabel(a).localeCompare(luLabel(b)));
+  const visible=new Set(fig.regions.map(r=>r[0]));
+  const others=all.filter(id=>!visible.has(id));
+  const otherLinks=others.map(id=>jump(id)).join('');
+  const index=all.concat('procrustes').sort((a,b)=>luLabel(a).localeCompare(luLabel(b))).map(id=>'<option value="'+id+'">'+esc(luLabel(id))+'</option>').join('');
   modal('Jun Lu’s taxonomy of classical matrix decompositions','Matrix Decomposition and Applications',
-    '<div class="mapLayout"><aside><div class="mapTabs">'+tabs+'</div><p>'+(n===1?'Follow the arrows between decompositions.':'Start with the shape of your matrix and follow its properties.')+' Select a marked box to open its catalog entry.</p><div class="mapActions"><button class="btn" id="mapZoom" aria-pressed="false">Zoom in</button>'+external(src,'Full image')+'</div>'+
-    '<p class="mapCredit">Figure '+n+' by Jun Lu · '+external('https://arxiv.org/abs/2201.00145','Matrix Decomposition and Applications')+' · '+external('https://arxiv.org/pdf/2201.00145#page='+(n+4),'View source page')+'</p>'+
-    '<div class="mapRoutes">'+routes+'</div></aside>'+
-    '<figure><figcaption>Figure '+n+' · '+fig.title+'</figcaption><div class="mapWindow" tabindex="0" aria-label="Scrollable map"><div class="mapSheet" style="--original:'+fig.width+'px"><img width="'+fig.width+'" height="'+fig.height+'" src="'+src+'" alt="'+fig.alt+'">'+regions+'</div></div></figure></div>','wide');
-  const box=panel.querySelector('.mapWindow'),zoom=$('#mapZoom');
-  zoom.onclick=()=>{
-    const active=box.classList.toggle('zoomed');
+    '<div class="mapLayout"><aside><div class="mapTabs">'+tabs+'</div>'+
+    '<p>Select a marked method to open its equations, constraints and algorithms.</p>'+
+    '<div class="mapActions"><button class="btn" id="mapZoom" aria-pressed="false">Zoom in</button>'+external(src,'Full image')+'</div>'+
+    '<div class="mapSelect"><label for="mapIndex">Find a technique</label><select id="mapIndex"><option value="">All 29 topics + Procrustes</option>'+index+'</select></div>'+
+    '<div class="mapRoutes"><div class="mapPeek" id="mapPeek"></div>'+
+    '<div class="mapLinks"><h4>From Figure '+(n===1?'2':'1')+'</h4>'+otherLinks+'</div>'+
+    '<div class="mapLinks"><h4>Related alignment problem</h4>'+jump('procrustes','Orthogonal Procrustes')+'</div>'+
+    '<p class="mapCredit">Original figure by Jun Lu · '+external('https://arxiv.org/abs/2201.00145','Matrix Decomposition and Applications')+' · '+external('https://arxiv.org/pdf/2201.00145#page='+(n+4),'View source page')+'</p></div></aside>'+
+    '<figure><figcaption>Figure '+n+' · '+fig.title+'</figcaption><div class="mapWindow" tabindex="0" aria-label="Scrollable map"><div class="mapSheet" style="--original:'+fig.width+'px"><img width="'+fig.width+'" height="'+fig.height+'" src="'+src+'" alt="'+fig.alt+'">'+regions+annotations+'</div></div></figure></div>','wide luViewer');
+  const box=panel.querySelector('.mapWindow'),zoom=$('#mapZoom'),sheet=panel.querySelector('.mapSheet'),peek=$('#mapPeek');
+  const inspect=id=>{
+    const m=byId[id];
+    const purpose=id==='recommender'?'Fix one factor and solve for the other by least squares. Swap roles and repeat.':m.use;
+    peek.innerHTML='<b>'+esc(luLabel(id))+'</b><span class="math">'+formBody(m)+'</span><span>'+esc(purpose)+'</span>';
+    peek.scrollTop=0;
+  };
+  if(restored)inspect(restored.id);
+  else peek.innerHTML='<b>Explore Figure '+n+'</b><span>'+(n===1?'Follow the arrows between decompositions.':'Start with the shape of your matrix and follow its properties down the tree.')+'</span><span>Hover over a green dot or use Tab to preview a formula.</span>';
+  const zoomTo=active=>{
+    box.classList.toggle('zoomed',active);
     zoom.setAttribute('aria-pressed',String(active));zoom.textContent=active?'Fit map':'Zoom in';
     if(!active)box.scrollTo(0,0);
   };
+  const remember=(id,label)=>{
+    mapReturn=n;
+    mapPosition[n]={id,label,zoom:box.classList.contains('zoomed'),x:box.scrollLeft,y:box.scrollTop,top:dialog.scrollTop};
+  };
+  if(restored){
+    zoomTo(restored.zoom);
+    box.scrollTo(restored.x,restored.y);
+    dialog.scrollTop=restored.top;
+    const prior=restored.label?sheet.querySelector('[aria-label="'+restored.label+'"]'):null;
+    (prior||panel.querySelector('[data-lu="'+restored.id+'"]')||$('#mapIndex')).focus({preventScroll:true});
+  }
+  zoom.onclick=()=>zoomTo(!box.classList.contains('zoomed'));
+  for(const a of panel.querySelectorAll('a[data-lu]')){
+    a.onfocus=a.onpointerenter=()=>inspect(a.dataset.lu);
+    a.onclick=e=>{if(!e.metaKey&&!e.ctrlKey&&!e.shiftKey)remember(a.dataset.lu,a.getAttribute('aria-label'))};
+  }
+  $('#mapIndex').onchange=e=>{
+    if(!e.target.value)return;
+    remember(e.target.value);
+    location.hash=luPath(e.target.value);
+  };
 }
+
 function route(){
   if(!loaded)return;
   const mode=new URLSearchParams(location.search).get('notation')==='dx'?'dx':'standard';
@@ -942,6 +1036,7 @@ function route(){
   if(hash==='fjlt'||hash==='fast-food'||hash==='hadamard')return showMethod(byId[mapAlias(plain(hash))]);
   if(['dft','fourier','fourier-transform'].includes(hash))return showMethod(byId.fft);
   if(adapterAlgorithm(plain(hash)))return showImplementation(byId[adapterAlgorithm(plain(hash)).split('/')[0]],adapterAlgorithm(plain(hash)).split('/')[1]);
+  if(!Object.hasOwn(byId,hash)&&luAliases(plain(hash)))return showMethod(byId[luAliases(plain(hash))]);
   if(hash==='blas')return showBlas();
   if(hash.startsWith('implementation/')){
     const [,id,algorithm]=hash.split('/');

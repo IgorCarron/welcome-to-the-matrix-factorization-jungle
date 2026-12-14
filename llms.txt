@@ -8,7 +8,7 @@ Igor Carron started this guide in 2011 to compare the constraints imposed on unk
 
 ## Catalog
 
-- [Methods](./methods.json) — Version 2.3, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 2.4, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
@@ -81,6 +81,11 @@ Use citation with reference, software with implementation, and phase_citation wi
 ## Fast Multipole Methods and the original combined section
 
 Use ./#multipole or query "fast multipole methods" for the illustrated topic. Sort the multipole object by order and use group to separate five forward products, the H² matrix structure and two approximate solves. The forward IDs are fmm, kernel-independent-multipole, black-box-multipole, directional-multipole and periodic-multipole. For the combined selection use ./#fast-solvers, taking the union of methods with a multipole field and methods whose resource_group equals fast-solvers. The original resource group contains fmm, ifmm, ilu, icc, block-jacobi, spai, h-matrix, h2, hss and butterfly. Use fmm to evaluate a kernel and ifmm for an approximate solve. See ./archive.html#fast-solvers for the original figures and references.
+
+## Jun Lu’s decomposition maps and orthogonal alignment
+
+Search for "Jun Lu" to retrieve the 29 distinct topics across the figures. Filter the lu_figures array for 1 or 2 to reproduce each set of technique boxes. The two forms of LU in Figure 2 open the same row. The Bunch–Kaufman and ALS labels lead to algorithms under ldl and recommender. The CPQR and RRQR annotation in Figure 1 distinguishes ordinary column pivoting (rrqr) from the additional exchange test (strong-rrqr).
+Orthogonal Procrustes is a related alignment problem, accessible from both maps. Search for procrustes or use ./#procrustes. The cross-product of source transpose and target is the matrix to decompose. The source and target matrices are given.
 
 ## Kernel factorization and classical maps
 

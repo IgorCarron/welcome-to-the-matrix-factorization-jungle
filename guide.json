@@ -38,6 +38,82 @@
     ]
   },
   {
+    "task": "Align matrices or extract bases",
+    "options": [
+      {
+        "condition": "Two sets of matched points or embeddings",
+        "methods": [
+          "procrustes",
+          "polar",
+          "svd"
+        ],
+        "reason": "Orthogonal Procrustes fits an alignment. The orthogonal polar factor of the source–target cross-product gives a solution, obtainable from an SVD."
+      },
+      {
+        "condition": "A wide matrix and a minimum-norm solve",
+        "methods": [
+          "lq",
+          "qr",
+          "svd"
+        ],
+        "reason": "LQ exposes the row basis directly. An SVD helps when the rows are nearly dependent."
+      },
+      {
+        "condition": "A singular covariance matrix",
+        "methods": [
+          "rr-cholesky",
+          "psd-cholesky",
+          "spectral"
+        ],
+        "reason": "Pivoted Cholesky exposes the effective rank. Inspect the spectrum if roundoff or a negative eigenvalue is a concern."
+      },
+      {
+        "condition": "A compact basis using measured columns",
+        "methods": [
+          "cr",
+          "rank-factorization",
+          "strong-rrqr"
+        ],
+        "reason": "Use CR for exact independent columns. Strong RRQR limits how much a single column exchange can improve the selected volume."
+      },
+      {
+        "condition": "A triangular core or two subspace bases",
+        "methods": [
+          "utv",
+          "two-sided-orthogonal",
+          "svd"
+        ],
+        "reason": "UTV factors the input directly. Lu’s two-sided form targets the product APA. The SVD uses a diagonal core."
+      },
+      {
+        "condition": "A symmetric eigenproblem",
+        "methods": [
+          "spectral",
+          "tridiagonal",
+          "eigen"
+        ],
+        "reason": "The spectral theorem gives orthonormal eigenvectors. The tridiagonal form is an efficient intermediate step."
+      },
+      {
+        "condition": "A defective square matrix",
+        "methods": [
+          "jordan",
+          "schur"
+        ],
+        "reason": "For exact inputs, Jordan chains capture generalized eigenvectors. Schur form is more robust for measured data."
+      },
+      {
+        "condition": "A rank-deficient elimination problem",
+        "methods": [
+          "rrlu",
+          "complete-pivot-lu",
+          "biconjugate"
+        ],
+        "reason": "Use compact LU to stop at the numerical rank. A biconjugate reduction gives the underlying rank-one corrections."
+      }
+    ]
+  },
+  {
     "task": "Fine-tune a model with adapters",
     "options": [
       {

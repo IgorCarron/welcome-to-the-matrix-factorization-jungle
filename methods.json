@@ -1,5 +1,5 @@
 {
-  "version": "2.3",
+  "version": "2.4",
   "methods": [
     {
       "id": "nmf",
@@ -227,6 +227,10 @@
           "event": "Parts-based learning popularizes NMF.",
           "source": "https://www.nature.com/articles/44565"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -1688,7 +1692,7 @@
       "known": "Ω, RΩ, r",
       "unknown": "U, V",
       "constraints": "U and V have r columns. rank(UVᵀ) ≤ r. Fit only the observed entries.",
-      "objective": "Fit observed ratings with regularization, or optimize a confidence-weighted loss for implicit events.",
+      "objective": "In alternating least squares, hold one factor fixed and solve for the other. Alternate until the observed error stabilizes. A ridge penalty changes the loss.",
       "check": "Use a time-respecting split. Evaluate top-k ranking separately from rating error and test cold starts.",
       "task": "Missing data",
       "keywords": "collaborative filtering Netflix recommendation systems ALS personalization Recommender MF Latent Factor Recommendation",
@@ -1812,6 +1816,10 @@
           "event": "Maximum-margin matrix factorization for collaborative filtering.",
           "source": "https://proceedings.neurips.cc/paper_files/paper/2004/hash/e0688d13958a19e087e123148555e4b4-Abstract.html"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -7073,7 +7081,7 @@
         "language": "Python",
         "code": "import numpy as np\nC, R = A[:, cols], A[rows, :]\nU = np.linalg.pinv(C) @ A @ np.linalg.pinv(R)"
       },
-      "assumptions": "Selected rows and columns should span the dominant subspaces.",
+      "assumptions": "For the exact skeleton formula, select as many rows and columns as the rank. If their intersection is invertible, its inverse gives U and A = CUR exactly.",
       "loss": "‖A − CUR‖²F",
       "symbols": "U is the c × r coupling between the selected columns and rows.",
       "roles": {
@@ -7139,6 +7147,10 @@
           "event": "Randomized CUR using sampled rows and columns.",
           "source": "https://epubs.siam.org/doi/abs/10.1137/S0097539704442702"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -7255,6 +7267,10 @@
           "event": "Compression using selected columns and interpolation.",
           "source": "https://www.colorado.edu/amath/sites/default/files/attached-files/2004_skeletonization.pdf#page=1"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -9071,6 +9087,368 @@
       ]
     },
     {
+      "id": "procrustes",
+      "short": "Procrustes",
+      "name": "Orthogonal Procrustes alignment",
+      "family": "Classical",
+      "formula": "AR ≈ B",
+      "roles": {
+        "A": "source coordinates",
+        "B": "target coordinates",
+        "R": "alignment map"
+      },
+      "known": "A, B",
+      "unknown": "R",
+      "constraint_lines": [
+        "A and B have equal shape.",
+        "Match rows in the same order.",
+        "RᵀR = I."
+      ],
+      "constraints": "A and B have equal shape. Match rows in the same order. RᵀR = I.",
+      "symbols": "Rows are matched points. With n coordinates per point, R is n × n. Reflections are allowed. No translation or scale is fitted.",
+      "loss": "‖AR − B‖F",
+      "use": "Align two sets of landmarks or embedding vectors while preserving distances.",
+      "objective": "Take the SVD of the cross-product of source transpose and target. Multiply the left singular vectors by the transpose of the right singular vectors.",
+      "check": "Check orthogonality and the residual on matched rows. For a proper rotation, require determinant +1 and flip a smallest singular direction if needed.",
+      "assumptions": "A singular cross-product can give several optimal alignments. Center both sets first if the origin should move.",
+      "task": "Geometric alignment",
+      "keywords": "orthogonal procrustes least squares alignment rotations reflections shapes embeddings schonemann schönemann Procrustes",
+      "reference": "https://doi.org/10.1007/BF02289451",
+      "citation": "Peter H. Schönemann · A generalized solution of the orthogonal Procrustes problem",
+      "history": [
+        {
+          "year": 1966,
+          "credit": "Peter H. Schönemann",
+          "event": "A general solution of the orthogonal Procrustes problem.",
+          "source": "https://doi.org/10.1007/BF02289451",
+          "kind": "Publication"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.orthogonal_procrustes.html",
+      "goals": [
+        "Align"
+      ],
+      "scope": "related",
+      "form_kind": "Alignment problem",
+      "factor_target": null,
+      "imposed_constraints": [
+        "Orthogonality"
+      ],
+      "algorithms": [
+        {
+          "id": "cross-svd",
+          "name": "Cross-product SVD",
+          "reference": "https://doi.org/10.1007/BF02289451",
+          "citation": "Peter H. Schönemann · A generalized solution of the orthogonal Procrustes problem",
+          "implementations": [
+            {
+              "name": "SciPy · orthogonal_procrustes",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.orthogonal_procrustes.html",
+              "detail": "Returns the orthogonal optimizer and a sum of singular values. The second output is not a fitted scale."
+            },
+            {
+              "name": "Python · Alignment by SVD",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\ndef procrustes(A, B):\n    U, _, Vt = np.linalg.svd(A.T @ B)\n    return U @ Vt"
+            }
+          ],
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "SVD"
+          ],
+          "arithmetic": "O(mn² + n³) for m paired points in n dimensions.",
+          "storage": "O(n²) besides the observations.",
+          "parallelism": "Accumulate cross-products over disjoint batches of rows.",
+          "gpu": "Use a dense product for the cross-product and a small SVD for the map.",
+          "communication": "Sum one n × n matrix across workers.",
+          "lapack": [
+            "DGESVD"
+          ]
+        }
+      ],
+      "common_order": 147,
+      "software": "SciPy · orthogonal_procrustes",
+      "sources": [
+        {
+          "citation": "Nicholas J. Higham · Polar factors and Procrustes",
+          "reference": "https://nhigham.com/2020/07/28/what-is-the-polar-decomposition/"
+        }
+      ],
+      "dx": {
+        "formula": "DX ≈ B",
+        "roles": {
+          "B": "target coordinates",
+          "X": "alignment map",
+          "D": "source coordinates"
+        },
+        "known": "D, B",
+        "unknown": "X",
+        "constraint_lines": [
+          "D and B have equal shape.",
+          "Match rows in the same order.",
+          "XᵀX = I."
+        ],
+        "constraints": "D and B have equal shape. Match rows in the same order. XᵀX = I.",
+        "symbols": "D is the source. X is the orthogonal map. The target B contains matching rows.",
+        "loss": "‖DX − B‖F"
+      }
+    },
+    {
+      "id": "cr",
+      "short": "CR",
+      "name": "Column–row decomposition",
+      "family": "Classical",
+      "formula": "A = CR",
+      "roles": {
+        "A": "input · m rows × n columns",
+        "C": "selected columns",
+        "R": "column coordinates"
+      },
+      "known": "A",
+      "unknown": "C, R",
+      "constraint_lines": [
+        "r = rank(A).",
+        "C takes r columns of A.",
+        "rank(C) = r.",
+        "R is r × n.",
+        "Pivot columns of R form Iᵣ."
+      ],
+      "constraints": "r = rank(A). C takes r columns of A. rank(C) = r. R is r × n. Pivot columns of R form Iᵣ.",
+      "symbols": "Each column of R gives the coordinates of the matching input column in the basis C.",
+      "loss": "Exact",
+      "use": "Represent every column exactly with independent columns of the original data.",
+      "objective": "Reduce the matrix to row echelon form with normalized pivots and cleared pivot columns. Keep the original pivot columns and the nonzero reduced rows.",
+      "check": "Check the identity submatrix on the chosen columns and the full reconstruction.",
+      "assumptions": "Use exact arithmetic for exact dependence. With noise, choose a numerical rank and a column interpolative decomposition.",
+      "task": "Column selection",
+      "keywords": "column row cr factorization rref rank decomposition CR",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=104",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §5.1–5.3",
+      "history": [
+        {
+          "year": 2022,
+          "credit": "Gilbert Strang & Cleve Moler",
+          "event": "CR elimination through pivot columns and reduced rows.",
+          "source": "https://doi.org/10.1137/20M1358694",
+          "kind": "Publication"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://docs.sympy.org/latest/modules/matrices/matrices.html#sympy.matrices.matrixbase.MatrixBase.rank_decomposition",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [
+        "Selected rows or columns"
+      ],
+      "algorithms": [
+        {
+          "id": "echelon",
+          "name": "Exact row reduction",
+          "reference": "https://doi.org/10.1137/20M1358694",
+          "citation": "Gilbert Strang & Cleve Moler · LU and CR Elimination",
+          "implementations": [
+            {
+              "name": "SymPy · rank_decomposition",
+              "url": "https://docs.sympy.org/latest/modules/matrices/matrices.html#sympy.matrices.matrixbase.MatrixBase.rank_decomposition",
+              "detail": "Returns independent columns and the nonzero rows of the reduced row echelon form."
+            },
+            {
+              "name": "Python · Exact pivot columns and coordinates",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "from sympy import Matrix\ndef column_row(A):\n    return Matrix(A).rank_decomposition()"
+            }
+          ],
+          "blas_levels": [],
+          "kernels": [
+            "Symbolic row reduction",
+            "Pivot extraction"
+          ],
+          "arithmetic": "O(mnr) field operations. Exact coefficient sizes can grow.",
+          "storage": "O(mn) working entries plus the factors.",
+          "parallelism": "Update rows independently once a pivot is chosen.",
+          "gpu": "Exact symbolic arithmetic usually runs on the CPU.",
+          "communication": "Share each pivot row and its index.",
+          "lapack": []
+        }
+      ],
+      "common_order": 151,
+      "software": "SymPy · rank_decomposition",
+      "sources": [
+        {
+          "citation": "Gilbert Strang & Cleve Moler · LU and CR Elimination",
+          "reference": "https://doi.org/10.1137/20M1358694"
+        }
+      ],
+      "dx": {
+        "formula": "A = DX",
+        "roles": {
+          "A": "input · m rows × n columns",
+          "D": "left factor",
+          "X": "right factor"
+        },
+        "known": "A",
+        "unknown": "D, X",
+        "constraint_lines": [
+          "r = rank(A).",
+          "D takes r columns of A.",
+          "rank(D) = r.",
+          "X is r × n.",
+          "Pivot columns of X form Iᵣ."
+        ],
+        "constraints": "r = rank(A). D takes r columns of A. rank(D) = r. X is r × n. Pivot columns of X form Iᵣ.",
+        "symbols": "D gives selected columns in pivot order. X gives their coefficients for the whole matrix.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "strong-rrqr",
+      "short": "Strong RRQR",
+      "name": "Strong rank-revealing QR",
+      "family": "Classical",
+      "formula": "AΠ = QR",
+      "roles": {
+        "A": "input · m rows × n columns",
+        "k": "selected column count",
+        "f": "allowed volume ratio",
+        "Π": "column ordering",
+        "Q": "basis",
+        "R": "coefficients"
+      },
+      "known": "A, k, f",
+      "unknown": "Π, Q, R",
+      "constraint_lines": [
+        "m ≥ n.",
+        "1 ≤ k < n.",
+        "k ≤ rank(A).",
+        "f > 1.",
+        "Π permutes columns.",
+        "QᵀQ = I.",
+        "R is upper triangular.",
+        "Leading k pivots are nonzero.",
+        "Swap volume gain ≤ f."
+      ],
+      "constraints": "m ≥ n. 1 ≤ k < n. k ≤ rank(A). f > 1. Π permutes columns. QᵀQ = I. R is upper triangular. Leading k pivots are nonzero. Swap volume gain ≤ f.",
+      "symbols": "Partition after the first k columns of the permuted input. Their k-dimensional volume is the product of the first k absolute diagonal entries of R. Every single exchange with a remaining column must increase this volume by a factor of at most f.",
+      "loss": "Exact",
+      "use": "Choose representative columns while controlling how strongly they can amplify interpolation errors.",
+      "objective": "Use column-pivoted QR to start. Exchange a selected column with an unselected one whenever their swap increases the selected volume by more than the chosen factor.",
+      "check": "Verify the leading block is invertible. Check the largest swap ratio and the norm of the trailing block.",
+      "assumptions": "Ordinary column pivoting is a useful starting point. The extra exchange test gives the stronger guarantee. The example uses explicit QR tests for small real matrices.",
+      "task": "Column selection",
+      "keywords": "rank revealing qr strong rrqr rank-revealing qr gu eisenstat column subset r11 r22 Strong RRQR",
+      "reference": "https://doi.org/10.1137/0917055",
+      "citation": "Ming Gu & Stanley C. Eisenstat · Efficient algorithms for computing a strong rank-revealing QR factorization",
+      "history": [
+        {
+          "year": 1996,
+          "credit": "Gu & Eisenstat",
+          "event": "Strong rank-revealing QR via column exchanges.",
+          "source": "https://doi.org/10.1137/0917055",
+          "kind": "Publication"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": null,
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [
+        "Selected rows or columns"
+      ],
+      "algorithms": [
+        {
+          "id": "exchange-test",
+          "name": "QR with a volume exchange test",
+          "reference": "https://doi.org/10.1137/0917055",
+          "citation": "Ming Gu & Stanley C. Eisenstat · Efficient algorithms for computing a strong rank-revealing QR factorization",
+          "implementations": [
+            {
+              "name": "Python · Explicit swap checks for small matrices",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\nfrom scipy.linalg import qr\ndef strong_rrqr(A, k, f=2.0):\n    m, n = A.shape\n    if not (m >= n > k >= 1 and f > 1):\n        raise ValueError(\"use m >= n > k >= 1 and f > 1\")\n    if k > np.linalg.matrix_rank(A):\n        raise ValueError(\"k exceeds numerical rank\")\n    _, _, p = qr(A, pivoting=True, mode=\"economic\")\n    def score(p):\n        R = np.linalg.qr(A[:,p[:k]], mode=\"r\")\n        with np.errstate(divide=\"ignore\"):\n            return np.log(abs(R.diagonal())).sum()\n    while True:\n        best, selected = score(p) + np.log(f), None\n        for i in range(k):\n            for j in range(k,n):\n                q = p.copy()\n                q[i], q[j] = q[j], q[i]\n                gain = score(q)\n                if gain > best:\n                    best, selected = gain, q\n        if selected is None:\n            Q, R = np.linalg.qr(A[:,p])\n            return np.eye(n)[:,p], Q, R\n        p = selected"
+            }
+          ],
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "Pivoted QR",
+            "Volume comparisons",
+            "Column exchanges"
+          ],
+          "arithmetic": "The example tests k(n − k) swaps per round, each with a fresh O(mk²) QR. Efficient variants update the factors.",
+          "storage": "O(mn) entries for the dense matrix and a working copy.",
+          "parallelism": "Evaluate candidate swaps independently before choosing the largest gain.",
+          "gpu": "Batch small QR tests for this illustrative version.",
+          "communication": "Reduce the best swap and synchronize the column order.",
+          "lapack": [
+            "DGEQP3",
+            "DGEQRF"
+          ]
+        }
+      ],
+      "common_order": 160,
+      "sources": [
+        {
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §3.8–3.10",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=74"
+        }
+      ],
+      "dx": {
+        "formula": "A = DX\nR = XΠ",
+        "roles": {
+          "A": "input · m rows × n columns",
+          "k": "selected column count",
+          "f": "allowed volume ratio",
+          "D": "left factor",
+          "X": "right factor",
+          "Π": "column ordering",
+          "R": "coefficients"
+        },
+        "known": "A, k, f",
+        "unknown": "D, X, Π, R",
+        "constraint_lines": [
+          "m ≥ n.",
+          "1 ≤ k < n.",
+          "k ≤ rank(A).",
+          "f > 1.",
+          "Π permutes columns.",
+          "DᵀD = I.",
+          "R is upper triangular.",
+          "Leading k pivots are nonzero.",
+          "Swap volume gain ≤ f."
+        ],
+        "constraints": "m ≥ n. 1 ≤ k < n. k ≤ rank(A). f > 1. Π permutes columns. DᵀD = I. R is upper triangular. Leading k pivots are nonzero. Swap volume gain ≤ f.",
+        "symbols": "D is the orthonormal basis and X restores the original column order. Volume gain is the ratio of the first k columns’ volume after a single column exchange to their current volume.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        2
+      ]
+    },
+    {
       "id": "svd",
       "short": "SVD",
       "name": "Singular Value Decomposition",
@@ -9243,6 +9621,10 @@
           "event": "Independent development for real square matrices.",
           "source": "https://epubs.siam.org/doi/10.1137/S0895479892229905"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -9438,6 +9820,10 @@
           "event": "QR iteration for eigenvalues, distinct from the factorization itself.",
           "source": "https://www.sciencedirect.com/science/article/pii/S0377042700004131"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -9462,7 +9848,7 @@
         "language": "Python",
         "code": "from scipy.linalg import lu_factor, lu_solve\nfactors = lu_factor(A)\nx = lu_solve(factors, b)"
       },
-      "assumptions": "Solving needs nonsingularity. Pivoting limits problems with small pivots.",
+      "assumptions": "Without row exchanges P = I, giving ordinary LU. The unpivoted algorithm requires nonzero pivots at each division. A unique solve needs nonsingularity.",
       "loss": "Exact",
       "symbols": "The pivot matrix P and both factors have the same size as A.",
       "dx": {
@@ -9651,6 +10037,10 @@
           "event": "Analyzes rounding error in triangular elimination.",
           "source": "https://academic.oup.com/qjmam/article-abstract/1/1/287/1883483"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -9798,6 +10188,10 @@
           "event": "Manuscript describing the square-root method for normal equations.",
           "source": "https://www.bibnum.education.fr/sites/default/files/analysis-cholesky-en.pdf#page=1"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -9917,6 +10311,10 @@
           "event": "Proves real eigenvalues for symmetric matrices.",
           "source": "https://www.sciencedirect.com/science/article/pii/0315086075900324"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -10009,6 +10407,10 @@
           "event": "Unitary reduction of a complex matrix to triangular form.",
           "source": "https://www.hamilton.ie/ollie/Downloads/NLA10.pdf#page=8"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -10024,7 +10426,7 @@
       "objective": "P is the positive square root of AᵀA. Obtain U directly from the thin SVD factors.",
       "check": "Check UᵀU and symmetry of P. A square U may include a reflection if proper rotation is required.",
       "task": "Geometry",
-      "keywords": "nearest orthogonal rotation mechanics stretch Procrustes",
+      "keywords": "nearest orthogonal rotation mechanics stretch",
       "reference": "https://arxiv.org/abs/2201.00145",
       "implementation": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.polar.html",
       "resource_group": null,
@@ -10127,6 +10529,10 @@
           "event": "Polar decomposition of a matrix.",
           "source": "https://www.cis.upenn.edu/~cis5150/cis515-18-sl13.pdf#page=9"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -10226,6 +10632,10 @@
           "event": "Stable diagonal pivoting for symmetric indefinite systems.",
           "source": "https://cir.nii.ac.jp/crid/1360855568883106944"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {
@@ -10241,7 +10651,7 @@
       "objective": "Pivot residual columns by norm and inspect the trailing block of R.",
       "check": "Compare borderline decisions with singular values. Physical units can dominate the pivot order.",
       "task": "Column selection",
-      "keywords": "RRQR rank revealing sensors pivoted regression linear independence",
+      "keywords": "CPQR rank revealing sensors pivoted regression linear independence",
       "reference": "https://arxiv.org/abs/2201.00145",
       "implementation": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.qr.html",
       "resource_group": null,
@@ -11334,6 +11744,9 @@
           "event": "Elimination expressed in triangular and diagonal factors.",
           "source": "https://academic.oup.com/qjmam/article-abstract/1/1/287/1883483"
         }
+      ],
+      "lu_figures": [
+        2
       ]
     },
     {
@@ -12762,6 +13175,1583 @@
           "event": "Report on reduction to Hessenberg form.",
           "source": "https://www.tuhh.de/~matjz/papers/talks/Zemke_2012_Kickoff.pdf#page=13"
         }
+      ],
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "lq",
+      "short": "LQ",
+      "name": "Lower triangular and orthogonal decomposition",
+      "family": "Classical",
+      "formula": "A = LQ",
+      "roles": {
+        "A": "input · m rows × n columns",
+        "L": "left factor",
+        "Q": "row basis"
+      },
+      "known": "A",
+      "unknown": "L, Q",
+      "constraint_lines": [
+        "m ≤ n.",
+        "L is m × m.",
+        "L is lower triangular.",
+        "Q is m × n.",
+        "QQᵀ = I."
+      ],
+      "constraints": "m ≤ n. L is m × m. L is lower triangular. Q is m × n. QQᵀ = I.",
+      "symbols": "This is reduced LQ for a wide matrix. The rows of Q are orthonormal.",
+      "loss": "Exact",
+      "use": "Solve a full-row-rank underdetermined system with the smallest solution norm.",
+      "objective": "Apply reduced QR to the transpose. Transpose the two factors and reverse their order.",
+      "check": "Check the product and the Gram matrix of the rows of the right factor.",
+      "assumptions": "The factorization exists for deficient rows too. A direct triangular solve requires full row rank.",
+      "task": "Linear systems",
+      "keywords": "row basis wide matrix transpose qr lq decomposition LQ",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=82",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §3.14",
+      "history": [
+        {
+          "year": 1999,
+          "credit": "Anderson et al.",
+          "event": "The third LAPACK Users’ Guide documents LQ for wide matrices.",
+          "source": "https://www.netlib.org/lapack/lug/",
+          "kind": "Reference"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://www.netlib.org/lapack/explore-html/dc/da4/dgelqf_8f_source.html",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "householder-lq",
+          "name": "Householder LQ",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=82",
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §3.14",
+          "implementations": [
+            {
+              "name": "LAPACK · DGELQF",
+              "url": "https://www.netlib.org/lapack/explore-html/dc/da4/dgelqf_8f_source.html",
+              "detail": "Stores row reflectors. DORGLQ forms the explicit row basis."
+            },
+            {
+              "name": "Python · Reduced LQ",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\ndef lq(A):\n    Q, R = np.linalg.qr(A.T, mode=\"reduced\")\n    return R.T, Q.T"
+            }
+          ],
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "Householder reflectors",
+            "Block reflector update"
+          ],
+          "arithmetic": "O(nm²) for m ≤ n.",
+          "storage": "O(mn) in packed form.",
+          "parallelism": "Factor a panel of rows and apply its reflectors to the trailing matrix.",
+          "gpu": "Block several reflectors into a dense update.",
+          "communication": "Synchronize each panel and distribute its row reflectors.",
+          "lapack": [
+            "DGELQF",
+            "DORGLQ"
+          ]
+        }
+      ],
+      "common_order": 148,
+      "software": "LAPACK · DGELQF",
+      "dx": {
+        "formula": "A = DX",
+        "roles": {
+          "A": "input · m rows × n columns",
+          "D": "left factor",
+          "X": "right factor"
+        },
+        "known": "A",
+        "unknown": "D, X",
+        "constraint_lines": [
+          "m ≤ n.",
+          "D is m × m.",
+          "D is lower triangular.",
+          "X is m × n.",
+          "XXᵀ = I."
+        ],
+        "constraints": "m ≤ n. D is m × m. D is lower triangular. X is m × n. XXᵀ = I.",
+        "symbols": "D holds the triangular factor. X contains orthonormal rows.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "two-sided-orthogonal",
+      "short": "Two-sided orthogonal",
+      "name": "Two-sided orthogonal decomposition",
+      "family": "Classical",
+      "formula": "APA = UFVᵀ",
+      "roles": {
+        "A": "input · n rows × n columns",
+        "P": "interior ordering",
+        "U": "column basis",
+        "F": "central block matrix",
+        "V": "row basis"
+      },
+      "known": "A",
+      "unknown": "P, U, F, V",
+      "constraint_lines": [
+        "r = rank(A).",
+        "P is a permutation.",
+        "UᵀU = I.",
+        "VᵀV = I.",
+        "U spans col(A) in its first r cols.",
+        "V spans row(A) in its first r cols.",
+        "F vanishes outside its r × r core."
+      ],
+      "constraints": "r = rank(A). P is a permutation. UᵀU = I. VᵀV = I. U spans col(A) in its first r cols. V spans row(A) in its first r cols. F vanishes outside its r × r core.",
+      "symbols": "Lu’s square-matrix form factors the product APA. The leading r columns of each basis describe the original matrix. The central block can itself lose rank.",
+      "loss": "Exact",
+      "use": "Extract orthonormal bases for both spaces of a square matrix using pivoted QR on each side.",
+      "objective": "Pivot the columns of the matrix and its transpose independently. Compose their permutations inside the product, then multiply the two triangular factors with the second transposed.",
+      "check": "Check reconstruction of APA and both subspace projections independently.",
+      "assumptions": "The central block need not be diagonal. For a direct orthogonal decomposition of A, use UTV.",
+      "task": "Subspace bases",
+      "keywords": "two sided orthogonal cpqr rplq apa lu theorem Two-sided orthogonal",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=83",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §3.15, Theorem 3.13",
+      "history": [
+        {
+          "year": 2025,
+          "credit": "Jun Lu",
+          "event": "Two pivoted factorizations give the row and column bases in the APA identity.",
+          "source": "https://arxiv.org/pdf/2201.00145v5#page=83",
+          "kind": "Reference"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.qr.html",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Sandwich APA",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "paired-qr",
+          "name": "Column and row pivoting",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=83",
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §3.15, Theorem 3.13",
+          "implementations": [
+            {
+              "name": "SciPy · qr",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.qr.html",
+              "detail": "Use pivoting=True for column selection. The returned array lists columns in the new order."
+            },
+            {
+              "name": "Python · Two pivoted bases",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\nfrom scipy.linalg import qr\ndef two_sided(A):\n    U, R, p = qr(A, pivoting=True)\n    V, S, q = qr(A.T, pivoting=True)\n    I = np.eye(len(A))\n    P = I[:, p] @ I[q, :]\n    return P, U, R @ S.T, V"
+            }
+          ],
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "Pivoted QR",
+            "GEMM"
+          ],
+          "arithmetic": "O(n³) for two QR factorizations and a central product.",
+          "storage": "O(n²) for bases and factors.",
+          "parallelism": "The two pivoted reductions can run independently.",
+          "gpu": "Use a dense kernel for the final product.",
+          "communication": "Both reductions require pivot decisions.",
+          "lapack": [
+            "DGEQP3"
+          ]
+        }
+      ],
+      "common_order": 149,
+      "software": "SciPy · qr",
+      "dx": {
+        "formula": "APA = DX\nD = U\nX = FVᵀ",
+        "roles": {
+          "A": "input · n rows × n columns",
+          "P": "interior ordering",
+          "D": "left factor",
+          "X": "right factor",
+          "U": "column basis",
+          "F": "central block matrix",
+          "V": "row basis"
+        },
+        "known": "A",
+        "unknown": "P, D, X, U, F, V",
+        "constraint_lines": [
+          "r = rank(A).",
+          "P is a permutation.",
+          "UᵀU = I.",
+          "VᵀV = I.",
+          "U spans col(A) in its first r cols.",
+          "V spans row(A) in its first r cols.",
+          "F vanishes outside its r × r core."
+        ],
+        "constraints": "r = rank(A). P is a permutation. UᵀU = I. VᵀV = I. U spans col(A) in its first r cols. V spans row(A) in its first r cols. F vanishes outside its r × r core.",
+        "symbols": "The left factor is the column basis. The right factor absorbs the core and the transposed row basis.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "utv",
+      "short": "UTV",
+      "name": "Triangular core with orthogonal bases · ULV and URV",
+      "family": "Classical",
+      "formula": "A = UTVᵀ",
+      "roles": {
+        "A": "input · m rows × n columns",
+        "U": "column basis",
+        "T": "core",
+        "V": "row basis"
+      },
+      "known": "A",
+      "unknown": "U, T, V",
+      "constraint_lines": [
+        "r = rank(A).",
+        "U is m × r.",
+        "V is n × r.",
+        "UᵀU = I.",
+        "VᵀV = I.",
+        "T is r × r.",
+        "T is nonsingular.",
+        "ULV uses lower triangular T.",
+        "URV uses upper triangular T."
+      ],
+      "constraints": "r = rank(A). U is m × r. V is n × r. UᵀU = I. VᵀV = I. T is r × r. T is nonsingular. ULV uses lower triangular T. URV uses upper triangular T.",
+      "symbols": "Compact UTV uses column-oriented bases. Lu also writes the right factor without a transpose by storing basis vectors as rows.",
+      "loss": "Exact",
+      "use": "Keep a triangular core when a diagonal SVD is more than the application needs.",
+      "objective": "Use pivoted QR to select a column basis. Orthogonalize the transpose of the retained rows and undo the column permutation. For URV apply ULV to the transpose and exchange the bases.",
+      "check": "Check both bases, triangularity and the residual. Truncating for numerical rank produces an approximation.",
+      "assumptions": "The exact form uses the true rank. For noisy data choose a cutoff in data units.",
+      "task": "Subspace bases",
+      "keywords": "utv ulv urv complete orthogonal decomposition triangular core UTV",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=94",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §4.1–4.3",
+      "history": [
+        {
+          "year": 1993,
+          "credit": "G. W. Stewart",
+          "event": "Updates for a rank-revealing ULV decomposition.",
+          "source": "https://doi.org/10.1137/0614034",
+          "kind": "Variant"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.qr.html",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "ulv-urv",
+          "name": "Pivoted QR followed by a second QR",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=94",
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §4.1–4.3",
+          "implementations": [
+            {
+              "name": "SciPy · qr",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.qr.html",
+              "detail": "Use pivoting=True for column selection. The returned array lists columns in the new order."
+            },
+            {
+              "name": "Python · Compact ULV and URV",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\nfrom scipy.linalg import qr\ndef utv(A, upper=False):\n    if upper:\n        V, L, U = utv(A.T)\n        return U, L.T, V\n    U, R, p = qr(A, mode=\"economic\", pivoting=True)\n    r = np.linalg.matrix_rank(A)\n    V, S = np.linalg.qr(R[:r].T)\n    return U[:, :r], S.T, V[np.argsort(p)]"
+            }
+          ],
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "Pivoted QR",
+            "Householder QR"
+          ],
+          "arithmetic": "O(mn min(m,n)) for the complete first pass, then O(nr²).",
+          "storage": "O((m + n)r + r²) for compact outputs.",
+          "parallelism": "Process trailing columns concurrently after selecting each pivot.",
+          "gpu": "Batch reflectors for the second QR.",
+          "communication": "The first pass communicates column norms and pivot indices.",
+          "lapack": [
+            "DGEQP3",
+            "DGEQRF"
+          ]
+        }
+      ],
+      "common_order": 150,
+      "software": "SciPy · qr",
+      "sources": [
+        {
+          "citation": "G. W. Stewart · Updating a rank-revealing ULV decomposition",
+          "reference": "https://doi.org/10.1137/0614034"
+        }
+      ],
+      "dx": {
+        "formula": "A = DX\nD = U\nX = TVᵀ",
+        "roles": {
+          "A": "input · m rows × n columns",
+          "D": "left factor",
+          "X": "right factor",
+          "U": "column basis",
+          "T": "core",
+          "V": "row basis"
+        },
+        "known": "A",
+        "unknown": "D, X, U, T, V",
+        "constraint_lines": [
+          "r = rank(A).",
+          "U is m × r.",
+          "V is n × r.",
+          "UᵀU = I.",
+          "VᵀV = I.",
+          "T is r × r.",
+          "T is nonsingular.",
+          "ULV uses lower triangular T.",
+          "URV uses upper triangular T."
+        ],
+        "constraints": "r = rank(A). U is m × r. V is n × r. UᵀU = I. VᵀV = I. T is r × r. T is nonsingular. ULV uses lower triangular T. URV uses upper triangular T.",
+        "symbols": "D is the left basis. X combines the triangular core and the right basis.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "rank-factorization",
+      "short": "Rank factorization",
+      "name": "Full-rank factorization",
+      "family": "Classical",
+      "formula": "A = DF",
+      "roles": {
+        "A": "input · m rows × n columns",
+        "D": "column basis",
+        "F": "coordinates"
+      },
+      "known": "A",
+      "unknown": "D, F",
+      "constraint_lines": [
+        "r = rank(A).",
+        "D is m × r.",
+        "F is r × n.",
+        "rank(D) = r.",
+        "rank(F) = r."
+      ],
+      "constraints": "r = rank(A). D is m × r. F is r × n. rank(D) = r. rank(F) = r.",
+      "symbols": "The shared dimension equals the exact rank. Any basis of the column space works.",
+      "loss": "Exact",
+      "use": "Find the smallest exact inner dimension without requiring original columns or orthogonality.",
+      "objective": "Choose a column basis and solve for all coordinates. Equivalently, keep the nonzero singular directions and absorb the singular values into either factor.",
+      "check": "Check both factor ranks as well as the product. A change of basis inside the product leaves it unchanged.",
+      "assumptions": "Numerical rank depends on the threshold. A truncated product can lose exactness.",
+      "task": "Subspace bases",
+      "keywords": "full rank decomposition full rank factorization rank factorisation rank decomposition minimal inner dimension Rank factorization",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=109",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §5.4",
+      "history": [
+        {
+          "year": 2022,
+          "credit": "Strang & Moler",
+          "event": "CR gives a full-rank factorization using columns of the input.",
+          "source": "https://doi.org/10.1137/20M1358694",
+          "kind": "Variant"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://docs.sympy.org/latest/modules/matrices/matrices.html#sympy.matrices.matrixbase.MatrixBase.rank_decomposition",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "echelon",
+          "name": "Exact row reduction",
+          "reference": "https://doi.org/10.1137/20M1358694",
+          "citation": "Gilbert Strang & Cleve Moler · LU and CR Elimination",
+          "implementations": [
+            {
+              "name": "SymPy · rank_decomposition",
+              "url": "https://docs.sympy.org/latest/modules/matrices/matrices.html#sympy.matrices.matrixbase.MatrixBase.rank_decomposition",
+              "detail": "Returns independent columns and the nonzero rows of the reduced row echelon form."
+            },
+            {
+              "name": "Python · Exact pivot columns and coordinates",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "from sympy import Matrix\ndef column_row(A):\n    return Matrix(A).rank_decomposition()"
+            }
+          ],
+          "blas_levels": [],
+          "kernels": [
+            "Symbolic row reduction",
+            "Pivot extraction"
+          ],
+          "arithmetic": "O(mnr) field operations. Exact coefficient sizes can grow.",
+          "storage": "O(mn) working entries plus the factors.",
+          "parallelism": "Update rows independently once a pivot is chosen.",
+          "gpu": "Exact symbolic arithmetic usually runs on the CPU.",
+          "communication": "Share each pivot row and its index.",
+          "lapack": []
+        },
+        {
+          "id": "compact-svd",
+          "name": "Compact singular value decomposition",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=186",
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §11.1",
+          "implementations": [
+            {
+              "name": "SciPy · svd",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.svd.html",
+              "detail": "Keep nonzero directions and scale the rows of the right factor by their singular values."
+            }
+          ],
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "SVD",
+            "Scaling"
+          ],
+          "arithmetic": "O(mn min(m,n)).",
+          "storage": "O((m + n)r) for the retained factors.",
+          "parallelism": "Form both bases in the SVD back transformation.",
+          "gpu": "Use a reduced SVD driver.",
+          "communication": "Compare singular values to a common tolerance.",
+          "lapack": [
+            "DGESDD"
+          ]
+        }
+      ],
+      "common_order": 152,
+      "software": "SymPy · rank_decomposition",
+      "dx": {
+        "formula": "A = DX",
+        "roles": {
+          "A": "input · m rows × n columns",
+          "D": "left factor",
+          "X": "right factor"
+        },
+        "known": "A",
+        "unknown": "D, X",
+        "constraint_lines": [
+          "r = rank(A).",
+          "D is m × r.",
+          "X is r × n.",
+          "rank(D) = r.",
+          "rank(X) = r."
+        ],
+        "constraints": "r = rank(A). D is m × r. X is r × n. rank(D) = r. rank(X) = r.",
+        "symbols": "The two factors have the smallest inner dimension that permits an exact reconstruction.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "jordan",
+      "short": "Jordan form",
+      "name": "Jordan canonical form",
+      "family": "Classical",
+      "formula": "A = SJS⁻¹",
+      "roles": {
+        "A": "input · n rows × n columns",
+        "S": "chain basis",
+        "J": "Jordan form"
+      },
+      "known": "A",
+      "unknown": "S, J",
+      "constraint_lines": [
+        "S is invertible.",
+        "J is block diagonal.",
+        "Each block has one eigenvalue.",
+        "Block superdiagonals are ones.",
+        "Other off-diagonals vanish."
+      ],
+      "constraints": "S is invertible. J is block diagonal. Each block has one eigenvalue. Block superdiagonals are ones. Other off-diagonals vanish.",
+      "symbols": "Columns of the change of basis are chains of generalized eigenvectors. Each block has its eigenvalue on the diagonal.",
+      "loss": "Exact",
+      "use": "Identify generalized modes when a square matrix lacks a full eigenbasis.",
+      "objective": "Group equal eigenvalues and construct chains using the kernels of successive powers of the shifted matrix.",
+      "check": "Multiply the original matrix by the chain basis and compare with the basis times the Jordan form.",
+      "assumptions": "Work over the complex numbers or a splitting field. Small perturbations can change block sizes. Prefer Schur form for floating-point data.",
+      "task": "Eigenvalue problems",
+      "keywords": "jordan normal form canonical form defective generalized eigenvectors chains Jordan form",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=151",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §9.2",
+      "history": [
+        {
+          "year": 1870,
+          "credit": "Camille Jordan",
+          "event": "An early canonical form for linear substitutions in the 1870 treatise.",
+          "source": "https://www.sciencedirect.com/science/article/abs/pii/S0024379521004493",
+          "kind": "Early work"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://docs.sympy.org/latest/modules/matrices/matrices.html#sympy.matrices.matrixbase.MatrixBase.jordan_form",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "jordan-chains",
+          "name": "Exact generalized eigenvector chains",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=151",
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §9.2",
+          "implementations": [
+            {
+              "name": "SymPy · jordan_form",
+              "url": "https://docs.sympy.org/latest/modules/matrices/matrices.html#sympy.matrices.matrixbase.MatrixBase.jordan_form",
+              "detail": "Return a basis and the Jordan matrix. Prefer integer or rational input."
+            },
+            {
+              "name": "Python · Exact chains",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "from sympy import Matrix\ndef jordan(A):\n    return Matrix(A).jordan_form()"
+            }
+          ],
+          "blas_levels": [],
+          "kernels": [
+            "Polynomial roots",
+            "Null spaces",
+            "Exact elimination"
+          ],
+          "arithmetic": "Each dense elimination is cubic in n in field operations. Root calculations and coefficient growth can dominate.",
+          "storage": "O(n²) entries per working matrix.",
+          "parallelism": "Process distinct eigenvalues independently.",
+          "gpu": "Symbolic chains favor exact arithmetic on the CPU.",
+          "communication": "Exchange the bases found for distinct eigenvalues.",
+          "lapack": []
+        }
+      ],
+      "common_order": 153,
+      "software": "SymPy · jordan_form",
+      "dx": {
+        "formula": "A = DX\nX = JD⁻¹",
+        "roles": {
+          "A": "input · n rows × n columns",
+          "D": "chain basis",
+          "X": "right factor",
+          "J": "Jordan form"
+        },
+        "known": "A",
+        "unknown": "D, X, J",
+        "constraint_lines": [
+          "D is invertible.",
+          "J is block diagonal.",
+          "Each block has one eigenvalue.",
+          "Block superdiagonals are ones.",
+          "Other off-diagonals vanish."
+        ],
+        "constraints": "D is invertible. J is block diagonal. Each block has one eigenvalue. Block superdiagonals are ones. Other off-diagonals vanish.",
+        "symbols": "D collects the chains of generalized eigenvectors. X includes the inverse change of basis.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "biconjugate",
+      "short": "Biconjugate",
+      "name": "Biconjugate decomposition by rank reduction",
+      "family": "Classical",
+      "formula": "A = ΦΩ⁻¹Ψᵀ",
+      "roles": {
+        "A": "input · m rows × n columns",
+        "Φ": "residual columns",
+        "Ω": "pivot matrix",
+        "Ψ": "residual rows as columns"
+      },
+      "known": "A",
+      "unknown": "Φ, Ω, Ψ",
+      "constraint_lines": [
+        "r = rank(A).",
+        "Φ is m × r.",
+        "Ψ is n × r.",
+        "Ω is r × r.",
+        "Ω is diagonal.",
+        "All pivots are nonzero.",
+        "Each step drops rank by one."
+      ],
+      "constraints": "r = rank(A). Φ is m × r. Ψ is n × r. Ω is r × r. Ω is diagonal. All pivots are nonzero. Each step drops rank by one.",
+      "symbols": "The columns contain paired actions of each residual and its transpose on two probe vectors. Coordinate probes select a column and a row. Their intersection is the pivot.",
+      "loss": "Exact",
+      "use": "Build an exact factorization one rank-one correction at a time.",
+      "objective": "Start with the input as the residual. Pick a nonzero pivot. Subtract the outer product of its column and row divided by the pivot. Stack the retained columns, rows and pivots.",
+      "check": "Verify the selected row and column vanish after each subtraction. Reconstruct the original from all retained terms.",
+      "assumptions": "This implementation uses coordinate probes. General probes give other biconjugate factorizations. A tiny pivot can amplify rounding error.",
+      "task": "Rank reduction",
+      "keywords": "wedderburn rank one reduction biconjugate decomposition deflation chu funderlic golub Biconjugate",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=274",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §14.1, Theorem 14.4",
+      "history": [
+        {
+          "year": 1995,
+          "credit": "Chu, Funderlic & Golub",
+          "event": "Biconjugate factorizations from rank-one reduction.",
+          "source": "https://doi.org/10.1137/1037124",
+          "kind": "Publication"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": null,
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "wedderburn",
+          "name": "Wedderburn reduction with coordinate probes",
+          "reference": "https://doi.org/10.1137/1037124",
+          "citation": "Moody T. Chu, Robert E. Funderlic & Gene H. Golub · A rank-one reduction formula and its applications",
+          "implementations": [
+            {
+              "name": "Python · Rank-one deflation",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\ndef biconjugate(A):\n    H = np.array(A, dtype=float, copy=True)\n    m, n = H.shape\n    r = np.linalg.matrix_rank(H)\n    F, G = np.empty((m,r)), np.empty((n,r))\n    pivots = np.empty(r)\n    for k in range(r):\n        i, j = np.unravel_index(abs(H).argmax(), H.shape)\n        p = H[i,j]\n        if p == 0:\n            raise ValueError(\"zero pivot\")\n        F[:,k], G[:,k], pivots[k] = H[:,j], H[i,:], p\n        H -= np.outer(F[:,k] / p, G[:,k])\n    return F, np.diag(pivots), G"
+            }
+          ],
+          "blas_levels": [
+            2
+          ],
+          "kernels": [
+            "Rank-one update",
+            "Pivot search"
+          ],
+          "arithmetic": "O(mnr) for r outer updates, excluding the example’s initial numerical rank estimate.",
+          "storage": "O(mn) for the residual plus O((m + n)r) for the factors.",
+          "parallelism": "Update tiles of the residual independently at each step.",
+          "gpu": "Fuse scaling with the outer update. The pivot search reads the entire residual.",
+          "communication": "Reduce the pivot candidates, then broadcast the selected row and column.",
+          "lapack": []
+        }
+      ],
+      "common_order": 154,
+      "sources": [
+        {
+          "citation": "Moody T. Chu, Robert E. Funderlic & Gene H. Golub · A rank-one reduction formula and its applications",
+          "reference": "https://doi.org/10.1137/1037124"
+        }
+      ],
+      "dx": {
+        "formula": "A = DX\nD = ΦΩ⁻¹\nX = Ψᵀ",
+        "roles": {
+          "A": "input · m rows × n columns",
+          "D": "left factor",
+          "X": "right factor",
+          "Φ": "residual columns",
+          "Ω": "pivot matrix",
+          "Ψ": "residual rows as columns"
+        },
+        "known": "A",
+        "unknown": "D, X, Φ, Ω, Ψ",
+        "constraint_lines": [
+          "r = rank(A).",
+          "Φ is m × r.",
+          "Ψ is n × r.",
+          "Ω is r × r.",
+          "Ω is diagonal.",
+          "All pivots are nonzero.",
+          "Each step drops rank by one."
+        ],
+        "constraints": "r = rank(A). Φ is m × r. Ψ is n × r. Ω is r × r. Ω is diagonal. All pivots are nonzero. Each step drops rank by one.",
+        "symbols": "D scales each residual column by the reciprocal pivot. X stacks the corresponding residual rows.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1
+      ]
+    },
+    {
+      "id": "complete-pivot-lu",
+      "short": "Complete-pivot LU",
+      "name": "LU with complete pivoting",
+      "family": "Classical",
+      "formula": "PAQ = LU",
+      "roles": {
+        "A": "input · n rows × n columns",
+        "P": "row ordering",
+        "Q": "column ordering",
+        "L": "elimination multipliers",
+        "U": "echelon factor"
+      },
+      "known": "A",
+      "unknown": "P, Q, L, U",
+      "constraint_lines": [
+        "A is nonsingular.",
+        "P permutes rows.",
+        "Q permutes columns.",
+        "L is lower triangular.",
+        "L has unit diagonal.",
+        "U is upper triangular.",
+        "Pivot on largest absolute entry."
+      ],
+      "constraints": "A is nonsingular. P permutes rows. Q permutes columns. L is lower triangular. L has unit diagonal. U is upper triangular. Pivot on largest absolute entry.",
+      "symbols": "At each stage the search covers the entire trailing submatrix. Both permutations are applied to the input.",
+      "loss": "Exact",
+      "use": "Allow both row and column exchanges when a small square system needs stronger pivot control.",
+      "objective": "Move the largest entry in magnitude of each active block to the pivot position. Eliminate the column and repeat.",
+      "check": "Check both permutations and inspect any reported pivot perturbation.",
+      "assumptions": "This row shows the nonsingular case. With deficient data stop at the numerical rank and keep compact factors.",
+      "task": "Linear systems",
+      "keywords": "complete pivoting lu fully pivoted full pivoting pluq gaussian elimination Complete-pivot LU",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=32",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §1.7",
+      "history": [
+        {
+          "year": 1947,
+          "credit": "von Neumann & Goldstine",
+          "event": "Early stability analysis of elimination with complete pivoting.",
+          "source": "https://doi.org/10.1112/blms.70034",
+          "kind": "Early work"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://netlib.org/lapack/lapack_routine/dgetc2.f",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "complete-search",
+          "name": "Complete pivot search at each step",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=32",
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §1.7",
+          "implementations": [
+            {
+              "name": "LAPACK · DGETC2",
+              "url": "https://netlib.org/lapack/lapack_routine/dgetc2.f",
+              "detail": "For small square systems. LAPACK returns pivot arrays and can perturb very small pivots. Invert its permutation convention to obtain the displayed ordering."
+            },
+            {
+              "name": "Python · Complete pivoting for nonsingular matrices",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\ndef complete_elimination(A, atol=0.0):\n    U = np.array(A, dtype=float, copy=True)\n    m, n = U.shape\n    P, L, Q = np.eye(m), np.eye(m), np.eye(n)\n    r = 0\n    for k in range(min(m,n)):\n        block = abs(U[k:, k:])\n        if block.max() <= atol:\n            break\n        i, j = np.unravel_index(block.argmax(), block.shape)\n        i, j = i+k, j+k\n        U[[k,i]] = U[[i,k]]\n        P[[k,i]] = P[[i,k]]\n        L[[k,i],:k] = L[[i,k],:k]\n        U[:,[k,j]] = U[:,[j,k]]\n        Q[:,[k,j]] = Q[:,[j,k]]\n        L[k+1:,k] = U[k+1:,k] / U[k,k]\n        U[k+1:,k:] -= np.outer(L[k+1:,k], U[k,k:])\n        U[k+1:,k] = 0\n        r += 1\n    return P, L[:,:r], U[:r], Q"
+            }
+          ],
+          "blas_levels": [
+            2
+          ],
+          "kernels": [
+            "Maximum search",
+            "Row and column exchanges",
+            "Rank-one update"
+          ],
+          "arithmetic": "O(n³) arithmetic and O(n³) comparisons.",
+          "storage": "O(n²) with row and column permutation arrays.",
+          "parallelism": "Search independent tiles and reduce their largest entries.",
+          "gpu": "Each global search can outweigh the unblocked update.",
+          "communication": "Reduce a maximum and exchange one row and one column at every step.",
+          "lapack": [
+            "DGETC2"
+          ]
+        }
+      ],
+      "common_order": 155,
+      "software": "LAPACK · DGETC2",
+      "dx": {
+        "formula": "A = DX\nD = PᵀL\nX = UQᵀ",
+        "roles": {
+          "A": "input · n rows × n columns",
+          "D": "left factor",
+          "X": "right factor",
+          "P": "row ordering",
+          "Q": "column ordering",
+          "L": "elimination multipliers",
+          "U": "echelon factor"
+        },
+        "known": "A",
+        "unknown": "D, X, P, Q, L, U",
+        "constraint_lines": [
+          "A is nonsingular.",
+          "P permutes rows.",
+          "Q permutes columns.",
+          "L is lower triangular.",
+          "L has unit diagonal.",
+          "U is upper triangular.",
+          "Pivot on largest absolute entry."
+        ],
+        "constraints": "A is nonsingular. P permutes rows. Q permutes columns. L is lower triangular. L has unit diagonal. U is upper triangular. Pivot on largest absolute entry.",
+        "symbols": "Undo the row permutation on the left and the column permutation on the right.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        2
+      ]
+    },
+    {
+      "id": "rrlu",
+      "short": "RRLU",
+      "name": "Rank-revealing LU decomposition",
+      "family": "Classical",
+      "formula": "PAQ = LU",
+      "roles": {
+        "A": "input · m rows × n columns",
+        "P": "row ordering",
+        "Q": "column ordering",
+        "L": "left factor",
+        "U": "right factor"
+      },
+      "known": "A",
+      "unknown": "P, Q, L, U",
+      "constraint_lines": [
+        "r = rank(A).",
+        "P permutes rows.",
+        "Q permutes columns.",
+        "L is m × r.",
+        "L is lower trapezoidal.",
+        "L has unit diagonal.",
+        "U is r × n.",
+        "U is upper trapezoidal.",
+        "Each of the r pivots is nonzero."
+      ],
+      "constraints": "r = rank(A). P permutes rows. Q permutes columns. L is m × r. L is lower trapezoidal. L has unit diagonal. U is r × n. U is upper trapezoidal. Each of the r pivots is nonzero.",
+      "symbols": "The leading r × r pivot block is nonsingular. The remaining Schur complement vanishes in exact arithmetic. This is the compact form.",
+      "loss": "Exact",
+      "use": "Expose a nonsingular leading block of a rank-deficient matrix.",
+      "objective": "Permute both axes and stop when the remaining Schur complement vanishes. For noisy data stop at a specified absolute tolerance after scaling.",
+      "check": "Measure the trailing residual and the conditioning of the leading block. Check an ambiguous rank with singular values.",
+      "assumptions": "Complete pivoting is a practical search strategy. An early numerical stop produces an approximation and requires a residual check.",
+      "task": "Rank detection",
+      "keywords": "rank revealing lu rrlu pluq deficient pivot block RRLU",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=34",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §1.8",
+      "history": [
+        {
+          "year": 1992,
+          "credit": "Hwang, Lin & Yang",
+          "event": "Rank-revealing LU factorizations.",
+          "source": "https://www.sciencedirect.com/science/article/pii/002437959290305T",
+          "kind": "Publication"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": null,
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "compact-lu",
+          "name": "Pivoted elimination with a residual test",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=34",
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §1.8",
+          "implementations": [
+            {
+              "name": "Python · Compact LU with an absolute stopping tolerance",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\ndef complete_elimination(A, atol=0.0):\n    U = np.array(A, dtype=float, copy=True)\n    m, n = U.shape\n    P, L, Q = np.eye(m), np.eye(m), np.eye(n)\n    r = 0\n    for k in range(min(m,n)):\n        block = abs(U[k:, k:])\n        if block.max() <= atol:\n            break\n        i, j = np.unravel_index(block.argmax(), block.shape)\n        i, j = i+k, j+k\n        U[[k,i]] = U[[i,k]]\n        P[[k,i]] = P[[i,k]]\n        L[[k,i],:k] = L[[i,k],:k]\n        U[:,[k,j]] = U[:,[j,k]]\n        Q[:,[k,j]] = Q[:,[j,k]]\n        L[k+1:,k] = U[k+1:,k] / U[k,k]\n        U[k+1:,k:] -= np.outer(L[k+1:,k], U[k,k:])\n        U[k+1:,k] = 0\n        r += 1\n    return P, L[:,:r], U[:r], Q"
+            }
+          ],
+          "blas_levels": [
+            2
+          ],
+          "kernels": [
+            "Maximum search",
+            "Rank-one update"
+          ],
+          "arithmetic": "O(mnr) including pivot searches for r steps.",
+          "storage": "O(mn) workspace with index arrays. Compact factors take O((m + n)r).",
+          "parallelism": "Search the active rectangle and update tiles in parallel.",
+          "gpu": "Compare the largest residual with the cutoff before launching another update.",
+          "communication": "Each step needs a global pivot and an agreed stopping decision.",
+          "lapack": []
+        }
+      ],
+      "common_order": 156,
+      "sources": [
+        {
+          "citation": "Hwang, Lin & Yang · Rank revealing LU factorizations",
+          "reference": "https://www.sciencedirect.com/science/article/pii/002437959290305T"
+        }
+      ],
+      "dx": {
+        "formula": "A = DX\nD = PᵀL\nX = UQᵀ",
+        "roles": {
+          "A": "input · m rows × n columns",
+          "D": "left factor",
+          "X": "right factor",
+          "P": "row ordering",
+          "Q": "column ordering",
+          "L": "elimination multipliers",
+          "U": "echelon factor"
+        },
+        "known": "A",
+        "unknown": "D, X, P, Q, L, U",
+        "constraint_lines": [
+          "r = rank(A).",
+          "P permutes rows.",
+          "Q permutes columns.",
+          "L is m × r.",
+          "L is lower trapezoidal.",
+          "L has unit diagonal.",
+          "U is r × n.",
+          "U is upper trapezoidal.",
+          "Each of the r pivots is nonzero."
+        ],
+        "constraints": "r = rank(A). P permutes rows. Q permutes columns. L is m × r. L is lower trapezoidal. L has unit diagonal. U is r × n. U is upper trapezoidal. Each of the r pivots is nonzero.",
+        "symbols": "The width r is the exact rank. The permutations are absorbed into the factors.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        2
+      ]
+    },
+    {
+      "id": "psd-cholesky",
+      "short": "Semidefinite Cholesky",
+      "name": "Cholesky for positive semidefinite matrices",
+      "family": "Classical",
+      "formula": "A = RᵀR",
+      "roles": {
+        "A": "input · n rows × n columns",
+        "R": "square-root factor"
+      },
+      "known": "A",
+      "unknown": "R",
+      "constraint_lines": [
+        "A = Aᵀ.",
+        "A ⪰ 0.",
+        "R is upper triangular.",
+        "R has nonnegative diagonal.",
+        "Zero pivot gives a zero row."
+      ],
+      "constraints": "A = Aᵀ. A ⪰ 0. R is upper triangular. R has nonnegative diagonal. Zero pivot gives a zero row.",
+      "symbols": "Zero diagonal entries are permitted. We select a zero row when the residual pivot vanishes.",
+      "loss": "Exact",
+      "use": "Factor a singular covariance matrix without adding a positive diagonal shift.",
+      "objective": "Update the trailing matrix as in Cholesky. When a pivot vanishes, verify its active row vanishes as well and skip that row.",
+      "check": "Check symmetry, the residual and any negative pivot against the data scale.",
+      "assumptions": "Skipping a zero row is exact for positive semidefinite input. The example defaults to a cutoff of 10⁻¹¹ times the largest absolute input entry. Adjust it to your data. Use pivoting or an eigensolver for uncertain rank.",
+      "task": "Covariance matrices",
+      "keywords": "semidefinite decomposition chol psd singular covariance zero pivot Semidefinite Cholesky",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=50",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §2.9",
+      "history": [
+        {
+          "year": 1990,
+          "credit": "Nicholas J. Higham",
+          "event": "Error analysis of Cholesky for semidefinite matrices.",
+          "source": "https://eprints.maths.manchester.ac.uk/1193/1/high90c.pdf",
+          "kind": "Reference"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": null,
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "zero-pivot",
+          "name": "Unpivoted reduction with zero-row handling",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=50",
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §2.9",
+          "implementations": [
+            {
+              "name": "Python · Unshifted semidefinite factor",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\ndef psd_cholesky(A, atol=None):\n    H = np.array(A, dtype=float, copy=True)\n    if atol is None:\n        # Illustrative relative threshold. Choose for the data scale.\n        atol = 1e-11 * np.max(abs(H))\n    if not np.allclose(H, H.T, rtol=0, atol=atol):\n        raise ValueError(\"asymmetric input\")\n    R = np.zeros_like(H)\n    for k in range(len(H)):\n        p = H[k,k]\n        if p <= atol:\n            if p < -atol or np.max(abs(H[k,k:])) > atol:\n                raise ValueError(\"check definiteness or pivot order\")\n            continue\n        row = H[k,k:] / np.sqrt(p)\n        R[k,k:] = row\n        H[k:,k:] -= np.outer(row, row)\n    return R"
+            }
+          ],
+          "blas_levels": [
+            2
+          ],
+          "kernels": [
+            "Symmetric rank-one update"
+          ],
+          "arithmetic": "O(n³) at full rank.",
+          "storage": "O(n²) entries.",
+          "parallelism": "Update the symmetric trailing tiles in parallel.",
+          "gpu": "A blocked version can combine updates when the panel has positive pivots.",
+          "communication": "Each accepted pivot supplies a row to the next update.",
+          "lapack": []
+        }
+      ],
+      "common_order": 157,
+      "sources": [
+        {
+          "citation": "Nicholas J. Higham · Analysis of the Cholesky Decomposition of a Semi-Definite Matrix",
+          "reference": "https://eprints.maths.manchester.ac.uk/1193/1/high90c.pdf"
+        }
+      ],
+      "dx": {
+        "formula": "A = DX\nD = Xᵀ",
+        "roles": {
+          "A": "input · n rows × n columns",
+          "D": "left factor",
+          "X": "right factor"
+        },
+        "known": "A",
+        "unknown": "D, X",
+        "constraint_lines": [
+          "A = Aᵀ.",
+          "A ⪰ 0.",
+          "X is upper triangular.",
+          "X has nonnegative diagonal.",
+          "Zero pivot gives a zero row."
+        ],
+        "constraints": "A = Aᵀ. A ⪰ 0. X is upper triangular. X has nonnegative diagonal. Zero pivot gives a zero row.",
+        "symbols": "X is the triangular square root. D is its transpose.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "rr-cholesky",
+      "short": "Rank-revealing Cholesky",
+      "name": "Rank-revealing semidefinite decomposition",
+      "family": "Classical",
+      "formula": "PᵀAP = RᵀR",
+      "roles": {
+        "A": "input · n rows × n columns",
+        "P": "index ordering",
+        "R": "square-root factor"
+      },
+      "known": "A",
+      "unknown": "P, R",
+      "constraint_lines": [
+        "A = Aᵀ.",
+        "A ⪰ 0.",
+        "r = rank(A).",
+        "P is a permutation.",
+        "R is r × n.",
+        "R is upper trapezoidal.",
+        "R has r positive pivots."
+      ],
+      "constraints": "A = Aᵀ. A ⪰ 0. r = rank(A). P is a permutation. R is r × n. R is upper trapezoidal. R has r positive pivots.",
+      "symbols": "This compact form omits trailing zero rows. The leading r × r triangle has positive diagonal.",
+      "loss": "Exact",
+      "use": "Expose the independent directions in a singular positive semidefinite matrix.",
+      "objective": "Choose the largest remaining diagonal entry, pivot rows and columns together and update the residual. Retain the successful pivot rows.",
+      "check": "Inspect the residual diagonal, reported rank and status code. A failed pivot alone cannot distinguish rank loss from indefiniteness.",
+      "assumptions": "The identity holds at exact rank. A positive stopping threshold may return an approximation.",
+      "task": "Rank detection",
+      "keywords": "rank revealing semidefinite psd pivoted cholesky rr semi pivoted gram Rank-revealing Cholesky",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=50",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §2.9",
+      "history": [
+        {
+          "year": 1990,
+          "credit": "Nicholas J. Higham",
+          "event": "Analysis of complete pivoting for semidefinite Cholesky.",
+          "source": "https://eprints.maths.manchester.ac.uk/1193/1/high90c.pdf",
+          "kind": "Reference"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://netlib.org/lapack/lapack_routine/dpstrf.f",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "diagonal-pivoting",
+          "name": "Complete diagonal pivoting",
+          "reference": "https://eprints.maths.manchester.ac.uk/1193/1/high90c.pdf",
+          "citation": "Nicholas J. Higham · Analysis of the Cholesky Decomposition of a Semi-Definite Matrix",
+          "implementations": [
+            {
+              "name": "LAPACK · DPSTRF",
+              "url": "https://netlib.org/lapack/lapack_routine/dpstrf.f",
+              "detail": "Use upper storage and read the first rank rows of the triangular output."
+            },
+            {
+              "name": "Python · Pivot order and retained rows",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\nfrom scipy.linalg.lapack import dpstrf\ndef rank_cholesky(A):\n    R, p, r, info = dpstrf(A, lower=0)\n    P = np.eye(len(A))[:, p-1]\n    R = np.triu(R)[:r]\n    if info < 0 or not np.allclose(P.T @ A @ P, R.T @ R):\n        raise ValueError(\"check input and rank tolerance\")\n    return P, R"
+            }
+          ],
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "Diagonal maximum",
+            "SYRK",
+            "Panel update"
+          ],
+          "arithmetic": "O(n²r) with r accepted pivots.",
+          "storage": "O(n²) working storage and O(nr) compact output.",
+          "parallelism": "Compute independent diagonal updates, then reduce their maximum.",
+          "gpu": "Block the trailing symmetric updates.",
+          "communication": "Broadcast pivot indices and exchange matching rows and columns.",
+          "lapack": [
+            "DPSTRF"
+          ]
+        }
+      ],
+      "common_order": 158,
+      "software": "LAPACK · DPSTRF",
+      "sources": [
+        {
+          "citation": "Nicholas J. Higham · Analysis of the Cholesky Decomposition of a Semi-Definite Matrix",
+          "reference": "https://eprints.maths.manchester.ac.uk/1193/1/high90c.pdf"
+        }
+      ],
+      "dx": {
+        "formula": "A = DX\nX = RPᵀ\nD = Xᵀ",
+        "roles": {
+          "A": "input · n rows × n columns",
+          "D": "left factor",
+          "X": "right factor",
+          "P": "index ordering",
+          "R": "square-root factor"
+        },
+        "known": "A",
+        "unknown": "D, X, P, R",
+        "constraint_lines": [
+          "A = Aᵀ.",
+          "A ⪰ 0.",
+          "r = rank(A).",
+          "P is a permutation.",
+          "R is r × n.",
+          "R is upper trapezoidal.",
+          "R has r positive pivots."
+        ],
+        "constraints": "A = Aᵀ. A ⪰ 0. r = rank(A). P is a permutation. R is r × n. R is upper trapezoidal. R has r positive pivots.",
+        "symbols": "The permutation restores the original column order before the Gram product.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "spectral",
+      "short": "Spectral decomposition",
+      "name": "Spectral decomposition of a symmetric matrix",
+      "family": "Classical",
+      "formula": "A = QΛQᵀ",
+      "roles": {
+        "A": "input · n rows × n columns",
+        "Q": "eigenvectors",
+        "Λ": "eigenvalues"
+      },
+      "known": "A",
+      "unknown": "Q, Λ",
+      "constraint_lines": [
+        "A = Aᵀ.",
+        "QᵀQ = I.",
+        "Λ is diagonal.",
+        "All eigenvalues are real."
+      ],
+      "constraints": "A = Aᵀ. QᵀQ = I. Λ is diagonal. All eigenvalues are real.",
+      "symbols": "Each column of the basis corresponds to the eigenvalue at the same diagonal position. For Hermitian input use the conjugate transpose.",
+      "loss": "Exact",
+      "use": "Extract orthogonal modes and real eigenvalues of a symmetric operator.",
+      "objective": "Reduce to a symmetric tridiagonal matrix, solve its eigenproblem, then transform the eigenvectors back.",
+      "check": "Check symmetry before calling the solver. Check orthogonality and each eigenpair residual.",
+      "assumptions": "Repeated eigenvalues allow arbitrary orthonormal bases within the corresponding eigenspace.",
+      "task": "Eigenvalue problems",
+      "keywords": "spectral theorem symmetric eigen factorization orthogonal diagonalization hermitian Spectral decomposition",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=162",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §10.1",
+      "history": [
+        {
+          "year": 1829,
+          "credit": "Augustin-Louis Cauchy",
+          "event": "Proof that real symmetric matrices have real eigenvalues.",
+          "source": "https://www.sciencedirect.com/science/article/pii/0315086075900324",
+          "kind": "Early work"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.eigh.html",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "symmetric-eigen",
+          "name": "Symmetric divide-and-conquer eigensolver",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=162",
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §10.1",
+          "implementations": [
+            {
+              "name": "SciPy · eigh",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.eigh.html",
+              "detail": "Select driver=\"evd\" for divide and conquer."
+            },
+            {
+              "name": "Python · Real symmetric modes",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\ndef spectral(A):\n    w, Q = np.linalg.eigh(A)\n    return Q, np.diag(w)"
+            }
+          ],
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "Symmetric reduction",
+            "Divide and conquer",
+            "Back transformation"
+          ],
+          "arithmetic": "O(n³) for a full dense eigenbasis.",
+          "storage": "O(n²) for eigenvectors and workspace.",
+          "parallelism": "Solve independent subproblems and merge their eigenvectors.",
+          "gpu": "Apply blocked transformations to eigenvectors in batches.",
+          "communication": "Merging requires information across the subproblems.",
+          "lapack": [
+            "DSYEVD"
+          ]
+        }
+      ],
+      "common_order": 159,
+      "software": "SciPy · eigh",
+      "dx": {
+        "formula": "A = DX\nX = ΛDᵀ",
+        "roles": {
+          "A": "input · n rows × n columns",
+          "D": "left factor",
+          "X": "right factor",
+          "Λ": "eigenvalues"
+        },
+        "known": "A",
+        "unknown": "D, X, Λ",
+        "constraint_lines": [
+          "A = Aᵀ.",
+          "DᵀD = I.",
+          "Λ is diagonal.",
+          "All eigenvalues are real."
+        ],
+        "constraints": "A = Aᵀ. DᵀD = I. Λ is diagonal. All eigenvalues are real.",
+        "symbols": "D contains an orthonormal eigenbasis. X contains scaled transposed eigenvectors.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "tridiagonal",
+      "short": "Tridiagonal reduction",
+      "name": "Symmetric tridiagonal decomposition",
+      "family": "Classical",
+      "formula": "A = QTQᵀ",
+      "roles": {
+        "A": "input · n rows × n columns",
+        "Q": "change of basis",
+        "T": "reduced matrix"
+      },
+      "known": "A",
+      "unknown": "Q, T",
+      "constraint_lines": [
+        "A = Aᵀ.",
+        "QᵀQ = I.",
+        "T = Tᵀ.",
+        "Tᵢⱼ = 0 for |i − j| > 1."
+      ],
+      "constraints": "A = Aᵀ. QᵀQ = I. T = Tᵀ. Tᵢⱼ = 0 for |i − j| > 1.",
+      "symbols": "The symbols i and j denote row and column indices. Only the main diagonal and its two neighbors can be nonzero.",
+      "loss": "Exact",
+      "use": "Reduce a symmetric eigenproblem to its diagonal and one off-diagonal.",
+      "objective": "Apply each reflector on both sides to preserve symmetry and eigenvalues.",
+      "check": "Check symmetry, zeros outside the three diagonals and the similarity residual.",
+      "assumptions": "An orthogonal similarity preserves the eigenvalues. The diagonal entries alone are generally not eigenvalues.",
+      "task": "Eigenvalue problems",
+      "keywords": "tridiagonalization tridiagonal decomposition symmetric hessenberg reduction Tridiagonal reduction",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=136",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §7.6",
+      "history": [
+        {
+          "year": 1954,
+          "credit": "Wallace Givens",
+          "event": "A symmetric eigenvalue algorithm based on orthogonal reduction.",
+          "source": "https://www.osti.gov/servlets/purl/4412175/",
+          "kind": "Early work"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://www.netlib.org/lapack/explore-html/df/d34/group__hetrd_gac6c89000449da7196e0273911fe492b2.html",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "symmetric-reflectors",
+          "name": "Symmetric Householder reduction",
+          "reference": "https://arxiv.org/pdf/2201.00145v5#page=136",
+          "citation": "Jun Lu · Matrix Decomposition and Applications, §7.6",
+          "implementations": [
+            {
+              "name": "LAPACK · DSYTRD",
+              "url": "https://www.netlib.org/lapack/explore-html/df/d34/group__hetrd_gac6c89000449da7196e0273911fe492b2.html",
+              "detail": "Returns the diagonal, one off-diagonal and packed reflectors. DORGTR builds the basis."
+            },
+            {
+              "name": "Python · Symmetric input through Hessenberg reduction",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\nfrom scipy.linalg import hessenberg\ndef tridiagonal(A):\n    if not np.allclose(A, A.T):\n        raise ValueError(\"requires symmetry\")\n    T, Q = hessenberg(A, calc_q=True)\n    return Q, T"
+            }
+          ],
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "Symmetric rank-two update",
+            "SYR2K"
+          ],
+          "arithmetic": "O(n³) for dense input.",
+          "storage": "O(n²) including packed reflectors. T uses 2n − 1 numbers.",
+          "parallelism": "Accumulate a panel and apply its rank updates to the trailing matrix.",
+          "gpu": "Blocked updates benefit from high bandwidth. Panel work can dominate.",
+          "communication": "Reflector generation requires distributed inner products.",
+          "lapack": [
+            "DSYTRD",
+            "DORGTR"
+          ]
+        }
+      ],
+      "common_order": 161,
+      "software": "LAPACK · DSYTRD",
+      "dx": {
+        "formula": "A = DX\nX = TDᵀ",
+        "roles": {
+          "A": "input · n rows × n columns",
+          "D": "left factor",
+          "X": "right factor",
+          "T": "reduced matrix"
+        },
+        "known": "A",
+        "unknown": "D, X, T",
+        "constraint_lines": [
+          "A = Aᵀ.",
+          "DᵀD = I.",
+          "T = Tᵀ.",
+          "Tᵢⱼ = 0 for |i − j| > 1."
+        ],
+        "constraints": "A = Aᵀ. DᵀD = I. T = Tᵀ. Tᵢⱼ = 0 for |i − j| > 1.",
+        "symbols": "D is the orthogonal basis. X combines the reduced matrix with its transposed basis. Indices i and j are row and column.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "bidiagonal",
+      "short": "Bidiagonal reduction",
+      "name": "Bidiagonal decomposition",
+      "family": "Classical",
+      "formula": "A = UBVᵀ",
+      "roles": {
+        "A": "input · m rows × n columns",
+        "U": "left basis",
+        "B": "reduced matrix",
+        "V": "right basis"
+      },
+      "known": "A",
+      "unknown": "U, B, V",
+      "constraint_lines": [
+        "UᵀU = I.",
+        "VᵀV = I.",
+        "B is m × n.",
+        "m ≥ n gives upper bidiagonal B.",
+        "m < n gives lower bidiagonal B."
+      ],
+      "constraints": "UᵀU = I. VᵀV = I. B is m × n. m ≥ n gives upper bidiagonal B. m < n gives lower bidiagonal B.",
+      "symbols": "The full bases are square. Upper bidiagonal means only the diagonal and its upper neighbor may be nonzero. Lower bidiagonal uses the lower neighbor.",
+      "loss": "Exact",
+      "use": "Reduce a rectangular data matrix to two diagonals before computing singular values.",
+      "objective": "Alternate reflectors from the left and right. Store the two bands separately from the reflector vectors.",
+      "check": "Check that the reduced matrix preserves singular values and that the two bases reconstruct the original matrix.",
+      "assumptions": "The two bases are independent. Singular values still require a second step on the reduced matrix.",
+      "task": "Singular values",
+      "keywords": "golub kahan bidiagonalization bidiagonal decomposition svd two sided Bidiagonal reduction",
+      "reference": "https://arxiv.org/pdf/2201.00145v5#page=140",
+      "citation": "Jun Lu · Matrix Decomposition and Applications, §8.1–8.2",
+      "history": [
+        {
+          "year": 1965,
+          "credit": "Golub & Kahan",
+          "event": "Singular value computation by bidiagonal reduction.",
+          "source": "https://doi.org/10.1137/0702016",
+          "kind": "Publication"
+        }
+      ],
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "implementation": "https://www.netlib.org/lapack/explore-html/dc/d1c/group__gebrd_ga1314f3a906c316785fe32996698901a8.html",
+      "goals": [
+        "Factorize"
+      ],
+      "scope": "matrix",
+      "form_kind": "Exact factorization",
+      "factor_target": "Input matrix",
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "id": "alternating-reflectors",
+          "name": "Golub–Kahan bidiagonalization",
+          "reference": "https://doi.org/10.1137/0702016",
+          "citation": "Gene Golub & William Kahan · Calculating the singular values and pseudo-inverse of a matrix",
+          "implementations": [
+            {
+              "name": "LAPACK · DGEBRD",
+              "url": "https://www.netlib.org/lapack/explore-html/dc/d1c/group__gebrd_ga1314f3a906c316785fe32996698901a8.html",
+              "detail": "Produces both reflector families and the two bands. DORGBR builds the left basis or the transposed right basis."
+            },
+            {
+              "name": "Python · Alternating reflectors",
+              "detail": "Small real matrices. Check the numerical residual before using the factors.",
+              "code": "import numpy as np\ndef bidiagonal(A):\n    B = np.array(A, dtype=float, copy=True)\n    m, n = B.shape\n    if n > m:\n        V, H, U = bidiagonal(B.T)\n        return U, H.T, V\n    U, V = np.eye(m), np.eye(n)\n    def reflect(x):\n        v = x.copy()\n        v[0] += np.copysign(np.linalg.norm(x), x[0])\n        return v / (np.linalg.norm(v) or 1)\n    for i in range(n):\n        v = reflect(B[i:,i])\n        B[i:,i:] -= 2*np.outer(v, v @ B[i:,i:])\n        U[:,i:] -= 2*np.outer(U[:,i:] @ v, v)\n        if i+1 < n:\n            w = reflect(B[i,i+1:])\n            B[i:,i+1:] -= 2*np.outer(B[i:,i+1:] @ w, w)\n            V[:,i+1:] -= 2*np.outer(V[:,i+1:] @ w, w)\n    return U, B, V"
+            }
+          ],
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "Left and right reflectors",
+            "Trailing GEMM"
+          ],
+          "arithmetic": "O(mn min(m,n)) for the reduction with implicit bases.",
+          "storage": "O(mn) packed or O(m² + n²) for full explicit bases.",
+          "parallelism": "Update trailing tiles after forming each reflector panel.",
+          "gpu": "Alternate panel operations and large trailing updates.",
+          "communication": "Left and right reflector steps require reductions along different axes.",
+          "lapack": [
+            "DGEBRD",
+            "DORGBR"
+          ]
+        }
+      ],
+      "common_order": 162,
+      "software": "LAPACK · DGEBRD",
+      "sources": [
+        {
+          "citation": "Gene Golub & William Kahan · Calculating the singular values and pseudo-inverse of a matrix",
+          "reference": "https://doi.org/10.1137/0702016"
+        }
+      ],
+      "dx": {
+        "formula": "A = DX\nX = BVᵀ",
+        "roles": {
+          "A": "input · m rows × n columns",
+          "D": "left factor",
+          "X": "right factor",
+          "B": "reduced matrix",
+          "V": "right basis"
+        },
+        "known": "A",
+        "unknown": "D, X, B, V",
+        "constraint_lines": [
+          "DᵀD = I.",
+          "VᵀV = I.",
+          "B is m × n.",
+          "m ≥ n gives upper bidiagonal B.",
+          "m < n gives lower bidiagonal B."
+        ],
+        "constraints": "DᵀD = I. VᵀV = I. B is m × n. m ≥ n gives upper bidiagonal B. m < n gives lower bidiagonal B.",
+        "symbols": "D is the full left basis. X combines the two-band matrix with the transposed right basis.",
+        "loss": "Exact"
+      },
+      "lu_figures": [
+        1,
+        2
       ]
     },
     {

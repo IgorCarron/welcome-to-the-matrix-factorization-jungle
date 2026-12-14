@@ -22,7 +22,7 @@ The [matrix factorization view](./?scope=matrix#catalog) names the target of eac
 
 [Diffusion synthetic acceleration](./?q=dsa#dsa) illustrates the distinction between an additive correction and the [exact block LDU factorization](./#schur-pc) of the coupled system.
 
-[Jun Lu’s first map](./#maps) links related decompositions. [The second](./#maps/conditions) starts with the structure of the matrix. Both reproduce Jun Lu’s figures from [Matrix Decomposition and Applications](https://arxiv.org/abs/2201.00145). The links over the figures lead to catalog entries.
+[Jun Lu’s first map](./#maps) links related decompositions. [The second](./#maps/conditions) starts with the structure of the matrix. Both reproduce Jun Lu’s figures from [Matrix Decomposition and Applications](https://arxiv.org/abs/2201.00145). The 29 topics across the figures link to matching entries or algorithms. A selector beside either map reaches every topic and [orthogonal Procrustes](./#procrustes), a related alignment problem. Search for [Jun Lu](./?q=Jun+Lu#catalog) or filter the data by `lu_figures`. The stable CPQR link uses `#rrqr`. The stronger exchange condition is under `#strong-rrqr`.
 
 [Fast matrix–vector products](./#fast-products) groups exact transforms, hierarchical approximations and [structured random projections](./#random-projections). Try the same logarithmic interaction matrix with a circulant embedding and with multipole expansions. Change the spacing or expansion order. The random map diagrams show PHD, SRHT, Fastfood and SORF with the same normalized Hadamard convention. Use `fast_product.branch` in the catalog or browser tools.
 
@@ -100,5 +100,3 @@ Know of a decomposition or factorization technique or an implementation or a pha
 ### About
 
 This page was originally compiled by [Igor Carron](https://nuit-blanche.blogspot.com) | First announced on Nuit Blanche in August 2011
-
-

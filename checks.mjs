@@ -180,7 +180,7 @@ for(const notation of ['standard','dx']){
 console.log('Verified directional multipole indices in both notations.');
 
 // A solver goal alone must never qualify a method as a matrix factorization.
-const matrixIds = new Set(('svd pca qr lu cholesky eigen nmf kmeans bss-ica sparse-pca dictionary-learning recommender randnla schur polar ldl rrqr cur kernel wiener-hopf polynomial-wh smith smith-mcmillan fejer-riesz spectral-factorization inner-outer coprime blaschke-potapov ldu fmm kernel-independent-multipole black-box-multipole directional-multipole periodic-multipole ilu icc h-matrix h2 hss fft fwht phd fastfood srht sorf butterfly qz hessenberg id takagi williamson kmedians gen-mf archetypal binary-mf plsi ilu0 iluk ilut ilutp milu fsai ainv schur-pc h-lu nystrom-pc rpcholesky blendenpik lsrn neural-ic neural-ilu sweeping lora qlora dora adalora lora-fa vera sora moslora lora-xs tinylora loha randlora pissa lq-lora boft').split(' '));
+const matrixIds = new Set(('svd pca qr lu cholesky eigen nmf kmeans bss-ica sparse-pca dictionary-learning recommender randnla schur polar ldl rrqr cur kernel wiener-hopf polynomial-wh smith smith-mcmillan fejer-riesz spectral-factorization inner-outer coprime blaschke-potapov ldu fmm kernel-independent-multipole black-box-multipole directional-multipole periodic-multipole ilu icc h-matrix h2 hss fft fwht phd fastfood srht sorf butterfly qz hessenberg id takagi williamson kmedians gen-mf archetypal binary-mf plsi ilu0 iluk ilut ilutp milu fsai ainv schur-pc h-lu nystrom-pc rpcholesky blendenpik lsrn neural-ic neural-ilu sweeping lora qlora dora adalora lora-fa vera sora moslora lora-xs tinylora loha randlora pissa lq-lora boft cr strong-rrqr lq two-sided-orthogonal utv rank-factorization jordan biconjugate complete-pivot-lu rrlu psd-cholesky rr-cholesky spectral tridiagonal bidiagonal').split(' '));
 const tensorIds=new Set(['tensor','tensor-train','tucker','kronecker','kronecker-pc','lokr','compacter']);
 for(const notation of ['standard','dx']){
   const rows=await queryCatalog('all methods',{notation});
@@ -502,3 +502,48 @@ for (const m of adapters) {
   assert.ok(nav.match(/#compare=([^"]+)/)[1].split(',').every(id=>ids.has(id)));
 }
 assert.ok(math.adapterNav(mock.byId.compacter).includes('#compare=compacter,lokr'));
+
+const luTopics=methods.filter(m=>m.lu_figures);
+assert.equal(luTopics.length,29);
+assert.ok(ids.has('procrustes')&&!mock.byId.procrustes.lu_figures);
+for(const [i,fig] of mapTest.list.entries()){
+  const names=new Set(fig.regions.map(r=>r[0]));
+  assert.equal(names.size,i?28:25);
+  assert.deepEqual(names,new Set(luTopics.filter(m=>m.lu_figures.includes(i+1)).map(m=>m.id)));
+  for(const [j,[id,x,y,w,h]] of fig.regions.entries()){
+    for(const [other,u,v,s,t] of fig.regions.slice(j+1)){
+      assert.ok(x+w<=u||u+s<=x||y+h<=v||v+t<=y,id+' overlaps '+other);
+    }
+  }
+}
+const mapHTML={byId:mock.byId,methods,esc:x=>x,formBody:m=>m.formula,external:(url,title)=>title,modal:(_title,_kicker,body)=>{mapHTML.body=body},
+  panel:{querySelector:()=>({}),querySelectorAll:()=>[]},$:()=>({})};
+runInNewContext(app.slice(app.indexOf('const luMaps='),app.indexOf('function route()')),mapHTML);
+for(const n of [1,2]){
+  mapHTML.showMaps(n);
+  const links=[...mapHTML.body.matchAll(/data-lu="([^"]+)" href="#([^"]+)"/g)];
+  const allTopics=new Set(links.map(m=>m[1]));
+  for(const id of ['procrustes',...luTopics.map(m=>m.id)])assert.ok(allTopics.has(id),id+' on figure '+n);
+  for(const [,id,link] of links){
+    assert.ok(ids.has(id));
+    if(link.startsWith('implementation/')){
+      const [,method,alg]=link.split('/');
+      assert.equal(id,method);
+      assert.ok(mock.byId[id].algorithms.some(a=>a.id===alg));
+    }else assert.equal(link,id);
+  }
+  assert.equal((mapHTML.body.match(/<option value="/g)||[]).length,31);
+}
+for(const notation of ['standard','dx']){
+  const rows=await queryCatalog('Jun Lu',{notation});
+  assert.deepEqual(new Set(rows.map(m=>m.id)),new Set(luTopics.map(m=>m.id)));
+  assert.ok(rows.every(m=>m.lu_figures?.length));
+  for (const [q,id] of Object.entries({Procrustes:'procrustes',RRQR:'strong-rrqr',CPQR:'rrqr',UTV:'utv',ULV:'utv',URV:'utv',RRLU:'rrlu',CR:'cr',LQ:'lq',ALS:'recommender',Jordan:'jordan',Biconjugate:'biconjugate','Two-sided orthogonal decomposition':'two-sided-orthogonal','Full rank decomposition':'rank-factorization','Semidefinite Cholesky':'psd-cholesky','Rank-revealing semidefinite':'rr-cholesky','Spectral decomposition':'spectral','Spectral factorization':'spectral-factorization','Complete pivoting LU':'complete-pivot-lu',Bidiagonal:'bidiagonal',Tridiagonal:'tridiagonal'})){
+    assert.equal((await queryCatalog(q,{notation}))[0].id,id,q);
+  }
+  const [p]=await queryCatalog('orthogonal Procrustes',{notation});
+  assert.equal(p.known,notation==='dx'?'D, B':'A, B');
+  assert.equal(p.unknown,notation==='dx'?'X':'R');
+  assert.equal(p.goals[0],'Align');
+}
+console.log('Verified all 29 Lu topics, map geometry, supplemental links, nested algorithm targets and Procrustes alignment.');

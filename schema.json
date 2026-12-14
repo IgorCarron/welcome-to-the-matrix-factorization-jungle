@@ -8,7 +8,7 @@
   ],
   "properties": {
     "version": {
-      "const": "2.3"
+      "const": "2.4"
     },
     "methods": {
       "type": "array",
@@ -1044,6 +1044,18 @@
                 "description": "Scalars trained for one d by k weight or the stated sharing group. Standard dimensions are output d and input k."
               }
             }
+          },
+          "lu_figures": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "enum": [
+                1,
+                2
+              ]
+            },
+            "description": "Jun Lu figures containing this technique or a linked algorithm box. 1 maps relationships and 2 sorts by input structure."
           }
         },
         "additionalProperties": false,

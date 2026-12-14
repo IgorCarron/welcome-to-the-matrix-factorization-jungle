@@ -1011,3 +1011,42 @@ html{scrollbar-gutter:stable}
 @media(min-width:1051px){.adapterLinks{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 24px}.adapterLinks>div{border-left:2px solid #d5e8e1;padding-left:12px}.adapterGuide>p{max-width:none}}
 @media(min-width:1180px) and (max-width:1450px){.topicRow{gap:6px}.topicRow .chip{padding-inline:9px;letter-spacing:-.02em}.productMenu .chip{padding-inline:8px}}
 .adapterContext{margin-top:11px;font-size:.9rem}.adapterLinks>div:last-child span{white-space:normal}
+
+/* Preserve Jun Lu’s original pixels and align the links with the image at both scales. */
+.mapBack{display:inline-block;margin-right:14px;letter-spacing:normal;text-transform:none;font-size:.94rem}
+.mapSelect{display:grid;gap:6px;margin-top:16px;min-width:0}
+.mapSelect label{font-weight:600;font-size:.93rem}
+.mapSelect select{width:100%;min-width:0;max-width:100%;font-size:1rem}
+.mapRoutes{min-width:0}
+.luViewer{overflow-anchor:none}
+.mapPeek{display:grid;align-content:center;align-content:safe center;height:9.75rem;overflow:auto;gap:6px;border-radius:10px;padding:13px 15px;background:#eff8f3;margin-top:16px;font-size:.93rem;line-height:1.45;color:#294c40}
+.mapPeek b{color:#064a35}
+.mapPeek .math{margin:2px 0;font-size:1.12rem;color:#153a2c;display:block}
+.mapAnnotation:after{width:5px;height:5px;top:-2px;right:-1px}
+.mapTarget:after{pointer-events:none}
+.mapTarget{scroll-margin-block:86px}
+.procrustesStep{border-left:3px solid var(--green);padding:3px 16px;margin-top:22px}
+.procrustesStep .math{justify-content:flex-start;flex-wrap:wrap;margin:8px 0}
+.procrustesStep p{line-height:1.55;color:var(--text)}
+.luViewer .mapLayout aside{min-width:0}
+.mapTarget{touch-action:manipulation}
+.luViewer .mapSheet img{max-width:none}
+.luViewer .mapTab{font-size:.875rem}
+.luViewer .mapLayout figcaption{font-size:1rem}
+@media(min-width:801px){
+ .luViewer .mapTabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .luViewer .mapTab{gap:7px;padding:8px}
+ .luViewer .mapTab img{width:34px}
+ .luViewer .mapTab b{font-size:.92rem;line-height:1.2}
+ .luViewer .mapLayout{grid-template-columns:minmax(290px,1fr) minmax(0,2fr);gap:22px}
+ .luViewer .mapWindow{max-height:calc(90dvh - 220px);min-height:320px}
+ .luViewer .mapWindow:not(.zoomed) .mapSheet{width:min(100%,var(--original),max(410px,calc((90dvh - 226px)*.846)))}
+ .luViewer .mapWindow:not(.zoomed) .mapSheet:has(img[width="689"]){width:min(100%,var(--original),max(410px,calc((90dvh - 226px)*.929)))}
+}
+@media(max-width:800px){
+ .mapSelect{margin-top:0;width:100%;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px}
+ .mapRoutes{width:100%}.mapPeek{display:none}
+ .luViewer .mapActions{gap:20px}
+ .luViewer .mapActions .btn{min-height:40px}
+ .luViewer .mapTarget:after{width:5px;height:5px;right:-1px;top:-1px}
+}
