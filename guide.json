@@ -293,6 +293,15 @@
     "task": "Compress a matrix or tensor",
     "options": [
       {
+        "condition": "Positive semidefinite kernel or Gram matrix",
+        "reason": "Use kernel factorization for explicit features. Compare its error to the best spectral truncation. For a shifted system, consider a Nyström preconditioner.",
+        "methods": [
+          "kernel",
+          "eigen",
+          "nystrom-pc"
+        ]
+      },
+      {
         "condition": "A dense matrix with decaying singular values",
         "reason": "Use truncated SVD as the accuracy benchmark. Randomized SVD is useful when only a few passes or operator products are affordable.",
         "methods": [

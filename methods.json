@@ -1,5 +1,5 @@
 {
-  "version": "1.8",
+  "version": "2.0",
   "methods": [
     {
       "id": "nmf",
@@ -462,10 +462,10 @@
         "objective": "Fit topic probabilities by expectation maximization. For each column minimize KL from the empirical word distribution to its fitted mixture, weighted by document length.",
         "roles": {
           "A": "word frequencies",
+          "n": "document lengths",
           "r": "topic count",
           "D": "word profiles",
-          "X": "topic mixtures",
-          "n": "document lengths"
+          "X": "topic mixtures"
         },
         "constraint_lines": [
           "Dᵢⱼ ≥ 0.",
@@ -476,7 +476,7 @@
           "1ᵀA = 1ᵀ.",
           "rank(DX) ≤ r."
         ],
-        "computed": "The estimated word distributions are the columns of DX."
+        "calculation": "The estimated word distributions are the columns of DX."
       },
       "roles": {
         "P": "word frequencies",
@@ -503,7 +503,7 @@
       "scope": "matrix",
       "form_kind": "Probabilistic factorization",
       "factor_target": "Word frequencies",
-      "computed": "The estimated distribution in document j is the corresponding column of WH.",
+      "calculation": "The estimated distribution in document j is the corresponding column of WH.",
       "common_order": 71,
       "imposed_constraints": [
         "Nonnegativity",
@@ -546,8 +546,8 @@
       "family": "Sparse",
       "formula": "y = Ax + e",
       "use": "Recover a sparse signal from fewer measurements than unknowns.",
-      "known": "A, y, ε",
-      "unknown": "x",
+      "known": "A, y, ε, k",
+      "unknown": "x, e",
       "constraints": "A is m × n. m < n. x has at most k nonzeros. ‖y − Ax‖₂ ≤ ε.",
       "objective": "Basis pursuit minimizes ‖x‖₁ subject to Ax = y. For noisy data, basis pursuit denoising minimizes ‖x‖₁ subject to ‖Ax − y‖₂ ≤ ε. The sparsity budget describes the signal model. Neither convex program needs k as an input.",
       "check": "Verify the residual and test support stability against small perturbations. A small residual alone cannot identify x. If x = Ψα is sparse in a known basis Ψ, recover α using AΨ.",
@@ -567,11 +567,11 @@
       "assumptions": "The sensing map must distinguish sparse signals. For uniform noiseless identification, no nonzero vector in the nullspace of A may have at most 2k nonzeros. Basis pursuit needs an additional recovery condition such as the ℓ₁ nullspace property.",
       "loss": "‖Ax − y‖²₂",
       "symbols": "A is the sensing matrix, y contains m measurements and x has n entries. The noise e = y − Ax has norm at most ε. Set ε = 0 for exact data. k describes the support budget.",
-      "computed": "e = y − Ax",
+      "calculation": "e = y − Ax",
       "dx": {
-        "formula": "y = Ax",
-        "known": "A, y, ε",
-        "unknown": "x",
+        "formula": "y = Ax + e",
+        "known": "A, y, ε, k",
+        "unknown": "x, e",
         "loss": "‖y − Ax‖²₂",
         "constraints": "A is m × n. m < n. x has at most k nonzeros. ‖y − Ax‖₂ ≤ ε.",
         "symbols": "A is the known sensing matrix and y the data. The coefficient vector x has length n. Noise is represented by the residual. ε = 0 gives the exact equation. The model bound k limits the number of nonzeros. Basis pursuit can run without this bound.",
@@ -579,7 +579,9 @@
           "A": "sensing matrix",
           "y": "measurements",
           "ε": "noise bound",
-          "x": "signal"
+          "k": "sparsity budget",
+          "x": "signal",
+          "e": "fit residual"
         },
         "constraint_lines": [
           "A is m × n.",
@@ -592,7 +594,9 @@
         "A": "sensing matrix",
         "y": "measurements",
         "ε": "noise bound",
-        "x": "signal"
+        "k": "sparsity budget",
+        "x": "signal",
+        "e": "fit residual"
       },
       "citation": "Emmanuel Candes, Justin Romberg, Terence Tao · Stable Signal Recovery from Incomplete and Inaccurate Measurements",
       "phase_citation": "David L. Donoho, Jared Tanner · Observed Universality of Phase Transitions in High-Dimensional Geometry, with Implications for Modern Data Analysis and Signal Processing",
@@ -657,7 +661,7 @@
       "formula": "Y = AX + E",
       "use": "Locate sources that share a support across many snapshots.",
       "known": "A, Y, ε, k",
-      "unknown": "X",
+      "unknown": "X, E",
       "constraints": "X has at most k active rows. ‖Y − AX‖F ≤ ε.",
       "objective": "Penalize the sum of row norms under a residual bound, or use a joint greedy pursuit.",
       "check": "Assess selected support under noise. Additional snapshots help most when they bring independent information.",
@@ -674,11 +678,11 @@
       "assumptions": "The columns share a common support budget. Highly coherent sensing columns can defeat support recovery.",
       "loss": "‖Y − AX‖²F",
       "symbols": "A is m × n. The p measurements in Y of size m × p share a sensing map. X is n × p. E = Y − AX is the noise and ε bounds its Frobenius norm.",
-      "computed": "E = Y − AX",
+      "calculation": "E = Y − AX",
       "dx": {
-        "formula": "Y = AX",
+        "formula": "Y = AX + E",
         "known": "A, Y, ε, k",
-        "unknown": "X",
+        "unknown": "X, E",
         "loss": "‖Y − AX‖²F",
         "constraints": "X has at most k active rows. ‖Y − AX‖F ≤ ε.",
         "symbols": "Unlike source separation, A is known. Y holds p measurement vectors and X holds the p coefficient vectors. The residual absorbs the noise.",
@@ -686,8 +690,9 @@
           "A": "sensing matrix",
           "Y": "measurements",
           "ε": "noise bound",
+          "k": "active row limit",
           "X": "coefficients",
-          "k": "active row limit"
+          "E": "fit residual"
         },
         "constraint_lines": [
           "X has at most k active rows.",
@@ -698,8 +703,9 @@
         "A": "sensing matrix",
         "Y": "measurements",
         "ε": "noise bound",
+        "k": "active row limit",
         "X": "coefficients",
-        "k": "active row limit"
+        "E": "fit residual"
       },
       "citation": "Kiryung Lee, Yoram Bresler, Marius Junge · Subspace Methods for Joint Sparse Recovery",
       "phase_citation": "Justin Ziniel, Philip Schniter · Efficient High-Dimensional Inference in the Multiple Measurement Vector Problem",
@@ -762,7 +768,7 @@
       "formula": "b = 𝒜(L) + e",
       "use": "Recover low rank from indirect linear measurements.",
       "known": "𝒜, b, ε, r",
-      "unknown": "L",
+      "unknown": "L, e",
       "constraints": "𝒜 is linear. rank(L) ≤ r. ‖𝒜(L) − b‖₂ ≤ ε.",
       "objective": "Minimize nuclear norm subject to a measurement error tolerance or optimize L = UVᵀ.",
       "check": "Test the forward and adjoint pair with an inner product check. Reserve measurements for validation.",
@@ -779,11 +785,11 @@
       "assumptions": "In the noiseless case the nullspace must exclude nonzero differences of admissible solutions.",
       "loss": "‖𝒜(L) − b‖²₂",
       "symbols": "The operator 𝒜 measures an m × n matrix L. The vector b contains measurements and ε bounds the norm of the errors e.",
-      "computed": "e = b − 𝒜(L)",
+      "calculation": "e = b − 𝒜(L)",
       "dx": {
-        "formula": "𝒜(L) = b",
+        "formula": "b = 𝒜(L) + e",
         "known": "𝒜, b, ε, r",
-        "unknown": "L",
+        "unknown": "L, e",
         "loss": "‖𝒜(L) − b‖²₂",
         "constraints": "𝒜 is linear. rank(L) ≤ r. ‖𝒜(L) − b‖₂ ≤ ε.",
         "symbols": "The unknown is a matrix measured by a linear map. Noise is included in the residual budget.",
@@ -792,7 +798,8 @@
           "b": "measurements",
           "ε": "noise bound",
           "r": "rank limit",
-          "L": "signal matrix"
+          "L": "signal matrix",
+          "e": "fit residual"
         },
         "constraint_lines": [
           "𝒜 is linear.",
@@ -805,7 +812,8 @@
         "b": "measurements",
         "ε": "noise bound",
         "r": "rank limit",
-        "L": "signal matrix"
+        "L": "signal matrix",
+        "e": "fit residual"
       },
       "citation": "Benjamin Recht, Maryam Fazel, Pablo A. Parrilo · Guaranteed Minimum-Rank Solutions of Linear Matrix Equations via Nuclear Norm Minimization",
       "phase_citation": "Dennis Amelunxen, Martin Lotz, Michael B. McCoy, Joel A. Tropp · Living on the edge: Phase transitions in convex programs with random data",
@@ -886,9 +894,9 @@
       "symbols": "L represents the background and S the outliers. Both match the dimensions of A. The displayed penalty is for principal component pursuit with λ > 0.",
       "roles": {
         "A": "observations",
+        "λ": "sparsity weight",
         "L": "background",
-        "S": "outliers",
-        "λ": "sparsity weight"
+        "S": "outliers"
       },
       "citation": "Emmanuel J. Candes, Xiaodong Li, Yi Ma, John Wright · Robust Principal Component Analysis?",
       "phase_citation": "Emmanuel J. Candes, Xiaodong Li, Yi Ma, John Wright · Robust Principal Component Analysis?",
@@ -945,7 +953,7 @@
       "short": "Matrix completion",
       "name": "Low-rank Matrix Completion",
       "family": "Low-rank",
-      "formula": "PΩ(M) = PΩ(L)",
+      "formula": "MΩ = (L)Ω",
       "use": "Predict missing entries from a sparse set of observations.",
       "known": "Ω, MΩ",
       "unknown": "L",
@@ -967,29 +975,29 @@
       },
       "assumptions": "Classical exact recovery needs incoherence and sufficiently diverse samples. Entire missing rows are unidentifiable without extra information.",
       "loss": "‖L‖*",
-      "symbols": "Ω lists observed indices, MΩ gives their values and L is the completed matrix. PΩ keeps entries in Ω and zeros the rest.",
+      "symbols": "Ω lists observed indices. MΩ gives their values. (L)Ω selects the corresponding entries of the completed matrix L. The star on the norm denotes the sum of singular values.",
       "dx": {
-        "formula": "AΩ = (DX)Ω",
-        "known": "Ω, AΩ, r",
-        "unknown": "D, X",
-        "loss": "‖PΩ(A − DX)‖²F",
-        "constraints": "rank(DX) ≤ r. Exact data match on Ω.",
-        "symbols": "This is the fixed-rank variant of the recovery problem. Only entries in Ω are given. The unknown matrix is represented by DX with at most r components.",
-        "computed": "L = DX",
-        "objective": "Fit D and X to the observed entries under the chosen rank budget.",
+        "formula": "AΩ = (DX)Ω\nL = DX",
+        "known": "Ω, AΩ",
+        "unknown": "D, X, L",
+        "loss": "‖DX‖*",
+        "constraints": "DX is low rank. Exact data match on Ω.",
+        "symbols": "Only the values AΩ at the indices Ω are given. (DX)Ω selects the corresponding entries of the product. The nuclear norm is the sum of singular values.",
+        "calculation": "Multiply D and X to recover all entries of the completed matrix L.",
+        "objective": "Minimize the nuclear norm of the completed matrix subject to the observed entries. A thin SVD of that solution supplies D and X without a separate rank cutoff.",
         "example": {
           "language": "Python",
-          "code": "import cvxpy as cp\nimport numpy as np\n# A contains the measured entries on a Boolean mask\nL = cp.Variable(A.shape)\ncp.Problem(cp.Minimize(cp.normNuc(L)), [L[mask] == A[mask]]).solve()\nU, s, Vh = np.linalg.svd(L.value, full_matrices=False)\nD, X = U[:, :r], s[:r, None] * Vh[:r]\n# Truncation may perturb measured entries\nprint(np.linalg.norm((D @ X - A)[mask]))"
+          "code": "import cvxpy as cp\nimport numpy as np\n# A contains the measured entries on a Boolean mask\nL = cp.Variable(A.shape)\ncp.Problem(cp.Minimize(cp.normNuc(L)), [L[mask] == A[mask]]).solve()\nU, s, Vh = np.linalg.svd(L.value, full_matrices=False)\nD, X = U, s[:, None] * Vh\nprint(np.linalg.norm((D @ X - A)[mask]))"
         },
         "roles": {
           "Ω": "sampled indices",
           "AΩ": "observations",
-          "r": "rank limit",
           "D": "basis",
-          "X": "coefficients"
+          "X": "coefficients",
+          "L": "completed matrix"
         },
         "constraint_lines": [
-          "rank(DX) ≤ r.",
+          "DX is low rank.",
           "Exact data match on Ω."
         ],
         "form_kind": "Factored recovery model"
@@ -1055,7 +1063,7 @@
       "formula": "A = L + S + N",
       "use": "Recover low rank in the presence of outliers and diffuse noise.",
       "known": "A, δ, λ",
-      "unknown": "L, S",
+      "unknown": "L, S, N",
       "constraints": "L is low rank. S is entrywise sparse. ‖A − L − S‖F ≤ δ.",
       "objective": "Minimize ‖L‖* + λ‖S‖₁ subject to the residual bound.",
       "check": "Calibrate δ from a noise estimate. Too small a value forces background noise into the model.",
@@ -1069,13 +1077,14 @@
       "assumptions": "Assume sufficiently distinct low-rank and sparse components and a defensible estimate of the dense noise bound.",
       "loss": "‖L‖* + λ‖S‖₁",
       "symbols": "L and S represent background and outliers. δ bounds the noise. λ > 0 balances the two penalties.",
-      "computed": "N = A − L − S",
+      "calculation": "N = A − L − S",
       "roles": {
         "A": "observations",
         "δ": "noise bound",
+        "λ": "sparsity weight",
         "L": "background",
         "S": "outliers",
-        "λ": "sparsity weight"
+        "N": "fit residual"
       },
       "citation": "Zihan Zhou, Xiaodong Li, John Wright, Emmanuel Candes, Yi Ma · Stable Principal Component Pursuit",
       "goals": [
@@ -1349,7 +1358,7 @@
       "assumptions": "Samples come from a union of subspaces. A zero diagonal prevents trivial self-copying.",
       "loss": "‖A − AX‖²F",
       "symbols": "A contains samples in columns. X gives self-representation coefficients. A graph derived from X yields group labels.",
-      "computed": "Group labels from the affinity graph of X",
+      "calculation": "Group labels from the affinity graph of X",
       "dx": {
         "formula": "A ≈ AX",
         "known": "A",
@@ -1527,7 +1536,7 @@
       "short": "Recommender systems",
       "name": "Latent factor recommendation",
       "family": "Learning",
-      "formula": "R ≈ UVᵀ",
+      "formula": "RΩ ≈ (UVᵀ)Ω",
       "use": "Rank unseen items using sparse user interactions.",
       "known": "Ω, RΩ, r",
       "unknown": "U, V",
@@ -1542,15 +1551,15 @@
       "phase_transition": null,
       "example": null,
       "assumptions": "Use a loss appropriate for explicit ratings or implicit feedback.",
-      "loss": "‖PΩ(R − UVᵀ)‖²F",
-      "symbols": "RΩ contains ratings on Ω. U and V are user and item embeddings. PΩ zeros entries outside Ω. The displayed loss is for explicit ratings.",
+      "loss": "‖RΩ − (UVᵀ)Ω‖²F",
+      "symbols": "RΩ lists the ratings observed at the user–item pairs in Ω. (UVᵀ)Ω selects predictions at those same pairs. U is the user dictionary and Vᵀ holds item coordinates.",
       "dx": {
-        "formula": "R = UVᵀ",
+        "formula": "RΩ ≈ (UVᵀ)Ω",
         "known": "Ω, RΩ, r",
         "unknown": "U, V",
-        "loss": "‖PΩ(R − UVᵀ)‖²F",
+        "loss": "‖RΩ − (UVᵀ)Ω‖²F",
         "constraints": "U and V have r columns. rank(UVᵀ) ≤ r. Fit only the observed entries.",
-        "symbols": "For explicit ratings the data matrix is R, the dictionary is U and the code matrix is Vᵀ. The observations are limited to Ω.",
+        "symbols": "RΩ lists the ratings observed at the user–item pairs in Ω. (UVᵀ)Ω selects predictions at those same pairs. U is the user dictionary and Vᵀ holds item coordinates.",
         "roles": {
           "Ω": "rated pairs",
           "RΩ": "ratings",
@@ -1654,10 +1663,10 @@
       "short": "LoRA",
       "name": "Low-Rank Adaptation",
       "family": "Learning",
-      "formula": "ΔW = sBA",
+      "formula": "ΔW = sBA\nW′ = W + ΔW",
       "use": "Fine-tune a large model with a small trainable update.",
-      "known": "W, s, r, data",
-      "unknown": "B, A",
+      "known": "W, s, r, data, ℒ",
+      "unknown": "B, A, ΔW, W′",
       "constraints": "W is frozen. B is d × r. A is r × k. rank(W′ − W) ≤ r.",
       "objective": "Minimize task loss with the base weights frozen, using r(d + k) parameters per adapted matrix.",
       "check": "Sweep r at a fixed validation budget and check that merged and unmerged outputs agree.",
@@ -1669,16 +1678,19 @@
       "phase_transition": null,
       "example": null,
       "assumptions": "The update has rank at most r. The full weight can remain full rank.",
-      "loss": "ℒ(W + sBA)",
+      "loss": "ℒ(W′) on data",
       "symbols": "W is the d × k base weight matrix. B and A parameterize the update scaled by s. ℒ is the training loss. The factors describe the learned change ΔW. W stays fixed.",
-      "computed": "W′ = W + ΔW",
+      "calculation": "W′ = W + ΔW",
       "roles": {
         "W": "base weights",
         "s": "scale",
         "r": "update rank",
         "data": "training samples",
+        "ℒ": "task loss",
         "B": "left factor",
-        "A": "right factor"
+        "A": "right factor",
+        "ΔW": "weight update",
+        "W′": "adapted weights"
       },
       "citation": "Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen · LoRA: Low-Rank Adaptation of Large Language Models",
       "goals": [
@@ -1755,7 +1767,7 @@
       "assumptions": "Prevent an identity map by restricting capacity or by regularization.",
       "loss": "‖X − D(E(X))‖²F",
       "symbols": "The unknowns are the parameters of encoder E and decoder D. X contains training samples.",
-      "computed": "Latent codes E(X) and reconstructions D(E(X))",
+      "calculation": "Latent codes E(X) and reconstructions D(E(X))",
       "dx": {
         "formula": "X ≈ D(E(X))",
         "known": "X, k",
@@ -1834,7 +1846,7 @@
       "formula": "M = UVᵀ",
       "use": "Optimize a rank-constrained model without storing a dense iterate.",
       "known": "ℒ, r",
-      "unknown": "U, V",
+      "unknown": "U, V, M",
       "constraints": "rank(UVᵀ) ≤ r. U need not be orthogonal. V need not be orthogonal.",
       "objective": "Optimize the loss over factors by gradient or alternating updates.",
       "check": "Check gradient norms, fit across initializations and the relative scaling of the factors. Guarantees rely on the measurement model.",
@@ -1848,12 +1860,13 @@
       "assumptions": "Invertible changes of latent basis leave the product unchanged.",
       "loss": "ℒ(UVᵀ)",
       "symbols": "ℒ is a given loss on m × n matrices. U and V have sizes m × r and n × r. Their product parameterizes the model.",
-      "computed": "M = UVᵀ",
+      "calculation": "M = UVᵀ",
       "roles": {
         "ℒ": "loss function",
         "r": "rank limit",
         "U": "left factor",
-        "V": "right factor"
+        "V": "right factor",
+        "M": "model matrix"
       },
       "citation": "Tian Tong, Cong Ma, Yuejie Chi · Accelerating Ill-Conditioned Low-Rank Matrix Estimation via Scaled Gradient Descent",
       "goals": [
@@ -1907,10 +1920,10 @@
       "short": "CP",
       "name": "Tensor decomposition · CANDECOMP / PARAFAC",
       "family": "Tensor",
-      "formula": "T ≈ ∑ⱼ aⱼ ⊗ bⱼ ⊗ cⱼ",
+      "formula": "T ≈ T̂\nT̂ = ∑ⱼ aⱼ ⊗ bⱼ ⊗ cⱼ",
       "use": "Identify shared components across three or more modes.",
       "known": "T, r",
-      "unknown": "aⱼ, bⱼ, cⱼ",
+      "unknown": "aⱼ, bⱼ, cⱼ, T̂",
       "constraints": "Use at most r terms. Each term has rank one. One vector per mode.",
       "objective": "Fit rank-one terms jointly, often with alternating least squares.",
       "check": "Watch for diverging factor norms and cancelling components. A best fixed-rank fit need not exist.",
@@ -1928,9 +1941,9 @@
       "loss": "‖T − T̂‖²F",
       "symbols": "T is the input tensor. The vectors indexed by j give components in the three modes. T̂ denotes the reconstructed tensor.",
       "dx": {
-        "formula": "T ≈ ∑ⱼ aⱼ ⊗ bⱼ ⊗ cⱼ",
+        "formula": "T ≈ T̂\nT̂ = ∑ⱼ aⱼ ⊗ bⱼ ⊗ cⱼ",
         "known": "T, r",
-        "unknown": "aⱼ, bⱼ, cⱼ",
+        "unknown": "aⱼ, bⱼ, cⱼ, T̂",
         "loss": "‖T − T̂‖²F",
         "constraints": "Use at most r terms. Each term has rank one. One vector per mode.",
         "symbols": "T is the input tensor. The vectors indexed by j give components in the three modes. T̂ denotes the reconstructed tensor.",
@@ -1939,7 +1952,8 @@
           "r": "component count",
           "aⱼ": "mode 1 vector",
           "bⱼ": "mode 2 vector",
-          "cⱼ": "mode 3 vector"
+          "cⱼ": "mode 3 vector",
+          "T̂": "reconstruction"
         },
         "constraint_lines": [
           "Use at most r terms.",
@@ -1952,7 +1966,8 @@
         "r": "component count",
         "aⱼ": "mode 1 vector",
         "bⱼ": "mode 2 vector",
-        "cⱼ": "mode 3 vector"
+        "cⱼ": "mode 3 vector",
+        "T̂": "reconstruction"
       },
       "citation": "Tamara G. Kolda, Brett W. Bader · Tensor Decompositions and Applications",
       "goals": [
@@ -2008,7 +2023,10 @@
           ]
         }
       ],
-      "original_order": 15
+      "original_order": 15,
+      "indices": {
+        "j": "component index"
+      }
     },
     {
       "id": "graph-matching",
@@ -2123,7 +2141,7 @@
       "short": "Weighted MF",
       "name": "Weighted Low-Rank Approximation",
       "family": "Low-rank",
-      "formula": "A ≈ UVᵀ",
+      "formula": "W ⊙ A ≈ W ⊙ (UVᵀ)",
       "use": "Fit a low-rank model when observations differ in reliability.",
       "known": "W, W ⊙ A, r",
       "unknown": "U, V",
@@ -2138,13 +2156,13 @@
       "phase_transition": null,
       "example": null,
       "assumptions": "Set weights to zero for missing entries. For inverse-variance fitting use inverse standard deviations as residual multipliers.",
-      "loss": "‖W ⊙ (A − UVᵀ)‖²F",
+      "loss": "‖W ⊙ A − W ⊙ (UVᵀ)‖²F",
       "symbols": "W contains residual weights. Only entries of A with positive weights need to be observed. U and V each have r columns.",
       "dx": {
-        "formula": "L ≈ UVᵀ",
+        "formula": "W ⊙ L ≈ W ⊙ (UVᵀ)",
         "known": "W, W ⊙ L, r",
         "unknown": "U, V",
-        "loss": "‖W ⊙ (L − UVᵀ)‖²F",
+        "loss": "‖W ⊙ L − W ⊙ (UVᵀ)‖²F",
         "constraints": "Wᵢⱼ ≥ 0. rank(UVᵀ) ≤ r. Ignore zero-weight entries.",
         "symbols": "L denotes the data, U is the dictionary and Vᵀ the codes. The mask and observed values are both needed.",
         "objective": "Minimize ‖W ⊙ (L − UVᵀ)‖²F on the observed entries.",
@@ -2224,10 +2242,10 @@
       "short": "Archetypes",
       "name": "Archetypal Analysis",
       "family": "Learning",
-      "formula": "A ≈ ABX",
+      "formula": "D = AB\nA ≈ DX",
       "use": "Explain samples as mixtures of extreme profiles in the data.",
       "known": "A, r",
-      "unknown": "B, X",
+      "unknown": "B, D, X",
       "constraints": "Bᵢⱼ ≥ 0. Xᵢⱼ ≥ 0. Each B column sums to 1. Each X column sums to 1. Use r archetypes. rank(ABX) ≤ r.",
       "objective": "Minimize squared reconstruction error by alternating convex-combination fits.",
       "check": "Inspect whether outliers dominate extreme profiles. Resample to check stability.",
@@ -2239,13 +2257,13 @@
       "phase_transition": null,
       "example": null,
       "assumptions": "Profiles AB lie in the convex hull of the data. The fitted samples lie in the convex hull of the profiles.",
-      "loss": "‖A − ABX‖²F",
+      "loss": "‖A − DX‖²F",
       "symbols": "Columns of A are data points. B selects convex mixtures of those points. X expresses samples as mixtures of the resulting archetypes.",
-      "computed": "D = AB",
+      "calculation": "D = AB",
       "dx": {
-        "formula": "A = DX",
+        "formula": "A = DX\nD = AB",
         "known": "A, r",
-        "unknown": "B, X",
+        "unknown": "B, D, X",
         "loss": "‖A − DX‖²F",
         "constraints": "D = AB. Bᵢⱼ ≥ 0. Xᵢⱼ ≥ 0. Each B column sums to 1. Each X column sums to 1. Use r archetypes. rank(DX) ≤ r.",
         "symbols": "D contains r archetypes. Each is a convex combination of the data. X expresses data columns as convex combinations of archetypes. D has r columns and X has r rows.",
@@ -2253,6 +2271,7 @@
           "A": "samples",
           "r": "archetype count",
           "B": "mixing weights",
+          "D": "archetypes",
           "X": "coordinates"
         },
         "constraint_lines": [
@@ -2269,6 +2288,7 @@
         "A": "samples",
         "r": "archetype count",
         "B": "mixing weights",
+        "D": "archetypes",
         "X": "coordinates"
       },
       "citation": "Adele Cutler, Leo Breiman · Archetypal Analysis",
@@ -2325,74 +2345,115 @@
     },
     {
       "id": "kernel",
-      "short": "Nyström",
-      "name": "Kernel factorization by landmark sampling",
+      "short": "Kernel factorization",
+      "name": "Kernel factorization of a Gram matrix",
       "family": "Low-rank",
-      "formula": "K ≈ CW†Cᵀ",
-      "use": "Scale a kernel method using a subset of landmarks.",
-      "known": "K, J",
+      "formula": "K ≈ ΦΦᵀ",
+      "use": "Replace a large similarity matrix by a short feature vector for each sample.",
+      "known": "K, r",
       "unknown": "Φ",
-      "constraints": "K ⪰ 0. ΦΦᵀ = CW†Cᵀ. rank(ΦΦᵀ) ≤ landmark count. Use landmarks in J.",
-      "objective": "Factor the landmark Gram block to obtain explicit features without constructing the full kernel.",
-      "check": "Compare held-out kernel values across landmark choices and regularization levels.",
+      "constraints": "K is symmetric. K is positive semidefinite. Φ has at most r columns. rank(ΦΦᵀ) ≤ r.",
+      "objective": "Choose features whose pairwise inner products approximate the kernel entries. A truncated eigendecomposition minimizes the Frobenius error. Nyström samples columns, while pivoted Cholesky selects them using the residual diagonal.",
+      "check": "Compare held-out kernel entries with feature inner products. Check for negative eigenvalues beyond roundoff before taking square roots.",
       "task": "Compression",
-      "keywords": "kernel factorizations PSD gram Gaussian processes machine learning RBF Nyström Nyström Kernel Approximation",
-      "reference": "https://papers.nips.cc/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html",
-      "implementation": "https://scikit-learn.org/stable/modules/generated/sklearn.kernel_approximation.Nystroem.html",
+      "keywords": "kernel factorization kernel factorizations kernel matrix factorization Gram matrix PSD Gaussian processes RBF Nystrom Nyström Nystroem kernel approximation feature map pivoted Cholesky",
+      "reference": "https://doi.org/10.1007/BF02288367",
+      "implementation": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.eigh.html",
       "resource_group": "kernel",
       "phase_transition": null,
       "example": null,
-      "assumptions": "C and W are determined by the kernel and J. Form Φ using the inverse square root on the positive eigenspace of W. Discard tiny eigenvalues for numerical stability.",
+      "assumptions": "The real kernel is symmetric and positive semidefinite. Exact recovery is possible when r ≥ rank(K). A small r works well when the eigenvalues decay quickly. Random Fourier features also need the sample coordinates and a shift-invariant kernel with a known sampling distribution.",
       "loss": "‖K − ΦΦᵀ‖²F",
-      "symbols": "J selects landmark indices from the kernel K. Φ is the feature factor sought by the Nyström approximation. The dagger denotes the pseudoinverse.",
-      "computed": "C = K[:,J] and W = K[J,J]",
+      "symbols": "K contains pairwise kernel evaluations. Row i of Φ represents sample i. Its inner product with row j estimates Kᵢⱼ. The feature budget r limits the number of columns. With at least rank(K) features, K = ΦΦᵀ exactly.",
+      "calculation": "For Nyström, choose at most r landmark indices J. Set C = K[:,J] and W = K[J,J]. The reconstructed kernel is CW†Cᵀ, where † denotes the pseudoinverse.",
       "dx": {
-        "formula": "K ≈ ΦΦᵀ",
-        "known": "K, J",
-        "unknown": "Φ",
-        "loss": "‖K − ΦΦᵀ‖²F",
-        "constraints": "K ⪰ 0. ΦΦᵀ = CW†Cᵀ. rank(ΦΦᵀ) ≤ landmark count. Use landmarks in J.",
-        "symbols": "The two factors are tied. Use Φ as the dictionary and Φᵀ as the codes. J gives the Nyström landmarks.",
+        "formula": "K ≈ DX\nX = Dᵀ",
+        "known": "K, r",
+        "unknown": "D, X",
+        "loss": "‖K − DX‖²F",
+        "constraints": "K is symmetric. K is positive semidefinite. D has at most r columns. X = Dᵀ. rank(DX) ≤ r.",
+        "symbols": "K is the Gram matrix. D plays the role of Φ, with one row per sample. X is determined by D. The feature budget r bounds the width of D. With at least rank(K) features, K = DDᵀ exactly.",
         "roles": {
           "K": "kernel matrix",
-          "J": "landmarks",
-          "Φ": "feature matrix"
+          "r": "maximum features per sample",
+          "D": "feature matrix",
+          "X": "feature transpose"
         },
         "constraint_lines": [
-          "K ⪰ 0.",
-          "ΦΦᵀ = CW†Cᵀ.",
-          "rank(ΦΦᵀ) ≤ landmark count.",
-          "Use landmarks in J."
+          "K is symmetric.",
+          "K is positive semidefinite.",
+          "D has at most r columns.",
+          "X = Dᵀ.",
+          "rank(DX) ≤ r."
         ]
       },
       "roles": {
         "K": "kernel matrix",
-        "J": "landmarks",
+        "r": "maximum features per sample",
         "Φ": "feature matrix"
       },
-      "citation": "Christopher K. I. Williams, Matthias Seeger · Using the Nyström Method to Speed Up Kernel Machines",
+      "citation": "Carl Eckart, Gale Young · The Approximation of One Matrix by Another of Lower Rank (1936)",
       "goals": [
         "Factorize",
         "Accelerate application"
       ],
-      "software": "scikit-learn",
+      "software": "SciPy · eigh",
       "constraint_lines": [
-        "K ⪰ 0.",
-        "ΦΦᵀ = CW†Cᵀ.",
-        "rank(ΦΦᵀ) ≤ landmark count.",
-        "Use landmarks in J."
+        "K is symmetric.",
+        "K is positive semidefinite.",
+        "Φ has at most r columns.",
+        "rank(ΦΦᵀ) ≤ r."
       ],
       "scope": "matrix",
       "form_kind": "Low-rank factorization",
       "factor_target": "Kernel matrix",
       "common_order": 29,
       "imposed_constraints": [
-        "Rank limit",
-        "Selected rows or columns"
+        "Rank limit"
       ],
       "algorithms": [
         {
-          "name": "Landmark eigensolver",
+          "name": "Truncated eigendecomposition",
+          "id": "spectral-features",
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "Symmetric eigensolve",
+            "Column scaling"
+          ],
+          "lapack": [
+            "DSYEVD",
+            "DSYEVR"
+          ],
+          "arithmetic": "O(n³) for a full dense eigendecomposition of an n × n kernel, then O(nr) to scale the retained columns.",
+          "storage": "O(n²) for the dense solver plus at most nr feature entries.",
+          "parallelism": "Each retained eigenvector can be scaled independently.",
+          "gpu": "Large dense symmetric eigensolvers can exploit GPU matrix products.",
+          "communication": "Keep the matrix on the solver device and return only the scaled eigenvectors.",
+          "citation": "Carl Eckart, Gale Young · The Approximation of One Matrix by Another of Lower Rank (1936)",
+          "reference": "https://doi.org/10.1007/BF02288367",
+          "implementations": [
+            {
+              "name": "NumPy · eigh",
+              "url": "https://numpy.org/doc/stable/reference/generated/numpy.linalg.eigh.html",
+              "detail": "Take up to r eigenvectors with the largest positive eigenvalues. Scale each by the square root of its eigenvalue."
+            },
+            {
+              "name": "SciPy · eigh",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.eigh.html",
+              "detail": "Request the top r eigenpairs with subset_by_index and scale the positive modes by their square roots."
+            },
+            {
+              "name": "scikit-learn · KernelPCA",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.KernelPCA.html",
+              "detail": "Use kernel=\"precomputed\" and n_components=r. Kernel PCA factors the centered Gram matrix. Its output coordinates reconstruct that centered kernel."
+            }
+          ]
+        },
+        {
+          "name": "Nyström landmark sampling",
           "blas_levels": [
             3
           ],
@@ -2415,8 +2476,70 @@
           "implementations": [
             {
               "name": "Jungle example · NumPy",
-              "detail": "K is a real positive semidefinite kernel matrix. J lists the landmark indices. Return features F with K ≈ FFᵀ.",
+              "detail": "Given at most r landmark indices J, return the feature matrix Φ for a real positive semidefinite kernel K.",
               "code": "import numpy as np\n\ndef landmarks(K, J, tol=1e-12):\n    C = K[:, J]\n    w, V = np.linalg.eigh(C[J, :])\n    use = w > tol * max(w[-1], 0)\n    return C @ (V[:, use] / np.sqrt(w[use]))\n"
+            },
+            {
+              "name": "scikit-learn · Nystroem",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.kernel_approximation.Nystroem.html",
+              "detail": "Supply samples and a kernel function. Set n_components to the landmark budget r."
+            }
+          ]
+        },
+        {
+          "name": "Pivoted Cholesky",
+          "id": "pivoted-cholesky",
+          "blas_levels": [
+            1,
+            2,
+            3
+          ],
+          "kernels": [
+            "Pivot search",
+            "GEMV",
+            "SYRK"
+          ],
+          "lapack": [
+            "DPSTRF"
+          ],
+          "arithmetic": "O(nr²) for r steps with access to kernel columns. A full dense factorization can take O(n³).",
+          "storage": "O(nr) with lazy columns. A dense LAPACK call stores the full n × n matrix.",
+          "parallelism": "The next pivot depends on the previous update. Entries of a new column can be computed in parallel.",
+          "gpu": "Blocked updates can use the GPU. Frequent pivot searches can limit throughput.",
+          "communication": "Each step reduces the residual diagonal to a maximum and shares the selected column.",
+          "citation": "Helmut Harbrecht, Michael Peters, Reinhold Schneider · On the low-rank approximation by the pivoted Cholesky decomposition (2012)",
+          "reference": "https://doi.org/10.1016/j.apnum.2011.10.001",
+          "implementations": [
+            {
+              "name": "SciPy · dpstrf",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.lapack.dpstrf.html",
+              "detail": "For a dense kernel, request the lower factor. Check the returned rank and status. Retain up to r valid columns and undo the row permutation."
+            }
+          ]
+        },
+        {
+          "name": "Random Fourier features",
+          "id": "random-fourier-features",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "Cosine evaluation"
+          ],
+          "lapack": [],
+          "arithmetic": "O(ndr) for n samples with d coordinates and r random frequencies.",
+          "storage": "O(dr) for the frequencies and O(nr) if all features are stored.",
+          "parallelism": "Each sample can be mapped independently with the same frequencies and phases.",
+          "gpu": "Batch the dense projection, then evaluate cosines elementwise.",
+          "communication": "Share the random frequencies and phases across sample partitions.",
+          "citation": "Ali Rahimi, Benjamin Recht · Random Features for Large-Scale Kernel Machines (2007)",
+          "reference": "https://proceedings.neurips.cc/paper/2007/hash/013a006f03dbc5392effeb8f18fda755-Abstract.html",
+          "implementations": [
+            {
+              "name": "scikit-learn · RBFSampler",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.kernel_approximation.RBFSampler.html",
+              "detail": "For a Gaussian kernel this needs the original sample vectors and the kernel parameter gamma. Set n_components=r and fix random_state to reuse a feature map."
             }
           ]
         }
@@ -2428,10 +2551,10 @@
       "short": "Self-attention",
       "name": "Bilinear attention scores",
       "family": "Learning",
-      "formula": "S = XW_Q W_KᵀXᵀ",
+      "formula": "S = XW_Q W_KᵀXᵀ\nP = softmax_rows(S / √d + M)",
       "use": "Understand the rank bottleneck in token-to-token scores.",
       "known": "X, M, d",
-      "unknown": "W_Q, W_K",
+      "unknown": "W_Q, W_K, S, P",
       "constraints": "rank(S) ≤ d. Tied projections give S ⪰ 0. Pᵢⱼ ≥ 0. P1 = 1. Masked entries of P vanish.",
       "objective": "Compute P = softmax_rows(S / √d + M) and apply it to values. Training optimizes task loss.",
       "check": "Distinguish scores from probabilities. The tied-factor recovery transition is model-specific.",
@@ -2448,13 +2571,15 @@
       "assumptions": "Unmasked scores have rank at most the head dimension. Row softmax can increase rank.",
       "loss": "Task loss",
       "symbols": "During training X contains tokens, M is the additive mask and d is the head width. W_Q and W_K are query and key projections. At inference they are known. Each query must have an allowed key. The score product parameterizes S. Applying the softmax can change its rank.",
-      "computed": "S = XW_Q W_KᵀXᵀ and P = softmax_rows(S / √d + M)",
+      "calculation": "S = XW_Q W_KᵀXᵀ and P = softmax_rows(S / √d + M)",
       "roles": {
         "X": "tokens",
         "M": "mask",
         "d": "head width",
         "W_Q": "query weights",
-        "W_K": "key weights"
+        "W_K": "key weights",
+        "S": "scores",
+        "P": "attention weights"
       },
       "citation": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, Illia Polosukhin · Attention Is All You Need",
       "phase_citation": "Hugo Cui, Freya Behrens, Florent Krzakala, Lenka Zdeborová · A phase transition between positional and semantic learning in a solvable model of dot-product attention",
@@ -2619,7 +2744,7 @@
       "formula": "X − μ ≈ ZVᵀ",
       "use": "Keep r principal components to explain as much variance as possible.",
       "known": "X, r",
-      "unknown": "Z, V",
+      "unknown": "μ, V, Z",
       "constraints": "Subtract column means μ. VᵀV = I. Z = (X − μ)V. ZᵀZ is diagonal. Keep r principal directions. rank(ZVᵀ) ≤ r.",
       "objective": "Maximize projected variance or minimize squared reconstruction error on centered data.",
       "check": "Fit centering on the training split only. Explained variance alone may miss predictive directions.",
@@ -2639,7 +2764,7 @@
       "assumptions": "Center features. Decide whether differences in scale carry physical meaning.",
       "loss": "‖X − μ − ZVᵀ‖²F",
       "symbols": "X has m observations in rows and n features. Subtract the row of column means μ from every row. Z contains m × r scores and V contains n × r directions.",
-      "computed": "μ is computed from X. Once V is fixed, Z = (X − μ)V.",
+      "calculation": "μ is computed from X. Once V is fixed, Z = (X − μ)V.",
       "dx": {
         "formula": "A = DX",
         "known": "A, r",
@@ -2647,7 +2772,7 @@
         "loss": "‖A − DX‖²F",
         "constraints": "Center each feature. DᵀD = I. X = DᵀA. XXᵀ is diagonal. Keep r principal directions. rank(DX) ≤ r.",
         "symbols": "A is the transpose of the centered data, with samples in columns. D = V contains r principal directions and X = Zᵀ contains scores. D has r columns and X has r rows.",
-        "computed": "The retained variance is proportional to the diagonal of XXᵀ.",
+        "calculation": "The retained variance is proportional to the diagonal of XXᵀ.",
         "example": {
           "language": "Python",
           "code": "import numpy as np\n# Columns are samples\nA = A - A.mean(axis=1, keepdims=True)\nD = np.linalg.svd(A, full_matrices=False)[0][:, :r]\nX = D.T @ A\nfit = D @ X"
@@ -2670,8 +2795,9 @@
       "roles": {
         "X": "data, one sample per row",
         "r": "number of components to keep",
-        "Z": "component scores",
-        "V": "principal directions"
+        "μ": "feature means",
+        "V": "principal directions",
+        "Z": "component scores"
       },
       "citation": "scikit-learn developers · Decomposing signals in components",
       "phase_citation": "Jinho Baik, Gerard Ben Arous, Sandrine Peche · Phase transition of the largest eigenvalue for non-null complex sample covariance matrices",
@@ -3032,13 +3158,13 @@
       "loss": "‖A − A[:,J]X‖²F",
       "symbols": "J indexes the skeleton columns. X contains interpolation weights. A tolerance can replace the prescribed rank.",
       "dx": {
-        "formula": "A = DX",
+        "formula": "A = DX\nD = A[:,J]",
         "known": "A, r",
-        "unknown": "J, X",
+        "unknown": "J, D, X",
         "loss": "‖A − DX‖²F",
         "constraints": "J selects r columns. D = A[:,J]. X[:,J] = Iᵣ.",
         "symbols": "J selects the skeleton. Once J is chosen, D is fixed. X gives interpolation weights.",
-        "computed": "D = A[:,J]",
+        "calculation": "D = A[:,J]",
         "example": {
           "language": "Python",
           "code": "import numpy as np\nfrom scipy.linalg.interpolative import interp_decomp\nidx, proj = interp_decomp(A, r)\nJ = idx[:r]\nD = A[:, J]\nX = np.c_[np.eye(r), proj][:, np.argsort(idx)]"
@@ -3047,6 +3173,7 @@
           "A": "input matrix",
           "r": "column count",
           "J": "column indices",
+          "D": "selected columns",
           "X": "weights"
         },
         "constraint_lines": [
@@ -3117,10 +3244,10 @@
       "short": "Tucker",
       "name": "Tucker Decomposition",
       "family": "Tensor",
-      "formula": "T ≈ G ×₁ U ×₂ V ×₃ W",
+      "formula": "T ≈ T̂\nT̂ = G ×₁ U ×₂ V ×₃ W",
       "use": "Compress a data cube with a different rank along each axis.",
       "known": "T, r₁, r₂, r₃",
-      "unknown": "G, U, V, W",
+      "unknown": "G, U, V, W, T̂",
       "constraints": "G is r₁ × r₂ × r₃. UᵀU = I in orthogonal form. VᵀV = I in orthogonal form. WᵀW = I in orthogonal form.",
       "objective": "Truncate singular spaces of mode unfoldings, then optionally refine by orthogonal iteration.",
       "check": "Check total core storage. The product of the ranks can still be enormous.",
@@ -3145,7 +3272,8 @@
         "G": "core",
         "U": "mode 1 basis",
         "V": "mode 2 basis",
-        "W": "mode 3 basis"
+        "W": "mode 3 basis",
+        "T̂": "reconstruction"
       },
       "citation": "Tamara G. Kolda, Brett W. Bader · Tensor Decompositions and Applications",
       "goals": [
@@ -3203,10 +3331,10 @@
       "short": "TT",
       "name": "Tensor Train Decomposition",
       "family": "Tensor",
-      "formula": "T[i₁,…,i_d] ≈ G₁[i₁] ⋯ G_d[i_d]",
+      "formula": "T ≈ T̂\nT̂[i₁,…,i_d] = ∏ⱼ Gⱼ[iⱼ]",
       "use": "Compress high-dimensional grids with small unfolding ranks.",
       "known": "T, rⱼ",
-      "unknown": "Gⱼ",
+      "unknown": "Gⱼ, T̂",
       "constraints": "Core j is rⱼ₋₁ × nⱼ × rⱼ. Left end rank = 1. Right end rank = 1. Unfolding rank at cut j ≤ rⱼ.",
       "objective": "TT-SVD truncates successive unfoldings. TT-cross samples entries when full enumeration is impossible.",
       "check": "Track the largest bond and validate on independent entries. Count parameters as Σ rⱼ₋₁ nⱼ rⱼ.",
@@ -3226,7 +3354,8 @@
       "roles": {
         "T": "data tensor",
         "rⱼ": "bond ranks",
-        "Gⱼ": "tensor cores"
+        "Gⱼ": "tensor cores",
+        "T̂": "reconstruction"
       },
       "citation": "Ivan V. Oseledets · Tensor-Train Decomposition",
       "goals": [
@@ -3283,7 +3412,13 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "d": "number of modes",
+        "j": "mode, 1 through d",
+        "iⱼ": "index in mode j"
+      },
+      "calculation": "Multiply the selected slices in increasing mode order. The outer dimensions are both one, so each product gives a scalar."
     },
     {
       "id": "ilu",
@@ -3483,10 +3618,10 @@
       "short": "Butterfly",
       "name": "Butterfly Factorization",
       "family": "Structured",
-      "formula": "K ≈ Uₗ ⋯ M ⋯ Vₗ*",
+      "formula": "K ≈ K̂\nK̂ = (∏ⱼ Uⱼ) M (∏ⱼ Vⱼ)*",
       "use": "Apply large oscillatory integral transforms rapidly.",
       "known": "K, trees",
-      "unknown": "Uⱼ, M, Vⱼ",
+      "unknown": "Uⱼ, M, Vⱼ, K̂",
       "constraints": "Factors are sparse. Paired blocks have low rank.",
       "objective": "Interpolate across paired levels. At fixed bounded ranks, application takes O(n log n) for square n × n operators.",
       "check": "Sample block ranks at several levels. Include setup cost when estimating break-even for repeated transforms.",
@@ -3505,7 +3640,8 @@
         "trees": "partitions",
         "Uⱼ": "left transfers",
         "M": "coupling",
-        "Vⱼ": "right transfers"
+        "Vⱼ": "right transfers",
+        "K̂": "reconstruction"
       },
       "citation": "Yingzhou Li, Haizhao Yang, Eileen Martin, Kenneth Ho, Lexing Ying · Butterfly Factorization",
       "goals": [
@@ -3550,17 +3686,21 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "j": "level in product order"
+      },
+      "calculation": "Order both transfer products from the finest level toward the middle. The star takes the conjugate transpose of the full right product."
     },
     {
       "id": "kronecker",
       "short": "Kronecker",
       "name": "Kronecker Product Approximation",
       "family": "Structured",
-      "formula": "A ≈ ∑ᵢ Bᵢ ⊗ Cᵢ",
+      "formula": "A ≈ Â\nÂ = ∑ᵢ Bᵢ ⊗ Cᵢ",
       "use": "Exploit separability across physical axes or sensor arrays.",
       "known": "A, shapes, r",
-      "unknown": "Bᵢ, Cᵢ",
+      "unknown": "Bᵢ, Cᵢ, Â",
       "constraints": "Bᵢ ⊗ Cᵢ has the size of A. Rank after reshaping ≤ r.",
       "objective": "Stack vectorized blocks as rows and truncate the SVD of this rearranged matrix.",
       "check": "Verify the index convention by applying both operators to a test vector. A different reshape changes the rank.",
@@ -3579,7 +3719,8 @@
         "shapes": "block sizes",
         "r": "term count",
         "Bᵢ": "first factor",
-        "Cᵢ": "second factor"
+        "Cᵢ": "second factor",
+        "Â": "reconstruction"
       },
       "citation": "Marzieh Tahaei, Ella Charlaix, Vahid Nia, Ali Ghodsi, Mehdi Rezagholizadeh · KroneckerBERT, section on Kronecker decomposition",
       "goals": [
@@ -3628,7 +3769,10 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "i": "term index"
+      }
     },
     {
       "id": "ilu0",
@@ -4075,15 +4219,16 @@
       "id": "fsai",
       "name": "Factored sparse approximate inverse",
       "short": "FSAI",
-      "formula": "A⁻¹ ≈ GᵀG",
+      "formula": "A⁻¹ ≈ GᵀG\nB = GᵀG",
       "family": "Sparse",
       "task": "Linear systems",
       "known": "A, J",
-      "unknown": "G",
+      "unknown": "G, B",
       "roles": {
         "A": "system matrix",
         "J": "allowed indices",
-        "G": "inverse factor"
+        "G": "inverse factor",
+        "B": "approximate inverse"
       },
       "constraints": "A = Aᵀ. A ≻ 0. G is lower triangular. Use only entries in J. Gᵢᵢ ≠ 0. diag(GAGᵀ) = 1.",
       "use": "Use two sparse products in place of triangular solves on parallel hardware.",
@@ -4128,7 +4273,7 @@
       "scope": "matrix",
       "form_kind": "Inverse factorization",
       "factor_target": "Inverse matrix",
-      "computed": "B = GᵀG. Apply G first and Gᵀ second.",
+      "calculation": "B = GᵀG. Apply G first and Gᵀ second.",
       "common_order": 83,
       "imposed_constraints": [
         "Sparsity",
@@ -4172,17 +4317,18 @@
       "id": "ainv",
       "name": "Approximate inverse by biconjugation",
       "short": "AINV",
-      "formula": "A⁻¹ ≈ Z D⁻¹ Wᵀ",
+      "formula": "A⁻¹ ≈ Z D⁻¹ Wᵀ\nB = Z D⁻¹ Wᵀ",
       "family": "Sparse",
       "task": "Linear systems",
       "known": "A, τ",
-      "unknown": "Z, W, D",
+      "unknown": "Z, W, D, B",
       "roles": {
         "A": "system matrix",
         "τ": "drop tolerance",
         "Z": "right basis",
         "W": "left basis",
-        "D": "diagonal coupling"
+        "D": "diagonal coupling",
+        "B": "approximate inverse"
       },
       "constraints": "WᵀAZ ≈ D. D is diagonal. Dᵢᵢ ≠ 0. Sparsify Z at tolerance τ. Sparsify W at tolerance τ.",
       "use": "Factor an approximate inverse of a nonsymmetric system for repeated parallel application.",
@@ -4225,7 +4371,7 @@
       "scope": "matrix",
       "form_kind": "Inverse factorization",
       "factor_target": "Inverse matrix",
-      "computed": "B = Z D⁻¹ Wᵀ. Apply Wᵀ, scale by D⁻¹, then apply Z.",
+      "calculation": "B = Z D⁻¹ Wᵀ. Apply Wᵀ, scale by D⁻¹, then apply Z.",
       "common_order": 84,
       "imposed_constraints": [
         "Sparsity"
@@ -4361,16 +4507,17 @@
       "id": "rpcholesky",
       "name": "RPCholesky · Kernel preconditioning",
       "short": "Randomly pivoted Cholesky",
-      "formula": "K ≈ LLᵀ",
+      "formula": "K ≈ LLᵀ\nM = LLᵀ + μI",
       "family": "Low-rank",
       "task": "Linear systems",
       "known": "K, μ, k",
-      "unknown": "L",
+      "unknown": "L, M",
       "roles": {
         "K": "kernel matrix",
         "μ": "ridge shift",
         "k": "pivot budget",
-        "L": "kernel factor"
+        "L": "kernel factor",
+        "M": "preconditioner"
       },
       "constraints": "K = Kᵀ. K ⪰ 0. μ > 0. L has at most k columns. Sample by residual diagonal. Use columns at sampled pivots.",
       "use": "Construct a low-rank preconditioner from sampled kernel columns for regularized regression.",
@@ -4413,7 +4560,7 @@
       "scope": "matrix",
       "form_kind": "Low-rank factorization",
       "factor_target": "Kernel matrix",
-      "computed": "M = LLᵀ + μI is the preconditioner for K + μI.",
+      "calculation": "M = LLᵀ + μI is the preconditioner for K + μI.",
       "common_order": 112,
       "imposed_constraints": [
         "Rank limit",
@@ -4763,14 +4910,14 @@
         "known": "A",
         "unknown": "D, X",
         "loss": "‖A − DX‖²F",
-        "constraints": "DᵀD = I. XXᵀ = Λ. Λ is diagonal. Its diagonal never increases. Each diagonal entry ≥ 0.",
-        "symbols": "D = U and X = ΣVᵀ. Then Λ = Σ². For m × n data, D is m × r and X is r × n. Keep the first k columns of D and rows of X for rank k.",
+        "constraints": "DᵀD = I. XXᵀ is diagonal. Its diagonal never increases. Each diagonal entry ≥ 0.",
+        "symbols": "D = U and X = ΣVᵀ. With r = min(m, n) for m × n data, D has r columns and X has r rows. Keep the first k columns of D and rows of X for rank k.",
         "assumptions": "For the reduced SVD, r = min(m,n). With k < r the reconstruction uses the leading k components and need only approximate A. Use adjoints for complex data.",
         "example": {
           "language": "Python",
           "code": "import numpy as np\nU, s, Vh = np.linalg.svd(A, full_matrices=False)\nD, X = U, s[:, None] * Vh\nassert np.allclose(A, D @ X)\nassert np.allclose(D.T @ D, np.eye(len(s)))\nassert np.allclose(X @ X.T, np.diag(s**2))\nAk = D[:, :k] @ X[:k]"
         },
-        "computed": "Λ = XXᵀ",
+        "calculation": "The diagonal of XXᵀ contains the squared singular values.",
         "roles": {
           "A": "input matrix",
           "D": "left vectors",
@@ -4778,8 +4925,7 @@
         },
         "constraint_lines": [
           "DᵀD = I.",
-          "XXᵀ = Λ.",
-          "Λ is diagonal.",
+          "XXᵀ is diagonal.",
           "Its diagonal never increases.",
           "Each diagonal entry ≥ 0."
         ]
@@ -5095,9 +5241,9 @@
       "loss": "Exact",
       "symbols": "The pivot matrix P and both factors have the same size as A.",
       "dx": {
-        "formula": "A = DX",
+        "formula": "A = DX\nL = PD",
         "known": "A",
-        "unknown": "D, X, P",
+        "unknown": "P, D, X, L",
         "loss": "Exact",
         "constraints": "A is square. P permutes rows. PD is lower triangular. (PD)ᵢᵢ = 1. X is upper triangular.",
         "symbols": "D = PᵀL and X = U. Retain the permutation P to recover L = PD.",
@@ -5109,9 +5255,10 @@
         },
         "roles": {
           "A": "input matrix",
+          "P": "row pivots",
           "D": "first factor",
           "X": "second factor",
-          "P": "row pivots"
+          "L": "lower factor"
         },
         "constraint_lines": [
           "A is square.",
@@ -5291,13 +5438,13 @@
       "loss": "Exact",
       "symbols": "A is a real n × n matrix. L is its n × n Cholesky factor.",
       "dx": {
-        "formula": "A = DX",
+        "formula": "A = DX\nX = Dᵀ",
         "known": "A",
-        "unknown": "D",
+        "unknown": "D, X",
         "loss": "Exact",
         "constraints": "A = Aᵀ. A ≻ 0. D is lower triangular. Dᵢᵢ > 0. X = Dᵀ.",
         "symbols": "D = L. The second factor is fixed by the first, so only D is independent.",
-        "computed": "X = Dᵀ",
+        "calculation": "X = Dᵀ",
         "assumptions": "All pivots must be positive. For a complex Hermitian input use the conjugate transpose.",
         "example": {
           "language": "Python",
@@ -5305,7 +5452,8 @@
         },
         "roles": {
           "A": "input matrix",
-          "D": "Cholesky factor"
+          "D": "Cholesky factor",
+          "X": "second factor"
         },
         "constraint_lines": [
           "A = Aᵀ.",
@@ -5428,13 +5576,13 @@
       "loss": "Exact",
       "symbols": "The columns of V are eigenvectors of the square matrix A. Λ contains their eigenvalues in matching order.",
       "dx": {
-        "formula": "A = DX",
+        "formula": "A = DX\nΛ = XD",
         "known": "A",
-        "unknown": "D, X",
+        "unknown": "D, X, Λ",
         "loss": "Exact",
         "constraints": "A is diagonalizable. D is invertible. XD = Λ. Λ is diagonal.",
         "symbols": "D = V and X = ΛV⁻¹. Multiplying X by D recovers the eigenvalues on the diagonal. AD = DΛ.",
-        "computed": "Λ = XD",
+        "calculation": "Λ = XD",
         "check": "Check AD = DΛ and the conditioning of D. Prefer Schur for a nearly defective matrix.",
         "example": {
           "language": "Python",
@@ -5443,7 +5591,8 @@
         "roles": {
           "A": "input matrix",
           "D": "eigenvectors",
-          "X": "coefficient matrix"
+          "X": "coefficient matrix",
+          "Λ": "eigenvalues"
         },
         "constraint_lines": [
           "A is diagonalizable.",
@@ -5819,9 +5968,9 @@
       "loss": "Exact",
       "symbols": "For a real matrix A, the column ordering Π aims to reveal its numerical rank. Q is the basis and R contains the coefficients.",
       "dx": {
-        "formula": "A = DX",
+        "formula": "A = DX\nR = XΠ",
         "known": "A, tolerance",
-        "unknown": "D, X, Π",
+        "unknown": "Π, D, X, R",
         "loss": "Exact",
         "constraints": "Π permutes columns. DᵀD = I. (XΠ)ᵢⱼ = 0 for i > j.",
         "symbols": "D = Q and X = RΠᵀ. The pivot order Π restores the triangular factor.",
@@ -5833,9 +5982,10 @@
         "roles": {
           "A": "input matrix",
           "tolerance": "rank cutoff",
+          "Π": "pivot order",
           "D": "basis",
           "X": "coefficients",
-          "Π": "pivot order"
+          "R": "triangular factor"
         },
         "constraint_lines": [
           "Π permutes columns.",
@@ -5908,10 +6058,10 @@
       "short": "Wiener–Hopf",
       "name": "Matrix Wiener–Hopf Factorization",
       "family": "Operators",
-      "formula": "G(z) = G₋(z) D(z) G₊(z)",
+      "formula": "G(z) = G₋(z) D(z) G₊(z)\nD(z) = diag(z^κⱼ)",
       "use": "Split a matrix of functions into exterior and interior factors and the shifts between them. This gives boundary information for a half-line convolution.",
       "known": "G(z)",
-      "unknown": "G₋(z), G₊(z), κⱼ",
+      "unknown": "G₋(z), G₊(z), κⱼ, D(z)",
       "constraints": "G(z) is square. det G(z) ≠ 0 on |z| = 1. G₋ analytic for |z| > 1. G₋ analytic at ∞. G₋⁻¹ analytic for |z| > 1. G₋⁻¹ analytic at ∞. G₊ analytic for |z| < 1. G₊⁻¹ analytic for |z| < 1. D(z) = diag(z^κⱼ). Each κⱼ is an integer.",
       "objective": "Find the factors in the stated order. The middle matrix is diagonal in channels. Its powers shift the time indices. All partial indices vanish in a canonical factorization.",
       "check": "Check both factors and their inverses on their respective domains. The winding number of det G gives the sum of the partial indices. It cannot distinguish (−1, 1) from (0, 0).",
@@ -5934,12 +6084,13 @@
       "assumptions": "Assume G is Hölder-continuous and nonsingular on the contour. The exterior domain includes infinity. Factor order matters.",
       "loss": "Exact on the circle",
       "symbols": "Each entry of G(z) is a function. With G(z) = ∑ₖ Aₖ zᵏ, the Aₖ are constant coefficient matrices. For i, j ≥ 0 take T(G)ᵢⱼ = Aᵢ₋ⱼ. Then T(G₋) is block upper triangular and T(G₊) block lower triangular.",
-      "computed": "D(z) = diag(z^κⱼ)",
+      "calculation": "D(z) = diag(z^κⱼ)",
       "roles": {
         "G(z)": "matrix of functions on the unit circle",
         "G₋(z)": "exterior factor",
         "G₊(z)": "interior factor",
-        "κⱼ": "shift of channel j"
+        "κⱼ": "shift of channel j",
+        "D(z)": "diagonal powers"
       },
       "citation": "Anastasia V. Kisil, I. David Abrahams, Gennady Mishuris, Sergei V. Rogosin · The Wiener–Hopf technique, its generalizations and applications: constructive and approximate methods",
       "goals": [
@@ -6023,23 +6174,28 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "z": "complex variable",
+        "j": "diagonal position"
+      }
     },
     {
       "id": "polynomial-wh",
       "short": "Polynomial Wiener–Hopf",
       "name": "Wiener–Hopf for a matrix polynomial",
-      "formula": "P(z) = P₋(z) D(z) P₊(z)",
+      "formula": "P(z) = P₋(z) D(z) P₊(z)\nD(z) = diag(z^κⱼ)",
       "family": "Operators",
       "task": "Matrices of functions",
-      "known": "A₀…Aₙ, n",
-      "unknown": "P₋(z), P₊(z), κⱼ",
+      "known": "P(z), n",
+      "unknown": "P₋(z), P₊(z), κⱼ, D(z)",
       "roles": {
-        "A₀…Aₙ": "coefficient matrices",
-        "n": "polynomial degree",
+        "P(z)": "polynomial matrix",
+        "n": "degree",
         "P₋(z)": "exterior factor",
         "P₊(z)": "interior factor",
-        "κⱼ": "partial indices"
+        "κⱼ": "partial indices",
+        "D(z)": "diagonal powers"
       },
       "constraints": "P(z) = ∑ₖ₌₀ⁿ Aₖ zᵏ. P(z) is square. det P(z) ≠ 0 on |z| = 1. P₋ analytic for |z| > 1. P₋ analytic at ∞. P₋⁻¹ analytic for |z| > 1. P₋⁻¹ analytic at ∞. P₊ analytic for |z| < 1. P₊⁻¹ analytic for |z| < 1. D(z) = diag(z^κⱼ). Each κⱼ is an integer.",
       "constraint_lines": [
@@ -6058,7 +6214,7 @@
       "use": "Recover channel shifts and analytic factors from finitely many matrix coefficients.",
       "objective": "One constructive algorithm uses kernels of finite block Toeplitz matrices and essential polynomials. For Laurent input, multiply by zᵐ to clear negative powers and subtract m from every resulting partial index.",
       "loss": "Exact identity",
-      "symbols": "For |a| < 1 write z − a = (1 − a/z) z · 1. For |a| > 1 take the entire polynomial as the interior factor. This is why the location of a root matters. The outer domain includes infinity.",
+      "symbols": "Aₖ is the coefficient of zᵏ in P(z), for k from 0 to n. For |a| < 1 write z − a = (1 − a/z) z · 1. For |a| > 1 take the entire polynomial as the interior factor. This is why the location of a root matters. The outer domain includes infinity.",
       "assumptions": "Fix the contour first. The exact algorithm has coefficient and arithmetic requirements.",
       "check": "For P(z) = z − a, the index is one for |a| < 1 and zero for |a| > 1. The boundary case |a| = 1 is singular.",
       "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9257591/",
@@ -6110,7 +6266,11 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "z": "complex variable",
+        "j": "diagonal position"
+      }
     },
     {
       "id": "smith",
@@ -6187,7 +6347,10 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "z": "complex variable"
+      }
     },
     {
       "id": "smith-mcmillan",
@@ -6266,7 +6429,10 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "z": "complex variable"
+      }
     },
     {
       "id": "fejer-riesz",
@@ -6342,7 +6508,10 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "z": "complex variable"
+      }
     },
     {
       "id": "spectral-factorization",
@@ -6351,8 +6520,8 @@
       "family": "Operators",
       "formula": "H(iω) = G(iω)* S G(iω)",
       "use": "Build a stable whitening filter from a multichannel spectrum.",
-      "known": "H",
-      "unknown": "G, S",
+      "known": "H(iω)",
+      "unknown": "G(iω), S",
       "constraints": "H is rational. H is Hermitian. H is coercive. S is constant. S = S*. S ≻ 0. G is stable. G is minimum-phase. G(∞) = I.",
       "objective": "Match the spectrum across frequencies while imposing causality. A constant Cholesky factor of S can be absorbed into G.",
       "check": "Check stability of the factor and its inverse. Independent Cholesky factors at each frequency need not give a causal filter.",
@@ -6370,8 +6539,8 @@
       "loss": "Exact spectrum",
       "symbols": "Here i² = −1 and ω is angular frequency. G is the transfer factor, normalized to identity at infinity in this continuous-time convention. S is the innovation covariance.",
       "roles": {
-        "H": "matrix spectrum at frequency ω",
-        "G": "transfer factor",
+        "H(iω)": "matrix spectrum",
+        "G(iω)": "transfer factor",
         "S": "covariance"
       },
       "citation": "MathWorks · Spectral factorization of linear systems",
@@ -6428,7 +6597,11 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "ω": "angular frequency",
+        "i": "imaginary unit"
+      }
     },
     {
       "id": "inner-outer",
@@ -6437,8 +6610,8 @@
       "family": "Operators",
       "formula": "G(z) = Q(z) O(z)",
       "use": "Separate phase behavior from an invertible part for model matching.",
-      "known": "G",
-      "unknown": "Q, O",
+      "known": "G(z)",
+      "unknown": "Q(z), O(z)",
       "constraints": "G is stable. G is proper. G is rational. Q*Q = I on the boundary. O has full normal row rank. O has no unstable zeros.",
       "objective": "Compute a compressed inner factor with as many columns as the normal rank of G.",
       "check": "Check boundary zeros and relative degree before attempting a stable proper inverse.",
@@ -6456,9 +6629,9 @@
       "loss": "Exact",
       "symbols": "Q is the inner factor and O the outer factor. The star indicates the adjoint on the stability boundary.",
       "roles": {
-        "G": "transfer matrix",
-        "Q": "inner factor",
-        "O": "outer factor"
+        "G(z)": "transfer matrix",
+        "Q(z)": "inner factor",
+        "O(z)": "outer factor"
       },
       "citation": "Andreas Varga · DescriptorSystems.jl factorizations",
       "goals": [
@@ -6511,7 +6684,10 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "z": "complex variable"
+      }
     },
     {
       "id": "coprime",
@@ -6520,8 +6696,8 @@
       "family": "Operators",
       "formula": "G(z) = N(z) M(z)⁻¹",
       "use": "Represent a plant by stable factors for robust control.",
-      "known": "G",
-      "unknown": "N, M",
+      "known": "G(z)",
+      "unknown": "N(z), M(z)",
       "constraints": "G is proper. G is rational. N is stable. M is stable. N, M are right coprime. N*N + M*M = I on boundary.",
       "objective": "Normalize a right fraction while preserving its transfer function.",
       "check": "Check GM ≈ N away from poles and test the normalization. Do not assume M⁻¹ is stable.",
@@ -6539,9 +6715,9 @@
       "loss": "Exact",
       "symbols": "N and M form the numerator and denominator of a normalized right fraction.",
       "roles": {
-        "G": "plant",
-        "N": "numerator",
-        "M": "denominator"
+        "G(z)": "plant",
+        "N(z)": "numerator",
+        "M(z)": "denominator"
       },
       "citation": "Andreas Varga · DescriptorSystems.jl factorizations",
       "goals": [
@@ -6594,22 +6770,27 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "z": "complex variable"
+      }
     },
     {
       "id": "blaschke-potapov",
       "short": "Blaschke–Potapov",
       "name": "Blaschke–Potapov product",
-      "formula": "G(z) = U ∏ⱼ Bⱼ(z)",
+      "formula": "G(z) = U ∏ⱼ Bⱼ(z)\nBⱼ(z) = I + (bⱼ(z) − 1)Pⱼ\nbⱼ(z) = (z − aⱼ)/(1 − a̅ⱼz)",
       "family": "Operators",
       "task": "Matrices of functions",
       "known": "G(z)",
-      "unknown": "U, aⱼ, Pⱼ",
+      "unknown": "U, aⱼ, Pⱼ, bⱼ(z), Bⱼ(z)",
       "roles": {
         "G(z)": "rational inner matrix",
         "U": "constant factor",
         "aⱼ": "factor zeros",
-        "Pⱼ": "direction projectors"
+        "Pⱼ": "direction projectors",
+        "bⱼ(z)": "scalar factor",
+        "Bⱼ(z)": "matrix factor"
       },
       "constraints": "G is square. G is analytic in the disk. G(z)*G(z) = I on |z| = 1. U is unitary. Pⱼ* = Pⱼ. Pⱼ² = Pⱼ. |aⱼ| < 1.",
       "constraint_lines": [
@@ -6674,7 +6855,11 @@
             }
           ]
         }
-      ]
+      ],
+      "indices": {
+        "z": "complex variable",
+        "j": "position in product"
+      }
     },
     {
       "id": "ldu",
@@ -6756,12 +6941,12 @@
       "id": "fmm",
       "short": "Fast Multipole Method",
       "name": "Fast Multipole Method (FMM)",
-      "formula": "A − S ≈ UKVᵀ",
+      "formula": "A ≈ S + UKVᵀ\nu = (S + UKVᵀ)q",
       "known": "A, q, ε",
-      "unknown": "u",
-      "constraints": "S stores near interactions. Far blocks have low rank. U bases nest across levels. V bases nest across levels.",
+      "unknown": "S, U, K, V, u",
+      "constraints": "S stores near interactions. Far blocks have low rank. U bases nest across levels. V bases nest across levels. Target relative error ≤ ε.",
       "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
-      "symbols": "A is specified by a kernel and the source and target coordinates. q gives source strengths. S is the near field. Vᵀ aggregates sources, K translates expansions and U evaluates the far field. The desired potential u is approximated by (S + UKVᵀ)q.",
+      "symbols": "A denotes the kernel operator specified by the points and kernel. Extract S from A using the near-field partition. The estimate u approximates the exact potential Aq. Vᵀ aggregates sources, K translates expansions and U evaluates them.",
       "use": "Evaluate dense kernel products without storing the full matrix.",
       "objective": "Use a spatial tree to aggregate source expansions, translate them between separated boxes and propagate local expansions to the targets. Add the direct near field. UKVᵀ represents a multilevel far field. Individual admissible blocks can be low rank even when the full matrix has high rank.",
       "assumptions": "Separated interactions must be compressible to the requested accuracy. Fixed expansion order and a balanced interaction tree can give linear work for suitable kernels.",
@@ -6773,42 +6958,46 @@
         "language": "Python",
         "code": "import numpy as np\nfrom fmm3dpy import lfmm3d, l3ddir\nrng = np.random.default_rng(42)\ns, t = rng.random((3, 5000)), rng.random((3, 50))\nq = rng.normal(size=s.shape[1])\nargs = dict(sources=s, targets=t, charges=q, pgt=1)\nu = lfmm3d(eps=1e-8, **args).pottarg\nref = l3ddir(**args).pottarg\nprint(np.linalg.norm(u-ref) / np.linalg.norm(ref))"
       },
-      "computed": "S, U, K, V are constructed from the kernel, geometry and tolerance. Apply the result to q to compute u.",
+      "calculation": "Build S and the far-field factors from the kernel and geometry at tolerance ε. Apply the factors to q from right to left and add Sq to obtain u. If Aq vanishes, use absolute error ‖u − Aq‖₂.",
       "resource_group": "fast-solvers",
       "phase_transition": null,
       "family": "Structured",
       "task": "Fast operators",
       "roles": {
-        "A": "kernel and points",
+        "A": "kernel and geometry",
         "q": "source charges",
-        "ε": "accuracy",
+        "ε": "error tolerance",
+        "S": "near-field matrix",
+        "U": "target basis",
+        "K": "translation map",
+        "V": "source basis",
         "u": "target potential"
       },
       "dx": {
-        "formula": "Aᵢⱼ ≈ DX",
+        "formula": "A ≈ S + DX\nu = (S + DX)q",
         "known": "A, q, ε",
-        "unknown": "u",
+        "unknown": "S, D, X, u",
         "roles": {
-          "A": "kernel and points",
+          "A": "kernel and geometry",
           "q": "source charges",
-          "ε": "accuracy",
+          "ε": "error tolerance",
+          "S": "near-field matrix",
+          "D": "target evaluation map",
+          "X": "source projection",
           "u": "target potential"
         },
         "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
-        "constraints": "Log kernel width = P + 1. Evaluate near blocks directly.",
-        "symbols": "For a well-separated target box i and source box j, D = B̃ and X = C. X maps source strengths to expansion coefficients. D evaluates them at targets. The potential u combines all blocks.",
-        "computed": "D and X represent the far interaction. Combine the factored contribution with the nearby interactions to get u.",
-        "objective": "For the illustrated log kernel use the series only when the source radius about c is smaller than the target distance. Increase the order to meet ε or subdivide boxes. The two-factor form applies to each separated block.",
+        "constraints": "S stores near interactions. Far blocks have low rank. Use nested target bases. Use nested source bases. Target relative error ≤ ε.",
+        "symbols": "A denotes the kernel operator specified by the points and kernel. Extract S from A using the near-field partition. The estimate u approximates the exact potential Aq. D = UK translates and evaluates the expansions. X = Vᵀ projects the source charges. The grouped factors can be applied without forming D explicitly.",
+        "calculation": "Build S and the far-field factors from the kernel and geometry at tolerance ε. Apply the factors to q from right to left and add Sq to obtain u. If Aq vanishes, use absolute error ‖u − Aq‖₂.",
         "constraint_lines": [
-          "Log kernel width = P + 1.",
-          "Evaluate near blocks directly."
+          "S stores near interactions.",
+          "Far blocks have low rank.",
+          "Use nested target bases.",
+          "Use nested source bases.",
+          "Target relative error ≤ ε."
         ],
-        "factor_target": "Separated block",
-        "form_kind": "Block factorization",
-        "indices": {
-          "i": "target box",
-          "j": "source box"
-        }
+        "objective": "Use a spatial tree to aggregate source expansions, translate them between separated boxes and propagate local expansions to the targets. Add the direct near field. DX represents a multilevel far field. Individual admissible blocks can be low rank even when the full matrix has high rank."
       },
       "figures": [
         {
@@ -6840,7 +7029,8 @@
         "S stores near interactions.",
         "Far blocks have low rank.",
         "U bases nest across levels.",
-        "V bases nest across levels."
+        "V bases nest across levels.",
+        "Target relative error ≤ ε."
       ],
       "sources": [
         {
@@ -6851,7 +7041,7 @@
       "multipole": {
         "order": 1,
         "group": "Forward products",
-        "choice": "Known analytic expansion"
+        "choice": "Classical analytic expansion"
       },
       "scope": "matrix",
       "form_kind": "Far-field factorization",
@@ -6860,7 +7050,7 @@
       "imposed_constraints": [],
       "algorithms": [
         {
-          "name": "Tree traversal with multipole translations",
+          "name": "2D analytic multipole expansions",
           "blas_levels": [
             2,
             3
@@ -6884,9 +7074,44 @@
           "id": "tree-traversal-with-multipole-translations",
           "implementations": [
             {
+              "name": "FMM2D",
+              "url": "https://fmm2d.readthedocs.io/en/latest/",
+              "detail": "Flatiron Institute · Evaluate the logarithmic Laplace kernel on planar point sets. Check the kernel normalization when comparing to a direct sum."
+            },
+            {
+              "name": "FMMLIB2D",
+              "url": "https://github.com/zgimbutas/fmmlib2d",
+              "detail": "Leslie Greengard and Zydrunas Gimbutas · Free-space Laplace and Helmholtz kernels in two dimensions."
+            }
+          ]
+        },
+        {
+          "name": "3D Laplace FMM with plane-wave translations",
+          "id": "laplace-plane-waves",
+          "blas_levels": [
+            1,
+            2,
+            3
+          ],
+          "kernels": [
+            "Plane-wave conversion",
+            "Diagonal translation",
+            "GEMV",
+            "GEMM"
+          ],
+          "lapack": [],
+          "arithmetic": "For T translations and k plane-wave samples, the diagonal translation step costs O(Tk). This excludes conversion, tree traversal and direct interactions.",
+          "storage": "O(k) per expansion and per distinct translation stencil. The tree and near interactions need additional storage.",
+          "parallelism": "Each wave sample translates independently. Accumulate contributions per target box before the downward pass.",
+          "gpu": "Batch translations at one level. The diagonal products often depend on memory bandwidth.",
+          "communication": "Share outgoing coefficients with ranks owning interacting target boxes. Reuse translation stencils.",
+          "citation": "Leslie Greengard, Vladimir Rokhlin · A new version of the Fast Multipole Method for the Laplace equation in three dimensions (1997)",
+          "reference": "https://doi.org/10.1017/S0962492900002725",
+          "implementations": [
+            {
               "name": "FMM3D",
-              "detail": "Flatiron Institute · hierarchical multipole evaluation for supported 3D kernels.",
-              "url": "https://fmm3d.readthedocs.io/en/latest/python.html"
+              "url": "https://fmm3d.readthedocs.io/en/latest/",
+              "detail": "Flatiron Institute · The 3D Laplace solver uses plane-wave expansions for outgoing-to-incoming translations. Its Helmholtz solver changes translation scheme with frequency."
             }
           ]
         }
@@ -6896,16 +7121,19 @@
       "id": "kernel-independent-multipole",
       "short": "Kernel-independent multipole",
       "name": "Kernel-independent Fast Multipole Method",
-      "formula": "Aᵢⱼ ≈ Eᵢⱼ Cⱼ† Bⱼ",
+      "formula": "Aᵢⱼ ≈ Eᵢⱼ Cⱼ† Bⱼ\nuᵢⱼ = Eᵢⱼ Cⱼ† Bⱼ qⱼ",
       "family": "Structured",
       "task": "Fast operators",
-      "known": "A, q, ε",
-      "unknown": "u",
+      "known": "Aᵢⱼ, qⱼ, ε",
+      "unknown": "Eᵢⱼ, Cⱼ, Bⱼ, uᵢⱼ",
       "roles": {
-        "A": "kernel and points",
-        "q": "source charges",
-        "ε": "accuracy",
-        "u": "target potential"
+        "Aᵢⱼ": "kernel block and geometry",
+        "qⱼ": "charges in box j",
+        "ε": "block tolerance",
+        "Eᵢⱼ": "target evaluation",
+        "Cⱼ": "equivalent source map",
+        "Bⱼ": "check-point sampling",
+        "uᵢⱼ": "field from j at i"
       },
       "constraints": "Enclose the source box. Separate the check surface. Match check values to ε. Evaluate near blocks directly.",
       "constraint_lines": [
@@ -6914,8 +7142,8 @@
         "Match check values to ε.",
         "Evaluate near blocks directly."
       ],
-      "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
-      "symbols": "Bⱼ samples the true field on check points around source box j. Cⱼ maps equivalent densities to those points. Eᵢⱼ evaluates the equivalent field at targets in box i. The dagger denotes a pseudoinverse. A specifies the kernel and geometry. Apply the approximate operator to source strengths q to get potentials u. The requested tolerance is ε.",
+      "loss": "‖uᵢⱼ − Aᵢⱼqⱼ‖₂",
+      "symbols": "Bⱼ samples the true field on check points around source box j. Cⱼ maps equivalent densities to those points. Eᵢⱼ evaluates the equivalent field at targets in box i. The dagger denotes a pseudoinverse. The error compares this one contribution against the direct block product Aᵢⱼqⱼ.",
       "objective": "Match check values with equivalent sources. Translate their field to well-separated target boxes. Reuse the surface maps on successive tree levels.",
       "assumptions": "The exterior field must admit an accurate equivalent-source representation. The kernel alone does not guarantee this property.",
       "check": "Test field accuracy away from the check points. Inspect singular values before inverting a surface map.",
@@ -6933,16 +7161,18 @@
         "Factorize"
       ],
       "dx": {
-        "formula": "Aᵢⱼ ≈ DX",
-        "known": "A, q, ε",
-        "unknown": "u",
+        "formula": "Aᵢⱼ ≈ DX\nuᵢⱼ = DX qⱼ",
+        "known": "Aᵢⱼ, qⱼ, ε",
+        "unknown": "D, X, uᵢⱼ",
         "roles": {
-          "A": "kernel and points",
-          "q": "source charges",
-          "ε": "accuracy",
-          "u": "target potential"
+          "Aᵢⱼ": "kernel block and geometry",
+          "qⱼ": "charges in box j",
+          "ε": "block tolerance",
+          "D": "target evaluation",
+          "X": "density map",
+          "uᵢⱼ": "field from j at i"
         },
-        "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
+        "loss": "‖uᵢⱼ − Aᵢⱼqⱼ‖₂",
         "constraints": "Enclose the source box. Separate the check surface. Match check values to ε. Evaluate near blocks directly.",
         "constraint_lines": [
           "Enclose the source box.",
@@ -6950,8 +7180,8 @@
           "Match check values to ε.",
           "Evaluate near blocks directly."
         ],
-        "symbols": "X = Cⱼ†Bⱼ fits equivalent densities to source check values. D = Eᵢⱼ evaluates the field at targets. The product represents one distant block. Sum the products and the near field to recover u.",
-        "computed": "D and X represent the far interaction. Combine the factored contribution with the nearby interactions to get u."
+        "symbols": "X = Cⱼ†Bⱼ fits equivalent densities to source check values. D = Eᵢⱼ evaluates the field at targets. The error compares this one contribution against the direct block product Aᵢⱼqⱼ.",
+        "calculation": "Apply the factors to qⱼ to obtain the contribution uᵢⱼ. Sum the distant contributions and add direct near interactions for the full potential in box i."
       },
       "multipole": {
         "order": 2,
@@ -6965,7 +7195,7 @@
         "i": "target box",
         "j": "source box"
       },
-      "computed": "Eᵢⱼ, Cⱼ† and Bⱼ are the factors of the distant interaction. Apply the compressed far field and add the directly evaluated near field to recover u.",
+      "calculation": "Apply the factors to qⱼ to obtain the contribution uᵢⱼ. Sum the distant contributions and add direct near interactions for the full potential in box i.",
       "common_order": 42,
       "imposed_constraints": [],
       "algorithms": [
@@ -7007,16 +7237,19 @@
       "id": "black-box-multipole",
       "short": "Black-box multipole",
       "name": "Black-box Fast Multipole Method",
-      "formula": "Aᵢⱼ ≈ Lᵢ Kᵢⱼ Lⱼᵀ",
+      "formula": "Aᵢⱼ ≈ Lᵢ Kᵢⱼ Lⱼᵀ\nuᵢⱼ = Lᵢ Kᵢⱼ Lⱼᵀ qⱼ",
       "family": "Structured",
       "task": "Fast operators",
-      "known": "A, q, ε",
-      "unknown": "u",
+      "known": "Aᵢⱼ, qⱼ, ε",
+      "unknown": "Lᵢ, Kᵢⱼ, Lⱼ, uᵢⱼ",
       "roles": {
-        "A": "kernel and points",
-        "q": "source charges",
-        "ε": "accuracy",
-        "u": "target potential"
+        "Aᵢⱼ": "kernel block and geometry",
+        "qⱼ": "charges in box j",
+        "ε": "block tolerance",
+        "Lᵢ": "target interpolation",
+        "Kᵢⱼ": "grid kernel",
+        "Lⱼ": "source interpolation",
+        "uᵢⱼ": "field from j at i"
       },
       "constraints": "Use separated boxes. Use Chebyshev nodes. Choose order to meet ε. Resolve nearby pairs directly.",
       "constraint_lines": [
@@ -7025,8 +7258,8 @@
         "Choose order to meet ε.",
         "Resolve nearby pairs directly."
       ],
-      "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
-      "symbols": "Lᵢ and Lⱼ evaluate interpolation bases in target and source boxes. Kᵢⱼ contains kernel values between their interpolation grids. A specifies the kernel and geometry. Apply the approximate operator to source strengths q to get potentials u. The requested tolerance is ε.",
+      "loss": "‖uᵢⱼ − Aᵢⱼqⱼ‖₂",
+      "symbols": "Lᵢ and Lⱼ evaluate interpolation bases in target and source boxes. Kᵢⱼ contains kernel values between their interpolation grids. The error compares this one contribution against the direct block product Aᵢⱼqⱼ.",
       "objective": "Transfer source weights to Chebyshev grids. Apply the sampled translation, compressing it if useful, and interpolate to targets.",
       "assumptions": "Far-field interactions must be smooth enough for interpolation. Tensor grids can become large as the dimension rises.",
       "check": "Double the interpolation order on a sample of blocks. Compare against direct evaluation at the original targets.",
@@ -7044,16 +7277,18 @@
         "Factorize"
       ],
       "dx": {
-        "formula": "Aᵢⱼ ≈ DX",
-        "known": "A, q, ε",
-        "unknown": "u",
+        "formula": "Aᵢⱼ ≈ DX\nuᵢⱼ = DX qⱼ",
+        "known": "Aᵢⱼ, qⱼ, ε",
+        "unknown": "D, X, uᵢⱼ",
         "roles": {
-          "A": "kernel and points",
-          "q": "source charges",
-          "ε": "accuracy",
-          "u": "target potential"
+          "Aᵢⱼ": "kernel block and geometry",
+          "qⱼ": "charges in box j",
+          "ε": "block tolerance",
+          "D": "grid to targets",
+          "X": "charges to grid",
+          "uᵢⱼ": "field from j at i"
         },
-        "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
+        "loss": "‖uᵢⱼ − Aᵢⱼqⱼ‖₂",
         "constraints": "Use separated boxes. Use Chebyshev nodes. Choose order to meet ε. Resolve nearby pairs directly.",
         "constraint_lines": [
           "Use separated boxes.",
@@ -7061,8 +7296,8 @@
           "Choose order to meet ε.",
           "Resolve nearby pairs directly."
         ],
-        "symbols": "X = Lⱼᵀ transfers source weights to Chebyshev nodes. D = Lᵢ Kᵢⱼ translates and interpolates to the targets. The product represents one distant block. Sum the products and the near field to recover u.",
-        "computed": "D and X represent the far interaction. Combine the factored contribution with the nearby interactions to get u."
+        "symbols": "X = Lⱼᵀ transfers source weights to Chebyshev nodes. D = Lᵢ Kᵢⱼ translates and interpolates to the targets. The error compares this one contribution against the direct block product Aᵢⱼqⱼ.",
+        "calculation": "Apply the factors to qⱼ to obtain the contribution uᵢⱼ. Sum the distant contributions and add direct near interactions for the full potential in box i."
       },
       "multipole": {
         "order": 3,
@@ -7076,7 +7311,7 @@
         "i": "target box",
         "j": "source box"
       },
-      "computed": "Lᵢ, Kᵢⱼ and Lⱼᵀ are the factors of the distant interaction. Apply the compressed far field and add the directly evaluated near field to recover u.",
+      "calculation": "Apply the factors to qⱼ to obtain the contribution uᵢⱼ. Sum the distant contributions and add direct near interactions for the full potential in box i.",
       "common_order": 43,
       "imposed_constraints": [],
       "algorithms": [
@@ -7116,16 +7351,19 @@
       "id": "directional-multipole",
       "short": "Directional multipole",
       "name": "Directional Fast Multipole Method",
-      "formula": "Aᵢⱼ ≈ Uᵢ,θ Kᵢⱼ,θ Vⱼ,θ*",
+      "formula": "Aᵢⱼ ≈ Uᵢ,θ Kᵢⱼ,θ Vⱼ,θ*\nuᵢⱼ = Uᵢ,θ Kᵢⱼ,θ Vⱼ,θ* qⱼ",
       "family": "Structured",
       "task": "Fast operators",
-      "known": "A, q, ε",
-      "unknown": "u",
+      "known": "Aᵢⱼ, qⱼ, ε",
+      "unknown": "Uᵢ,θ, Kᵢⱼ,θ, Vⱼ,θ, uᵢⱼ",
       "roles": {
-        "A": "kernel and points",
-        "q": "source charges",
-        "ε": "accuracy",
-        "u": "target potential"
+        "Aᵢⱼ": "kernel block and geometry",
+        "qⱼ": "charges in box j",
+        "ε": "block tolerance",
+        "Uᵢ,θ": "target basis",
+        "Kᵢⱼ,θ": "cone transfer",
+        "Vⱼ,θ": "source basis",
+        "uᵢⱼ": "field from j at i"
       },
       "constraints": "Group by propagation angle. Use parabolic separation. Limit block error to ε.",
       "constraint_lines": [
@@ -7133,8 +7371,8 @@
         "Use parabolic separation.",
         "Limit block error to ε."
       ],
-      "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
-      "symbols": "Aᵢⱼ is the block mapping charges in source box j to potentials in target box i. At each tree level, θ indexes the cone containing the direction from the center of j to the center of i. The box locations determine θ. V* projects the source charges onto the source basis for that cone. K transfers the coefficients to the target basis. U evaluates the potential at the targets. The star denotes conjugate transpose.",
+      "loss": "‖uᵢⱼ − Aᵢⱼqⱼ‖₂",
+      "symbols": "Aᵢⱼ is the block mapping charges in source box j to potentials in target box i. At each tree level, θ indexes the cone containing the direction from the center of j to the center of i. The box locations determine θ. V* projects the source charges onto the source basis for that cone. K transfers the coefficients to the target basis. U evaluates the potential at the targets. The star denotes conjugate transpose. The error compares this one contribution against the direct block product Aᵢⱼqⱼ.",
       "objective": "Partition far interactions by direction at each scale. Compress the blocks that satisfy directional separation. Use ordinary near-field evaluation for nearby boxes.",
       "assumptions": "In wavelength units the distance must grow at least on the scale of the squared box width, with suitably narrowing cones. The reference analyzes a two-dimensional Helmholtz kernel.",
       "check": "Check numerical rank across frequency and cone width. At low frequency compare ordinary multipole compression.",
@@ -7152,24 +7390,26 @@
         "Factorize"
       ],
       "dx": {
-        "formula": "Aᵢⱼ ≈ DX",
-        "known": "A, q, ε",
-        "unknown": "u",
+        "formula": "Aᵢⱼ ≈ DX\nuᵢⱼ = DX qⱼ",
+        "known": "Aᵢⱼ, qⱼ, ε",
+        "unknown": "D, X, uᵢⱼ",
         "roles": {
-          "A": "kernel and points",
-          "q": "source charges",
-          "ε": "accuracy",
-          "u": "target potential"
+          "Aᵢⱼ": "kernel block and geometry",
+          "qⱼ": "charges in box j",
+          "ε": "block tolerance",
+          "D": "cone evaluation",
+          "X": "cone projection",
+          "uᵢⱼ": "field from j at i"
         },
-        "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
+        "loss": "‖uᵢⱼ − Aᵢⱼqⱼ‖₂",
         "constraints": "Group by propagation angle. Use parabolic separation. Limit block error to ε.",
         "constraint_lines": [
           "Group by propagation angle.",
           "Use parabolic separation.",
           "Limit block error to ε."
         ],
-        "symbols": "Aᵢⱼ is the block mapping charges in source box j to potentials in target box i. At each tree level, θ indexes the cone containing the direction from the center of j to the center of i. The box locations determine θ. For this block and cone, X = Vⱼ,θ* projects the source charges onto the source basis. D = Uᵢ,θ Kᵢⱼ,θ transfers the coefficients and evaluates the potential at the targets. The star denotes conjugate transpose.",
-        "computed": "D and X represent the far interaction. Combine the factored contribution with the nearby interactions to get u."
+        "symbols": "Aᵢⱼ is the block mapping charges in source box j to potentials in target box i. At each tree level, θ indexes the cone containing the direction from the center of j to the center of i. The box locations determine θ. For this block and cone, X = Vⱼ,θ* projects the source charges onto the source basis. D = Uᵢ,θ Kᵢⱼ,θ transfers the coefficients and evaluates the potential at the targets. The star denotes conjugate transpose. The error compares this one contribution against the direct block product Aᵢⱼqⱼ.",
+        "calculation": "Apply the factors to qⱼ to obtain the contribution uᵢⱼ. Sum the distant contributions and add direct near interactions for the full potential in box i."
       },
       "multipole": {
         "order": 4,
@@ -7184,7 +7424,7 @@
       "scope": "matrix",
       "form_kind": "Block factorization",
       "factor_target": "Separated block",
-      "computed": "Uᵢ,θ, Kᵢⱼ,θ and Vⱼ,θ* are the factors of the distant interaction. Apply the compressed far field and add the directly evaluated near field to recover u.",
+      "calculation": "Apply the factors to qⱼ to obtain the contribution uᵢⱼ. Sum the distant contributions and add direct near interactions for the full potential in box i.",
       "common_order": 44,
       "imposed_constraints": [],
       "algorithms": [
@@ -7224,26 +7464,31 @@
       "id": "periodic-multipole",
       "short": "Periodic multipole",
       "name": "Periodic kernel-independent Fast Multipole Method",
-      "formula": "A − N ≈ L T M",
+      "formula": "A ≈ N + LTM\nu = (N + LTM)q",
       "family": "Structured",
       "task": "Fast operators",
       "known": "A, q, ε",
-      "unknown": "u",
+      "unknown": "N, L, T, M, u",
       "roles": {
-        "A": "kernel and points",
+        "A": "periodic kernel and cell",
         "q": "source charges",
-        "ε": "accuracy",
+        "ε": "error tolerance",
+        "N": "nearby image terms",
+        "L": "local evaluation",
+        "T": "periodic translation",
+        "M": "outgoing expansion",
         "u": "target potential"
       },
-      "constraints": "Specify the periodic axes. Count each image once. Enforce kernel compatibility. Use a fixed summation rule.",
+      "constraints": "Specify the periodic axes. Count each image once. Enforce kernel compatibility. Use a fixed summation rule. Target relative error ≤ ε.",
       "constraint_lines": [
         "Specify the periodic axes.",
         "Count each image once.",
         "Enforce kernel compatibility.",
-        "Use a fixed summation rule."
+        "Use a fixed summation rule.",
+        "Target relative error ≤ ε."
       ],
       "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
-      "symbols": "N covers nearby periodic copies. M builds outgoing coefficients at the root. T maps these to local coefficients for distant copies. L evaluates the local field. A specifies the kernel and geometry. Apply the approximate operator to source strengths q to get potentials u. The requested tolerance is ε.",
+      "symbols": "A denotes the periodic kernel operator, including the cell geometry and summation rule. Extract N from A using the near-field partition. The estimate u approximates the exact potential Aq. M forms outgoing coefficients, T translates the distant images and L evaluates the local field.",
       "objective": "Compute the near contribution using kernel-independent multipole evaluation. Reuse a translation operator for the remaining periodic images.",
       "assumptions": "The periodization must be well defined for the kernel. A periodic Laplace problem can require charge neutrality and a potential normalization.",
       "check": "Check periodicity at opposite cell faces. Verify the mean and compare against a converged periodic reference.",
@@ -7261,25 +7506,29 @@
         "Factorize"
       ],
       "dx": {
-        "formula": "A − N ≈ DX",
+        "formula": "A ≈ N + DX\nu = (N + DX)q",
         "known": "A, q, ε",
-        "unknown": "u",
+        "unknown": "N, D, X, u",
         "roles": {
-          "A": "kernel and points",
+          "A": "periodic kernel and cell",
           "q": "source charges",
-          "ε": "accuracy",
+          "ε": "error tolerance",
+          "N": "nearby image terms",
+          "D": "target evaluation map",
+          "X": "source projection",
           "u": "target potential"
         },
         "loss": "‖u − Aq‖₂ / ‖Aq‖₂",
-        "constraints": "Specify the periodic axes. Count each image once. Enforce kernel compatibility. Use a fixed summation rule.",
+        "constraints": "Specify the periodic axes. Count each image once. Enforce kernel compatibility. Use a fixed summation rule. Target relative error ≤ ε.",
         "constraint_lines": [
           "Specify the periodic axes.",
           "Count each image once.",
           "Enforce kernel compatibility.",
-          "Use a fixed summation rule."
+          "Use a fixed summation rule.",
+          "Target relative error ≤ ε."
         ],
-        "symbols": "N accumulates nearby cells. X = M forms the root coefficients. D = LT evaluates the distant periodic correction. Apply both terms to the charges q.",
-        "computed": "D and X represent the far interaction. Combine the factored contribution with the nearby interactions to get u."
+        "symbols": "A denotes the periodic kernel operator, including the cell geometry and summation rule. Extract N from A using the near-field partition. The estimate u approximates the exact potential Aq. X = M forms the root coefficients. D = LT evaluates the distant periodic correction.",
+        "calculation": "Build N and the far-field factors from the kernel and geometry at tolerance ε. Apply the factors to q from right to left and add Nq to obtain u. If Aq vanishes, use absolute error ‖u − Aq‖₂."
       },
       "multipole": {
         "order": 5,
@@ -7289,7 +7538,7 @@
       "scope": "matrix",
       "form_kind": "Far-field factorization",
       "factor_target": "Far field",
-      "computed": "L, T and M are the factors of the distant interaction. Apply the compressed far field and add the directly evaluated near field to recover u.",
+      "calculation": "Build N and the far-field factors from the kernel and geometry at tolerance ε. Apply the factors to q from right to left and add Nq to obtain u. If Aq vanishes, use absolute error ‖u − Aq‖₂.",
       "common_order": 45,
       "imposed_constraints": [],
       "algorithms": [
@@ -7326,230 +7575,14 @@
       ]
     },
     {
-      "id": "ifmm",
-      "short": "Inverse Fast Multipole Method",
-      "name": "Inverse Fast Multipole Method (IFMM)",
-      "formula": "Mz = b, M ≈ A",
-      "known": "A, b, ε",
-      "unknown": "z",
-      "constraints": "Use a fast multipole tree. Recompress distant fill. Limit compression error to ε.",
-      "loss": "‖b − Az‖₂ / ‖b‖₂",
-      "symbols": "A is the given kernel matrix. z is the approximate solution of Az = b obtained by solving Mz = b. In a Krylov method b can be the current residual.",
-      "use": "Build an approximate direct solver or preconditioner for a dense kernel system.",
-      "objective": "Introduce auxiliary expansion variables, eliminate boxes and recompress far-field fill as it arises. Reuse the resulting factors for multiple right-hand sides or inside GMRES.",
-      "assumptions": "A is nonsingular and the ranks of well-separated interactions and fill must remain manageable. The inverse need not be formed.",
-      "check": "Measure factorization time, peak memory, application cost, iteration count and the final true residual of Ax = b. Tune compression against total solve time.",
-      "keywords": "IFMM inverse FMM fast multipole methods dense preconditioner preconditioning Krylov GMRES extended sparse system direct solver",
-      "reference": "https://arxiv.org/abs/1508.01835",
-      "implementation": null,
-      "example": null,
-      "computed": "Elimination factors an extended sparse system with auxiliary variables. M represents the resulting approximation to A in the original coordinates. The equation shown applies that solver.",
-      "resource_group": "fast-solvers",
-      "phase_transition": null,
-      "family": "Structured",
-      "task": "Linear systems",
-      "roles": {
-        "A": "system matrix",
-        "b": "right-hand side",
-        "ε": "accuracy",
-        "z": "solution estimate"
-      },
-      "figures": [
-        {
-          "src": "images/fmm-h2matrix.png",
-          "title": "Near and far interactions",
-          "alt": "Hierarchical matrix decomposed into red near-field blocks and factored distant blocks, with a second example on a quadtree.",
-          "caption": "Keep nearby interactions in S. For distant boxes, share bases U and V across levels and couple them through K.",
-          "source": "https://arxiv.org/pdf/1508.01835#page=5",
-          "credit": "Pieter Coulier, Hadi Pouransari & Eric Darve · Figures 3–4, p. 5",
-          "work": "The inverse fast multipole method: using a fast approximate direct solver as a preconditioner for dense linear systems"
-        }
-      ],
-      "citation": "Pieter Coulier, Hadi Pouransari, Eric Darve · The inverse fast multipole method: using a fast approximate direct solver as a preconditioner for dense linear systems",
-      "goals": [
-        "Precondition",
-        "Invert",
-        "Accelerate application"
-      ],
-      "preconditioner": {
-        "group": "Structured matrices",
-        "system": "General",
-        "access": "Extra structure",
-        "gpu": "Mixed",
-        "setup": "High",
-        "apply": "Moderate",
-        "build": "Factor the extended system and compress fill",
-        "action": "Apply the compressed solve",
-        "order": 42
-      },
-      "constraint_lines": [
-        "Use a fast multipole tree.",
-        "Recompress distant fill.",
-        "Limit compression error to ε."
-      ],
-      "multipole": {
-        "order": 7,
-        "group": "Approximate solves",
-        "choice": "Elimination on a multipole tree"
-      },
-      "scope": "related",
-      "form_kind": "Approximate solve",
-      "factor_target": null,
-      "common_order": 46,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "block-jacobi",
-      "short": "Block Jacobi",
-      "name": "Block Jacobi Preconditioner",
-      "formula": "Mz = r",
-      "known": "A, blocks, r",
-      "unknown": "z",
-      "constraints": "M = blockdiag(A₁₁, …, Aₚₚ). Each Aᵢᵢ is invertible.",
-      "loss": "‖r − Az‖₂",
-      "symbols": "A is the system matrix and r is a residual vector. Blocks refer to a fixed partition of the variables. z is the preconditioned residual.",
-      "use": "Precondition a partitioned sparse system with independent local solves.",
-      "objective": "Factor the diagonal blocks once. For each application solve each local system independently and concatenate the results. Scalar blocks give Jacobi scaling.",
-      "assumptions": "Local blocks capture enough coupling for iterations to converge economically. Exact block solves preserve positive definiteness when A is symmetric positive definite. Invertibility of local blocks is needed for exact local solves.",
-      "check": "Measure the true residual of the outer solve. If iterations increase rapidly with the number of blocks, test overlap or a coarse correction.",
-      "keywords": "Jacobi diagonal scaling block diagonal domain decomposition sparse preconditioning preconditioners additive Schwarz",
-      "reference": "https://petsc.org/release/manualpages/PC/PCBJACOBI/",
-      "implementation": "https://petsc.org/release/manualpages/PC/PCBJACOBI/",
-      "example": null,
-      "computed": "M is extracted from A using the prescribed partition.",
-      "resource_group": "fast-solvers",
-      "phase_transition": null,
-      "family": "Sparse",
-      "task": "Linear systems",
-      "roles": {
-        "A": "system matrix",
-        "blocks": "partition",
-        "r": "residual",
-        "z": "correction"
-      },
-      "citation": "PETSc developers · PCBJACOBI",
-      "goals": [
-        "Precondition"
-      ],
-      "preconditioner": {
-        "group": "Scaling and relaxation",
-        "system": "General",
-        "access": "Extra structure",
-        "gpu": "Parallel",
-        "setup": "Moderate",
-        "apply": "Moderate",
-        "build": "Factor diagonal blocks",
-        "action": "Solve blocks concurrently",
-        "order": 3
-      },
-      "software": "PETSc",
-      "constraint_lines": [
-        "M = blockdiag(A₁₁, …, Aₚₚ).",
-        "Each Aᵢᵢ is invertible."
-      ],
-      "scope": "related",
-      "form_kind": "Block preconditioner",
-      "factor_target": null,
-      "common_order": 49,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "h-matrix",
-      "short": "H-matrix",
-      "name": "Hierarchical Matrix Approximation",
-      "formula": "Aᵢⱼ ≈ UᵢⱼVᵢⱼ*",
-      "known": "A, trees, ε",
-      "unknown": "Uᵢⱼ, Vᵢⱼ",
-      "constraints": "Compress admissible blocks. Limit block error to ε. Near blocks may be dense.",
-      "loss": "‖A − Â‖F",
-      "symbols": "The trees partition rows and columns. Uᵢⱼ and Vᵢⱼ are local factors for a separated block. Â combines those blocks with the uncompressed near field.",
-      "use": "Compress a dense matrix block by block and build approximate factorizations.",
-      "objective": "Recursively subdivide blocks until they meet the admissibility criterion or reach leaf size. Compress admissible blocks individually, for example by adaptive cross approximation.",
-      "assumptions": "Separation in the chosen ordering or geometry must correlate with numerical rank. Bases may differ across blocks in the same row.",
-      "check": "Track block ranks, total storage and error on independent vectors. Check error again after arithmetic or recompression.",
-      "keywords": "H matrix hierarchical H-matrices low rank block admissibility fast direct solver kernel preconditioners boundary elements BEM",
-      "reference": "https://arxiv.org/abs/2511.07773",
-      "implementation": "https://github.com/H2Lib/H2Lib",
-      "example": null,
-      "resource_group": "fast-solvers",
-      "phase_transition": null,
-      "family": "Structured",
-      "task": "Fast operators",
-      "roles": {
-        "A": "matrix",
-        "trees": "partitions",
-        "ε": "accuracy",
-        "Uᵢⱼ": "left block basis",
-        "Vᵢⱼ": "right block basis"
-      },
-      "citation": "Per-Gunnar Martinsson, Michael O'Neil · Fast Direct Solvers",
-      "goals": [
-        "Factorize",
-        "Accelerate application"
-      ],
-      "software": "GitHub · H2Lib/H2Lib",
-      "constraint_lines": [
-        "Compress admissible blocks.",
-        "Limit block error to ε.",
-        "Near blocks may be dense."
-      ],
-      "scope": "matrix",
-      "form_kind": "Block factorization",
-      "factor_target": "Separated block",
-      "indices": {
-        "i": "row cluster",
-        "j": "column cluster"
-      },
-      "sources": [
-        {
-          "reference": "https://arxiv.org/abs/1503.07152",
-          "citation": "Per-Gunnar Martinsson · Compressing rank-structured matrices via randomized sampling"
-        }
-      ],
-      "common_order": 51,
-      "imposed_constraints": [],
-      "algorithms": [
-        {
-          "name": "Independent low-rank blocks",
-          "blas_levels": [
-            2,
-            3
-          ],
-          "kernels": [
-            "GEMV",
-            "GEMM",
-            "Dense near blocks"
-          ],
-          "lapack": [],
-          "arithmetic": "One matvec costs O(k(m + n)) per compressed m × n block of rank k, plus dense near blocks.",
-          "storage": "O(k(m + n)) per compressed block. Store the near field separately.",
-          "parallelism": "Run independent blocks at the same level concurrently. Combine contributions to shared rows.",
-          "gpu": "Batch small products by rank. Several right-hand sides improve reuse.",
-          "communication": "Apply the two thin factors in sequence without reconstructing the block.",
-          "citation": "Per-Gunnar Martinsson, Michael O'Neil · Fast Direct Solvers",
-          "reference": "https://arxiv.org/abs/2511.07773",
-          "id": "independent-low-rank-blocks",
-          "implementations": [
-            {
-              "name": "H2Lib",
-              "detail": "C · hierarchical matrices with blockwise low-rank storage.",
-              "url": "https://github.com/H2Lib/H2Lib"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "h2",
       "short": "H²-matrix",
       "name": "Nested Hierarchical Matrix Approximation",
       "formula": "Aᵢⱼ ≈ UᵢSᵢⱼVⱼ*",
-      "known": "A, trees, ε",
+      "known": "A, Aᵢⱼ, trees, ε",
       "unknown": "Uᵢ, Sᵢⱼ, Vⱼ",
       "constraints": "Share far-field row bases. Share far-field column bases. Row bases are nested. Column bases are nested.",
-      "loss": "‖A − Â‖F",
+      "loss": "‖Aᵢⱼ − UᵢSᵢⱼVⱼ*‖F",
       "symbols": "Uᵢ and Vⱼ are shared cluster bases. Sᵢⱼ couples well-separated clusters. The assembled matrix Â includes dense near blocks. Restricting a parent basis to a child must give vectors in the span of that child’s basis.",
       "use": "Reuse bases across many low-rank blocks for repeated kernel products.",
       "objective": "Construct bases on the leaves, transfer coefficients along the tree, multiply by coupling matrices and evaluate local contributions. Add dense near-field interactions.",
@@ -7565,6 +7598,7 @@
       "task": "Fast operators",
       "roles": {
         "A": "matrix",
+        "Aᵢⱼ": "given block of A",
         "trees": "partitions",
         "ε": "accuracy",
         "Uᵢ": "target basis",
@@ -7640,13 +7674,293 @@
       ]
     },
     {
+      "id": "ifmm",
+      "short": "Inverse Fast Multipole Method",
+      "name": "Inverse Fast Multipole Method (IFMM)",
+      "formula": "A ≈ M\nMz = b",
+      "known": "A, b, ε",
+      "unknown": "M, z",
+      "constraints": "Use a fast multipole tree. Recompress distant fill. Limit compression error to ε.",
+      "loss": "‖b − Az‖₂ / ‖b‖₂",
+      "symbols": "A is the given kernel matrix. z is the approximate solution of Az = b obtained by solving Mz = b. In a Krylov method b can be the current residual.",
+      "use": "Build an approximate direct solver or preconditioner for a dense kernel system.",
+      "objective": "Introduce auxiliary expansion variables, eliminate boxes and recompress far-field fill as it arises. Reuse the resulting factors for multiple right-hand sides or inside GMRES.",
+      "assumptions": "A is nonsingular and the ranks of well-separated interactions and fill must remain manageable. The inverse need not be formed.",
+      "check": "Use absolute residual ‖b − Az‖₂ for zero b. Measure factorization time, peak memory, application cost, iteration count and the final true residual of Ax = b. Tune compression against total solve time.",
+      "keywords": "IFMM inverse FMM fast multipole methods dense preconditioner preconditioning Krylov GMRES extended sparse system direct solver",
+      "reference": "https://arxiv.org/abs/1508.01835",
+      "implementation": null,
+      "example": null,
+      "calculation": "Elimination factors an extended sparse system with auxiliary variables. M represents the resulting approximation to A in the original coordinates. The equation shown applies that solver.",
+      "resource_group": "fast-solvers",
+      "phase_transition": null,
+      "family": "Structured",
+      "task": "Linear systems",
+      "roles": {
+        "A": "system matrix",
+        "b": "right-hand side",
+        "ε": "accuracy",
+        "M": "compressed operator",
+        "z": "approximate solution"
+      },
+      "figures": [
+        {
+          "src": "images/fmm-h2matrix.png",
+          "title": "Near and far interactions",
+          "alt": "Hierarchical matrix decomposed into red near-field blocks and factored distant blocks, with a second example on a quadtree.",
+          "caption": "Keep nearby interactions in S. For distant boxes, share bases U and V across levels and couple them through K.",
+          "source": "https://arxiv.org/pdf/1508.01835#page=5",
+          "credit": "Pieter Coulier, Hadi Pouransari & Eric Darve · Figures 3–4, p. 5",
+          "work": "The inverse fast multipole method: using a fast approximate direct solver as a preconditioner for dense linear systems"
+        }
+      ],
+      "citation": "Pieter Coulier, Hadi Pouransari, Eric Darve · The inverse fast multipole method: using a fast approximate direct solver as a preconditioner for dense linear systems",
+      "goals": [
+        "Precondition",
+        "Invert",
+        "Accelerate application"
+      ],
+      "preconditioner": {
+        "group": "Structured matrices",
+        "system": "General",
+        "access": "Extra structure",
+        "gpu": "Mixed",
+        "setup": "High",
+        "apply": "Moderate",
+        "build": "Factor the extended system and compress fill",
+        "action": "Apply the compressed solve",
+        "order": 42
+      },
+      "constraint_lines": [
+        "Use a fast multipole tree.",
+        "Recompress distant fill.",
+        "Limit compression error to ε."
+      ],
+      "multipole": {
+        "order": 7,
+        "group": "Approximate solves",
+        "choice": "Elimination on a multipole tree"
+      },
+      "scope": "related",
+      "form_kind": "Approximate solve",
+      "factor_target": null,
+      "common_order": 46,
+      "imposed_constraints": [],
+      "algorithms": []
+    },
+    {
+      "id": "h2-pc",
+      "name": "Nested-basis approximate inversion",
+      "short": "Hierarchical H² inverse",
+      "formula": "A⁻¹ ≈ B",
+      "family": "Structured",
+      "task": "Linear systems",
+      "known": "A, ε",
+      "unknown": "B",
+      "roles": {
+        "A": "kernel matrix",
+        "ε": "compression tolerance",
+        "B": "approximate inverse"
+      },
+      "constraints": "Use nested far-field bases. Recompress far blocks to ε. Solve near blocks directly.",
+      "use": "Apply a compressed inverse through an extended sparse system for dense kernel problems.",
+      "check": "This version uses inverse multipole elimination. Test how ranks and pivots change across tree levels. For the outer solve Ax = b, monitor the residual ‖b − Ax‖₂.",
+      "objective": "Build shared bases and eliminate auxiliary variables. Traverse compressed inverse factors.",
+      "loss": "‖I − BA‖₂",
+      "assumptions": "This variant does not require the system to be symmetric.",
+      "symbols": "B approximates the action of A⁻¹. The nested bases compress far interactions. The displayed relation specifies the inverse approximation, while the actual elimination uses an extended sparse system. For the outer system Ax = b, x is the current iterate and b is the right-hand side.",
+      "keywords": "preconditioner preconditioning Krylov Structured matrices",
+      "implementation": null,
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "reference": "https://arxiv.org/abs/1508.01835",
+      "citation": "Pieter Coulier, Hadi Pouransari, Eric Darve · The inverse fast multipole method: using a fast approximate direct solver as a preconditioner for dense linear systems",
+      "preconditioner": {
+        "group": "Structured matrices",
+        "system": "General",
+        "access": "Extra structure",
+        "gpu": "Mixed",
+        "setup": "High",
+        "apply": "Moderate",
+        "build": "Build shared bases and eliminate auxiliary variables",
+        "action": "Traverse compressed inverse factors",
+        "order": 41
+      },
+      "goals": [
+        "Precondition",
+        "Invert",
+        "Accelerate application"
+      ],
+      "constraint_lines": [
+        "Use nested far-field bases.",
+        "Recompress far blocks to ε.",
+        "Solve near blocks directly."
+      ],
+      "multipole": {
+        "order": 8,
+        "group": "Approximate solves",
+        "choice": "Compressed inverse"
+      },
+      "scope": "related",
+      "form_kind": "Compressed inverse",
+      "factor_target": null,
+      "common_order": 108,
+      "imposed_constraints": [],
+      "algorithms": []
+    },
+    {
+      "id": "block-jacobi",
+      "short": "Block Jacobi",
+      "name": "Block Jacobi Preconditioner",
+      "formula": "M = blockdiag(A)\nMz = r",
+      "known": "A, blocks, r",
+      "unknown": "M, z",
+      "constraints": "M = blockdiag(A₁₁, …, Aₚₚ). Each Aᵢᵢ is invertible.",
+      "loss": "‖r − Az‖₂",
+      "symbols": "A is the system matrix and r is a residual vector. Blocks refer to a fixed partition of the variables. z is the preconditioned residual.",
+      "use": "Precondition a partitioned sparse system with independent local solves.",
+      "objective": "Factor the diagonal blocks once. For each application solve each local system independently and concatenate the results. Scalar blocks give Jacobi scaling.",
+      "assumptions": "Local blocks capture enough coupling for iterations to converge economically. Exact block solves preserve positive definiteness when A is symmetric positive definite. Invertibility of local blocks is needed for exact local solves.",
+      "check": "Measure the true residual of the outer solve. If iterations increase rapidly with the number of blocks, test overlap or a coarse correction.",
+      "keywords": "Jacobi diagonal scaling block diagonal domain decomposition sparse preconditioning preconditioners additive Schwarz",
+      "reference": "https://petsc.org/release/manualpages/PC/PCBJACOBI/",
+      "implementation": "https://petsc.org/release/manualpages/PC/PCBJACOBI/",
+      "example": null,
+      "calculation": "M is extracted from A using the prescribed partition.",
+      "resource_group": "fast-solvers",
+      "phase_transition": null,
+      "family": "Sparse",
+      "task": "Linear systems",
+      "roles": {
+        "A": "system matrix",
+        "blocks": "partition of A",
+        "r": "residual",
+        "M": "block diagonal part",
+        "z": "correction"
+      },
+      "citation": "PETSc developers · PCBJACOBI",
+      "goals": [
+        "Precondition"
+      ],
+      "preconditioner": {
+        "group": "Scaling and relaxation",
+        "system": "General",
+        "access": "Extra structure",
+        "gpu": "Parallel",
+        "setup": "Moderate",
+        "apply": "Moderate",
+        "build": "Factor diagonal blocks",
+        "action": "Solve blocks concurrently",
+        "order": 3
+      },
+      "software": "PETSc",
+      "constraint_lines": [
+        "M = blockdiag(A₁₁, …, Aₚₚ).",
+        "Each Aᵢᵢ is invertible."
+      ],
+      "scope": "related",
+      "form_kind": "Block preconditioner",
+      "factor_target": null,
+      "common_order": 49,
+      "imposed_constraints": [],
+      "algorithms": []
+    },
+    {
+      "id": "h-matrix",
+      "short": "H-matrix",
+      "name": "Hierarchical Matrix Approximation",
+      "formula": "Aᵢⱼ ≈ UᵢⱼVᵢⱼ*",
+      "known": "A, Aᵢⱼ, trees, ε",
+      "unknown": "Uᵢⱼ, Vᵢⱼ",
+      "constraints": "Compress admissible blocks. Limit block error to ε. Near blocks may be dense.",
+      "loss": "‖Aᵢⱼ − UᵢⱼVᵢⱼ*‖F",
+      "symbols": "The trees partition rows and columns. Uᵢⱼ and Vᵢⱼ are local factors for a separated block. Â combines those blocks with the uncompressed near field.",
+      "use": "Compress a dense matrix block by block and build approximate factorizations.",
+      "objective": "Recursively subdivide blocks until they meet the admissibility criterion or reach leaf size. Compress admissible blocks individually, for example by adaptive cross approximation.",
+      "assumptions": "Separation in the chosen ordering or geometry must correlate with numerical rank. Bases may differ across blocks in the same row.",
+      "check": "Track block ranks, total storage and error on independent vectors. Check error again after arithmetic or recompression.",
+      "keywords": "H matrix hierarchical H-matrices low rank block admissibility fast direct solver kernel preconditioners boundary elements BEM",
+      "reference": "https://arxiv.org/abs/2511.07773",
+      "implementation": "https://github.com/H2Lib/H2Lib",
+      "example": null,
+      "resource_group": "fast-solvers",
+      "phase_transition": null,
+      "family": "Structured",
+      "task": "Fast operators",
+      "roles": {
+        "A": "matrix",
+        "Aᵢⱼ": "given block of A",
+        "trees": "partitions",
+        "ε": "accuracy",
+        "Uᵢⱼ": "left block basis",
+        "Vᵢⱼ": "right block basis"
+      },
+      "citation": "Per-Gunnar Martinsson, Michael O'Neil · Fast Direct Solvers",
+      "goals": [
+        "Factorize",
+        "Accelerate application"
+      ],
+      "software": "GitHub · H2Lib/H2Lib",
+      "constraint_lines": [
+        "Compress admissible blocks.",
+        "Limit block error to ε.",
+        "Near blocks may be dense."
+      ],
+      "scope": "matrix",
+      "form_kind": "Block factorization",
+      "factor_target": "Separated block",
+      "indices": {
+        "i": "row cluster",
+        "j": "column cluster"
+      },
+      "sources": [
+        {
+          "reference": "https://arxiv.org/abs/1503.07152",
+          "citation": "Per-Gunnar Martinsson · Compressing rank-structured matrices via randomized sampling"
+        }
+      ],
+      "common_order": 51,
+      "imposed_constraints": [],
+      "algorithms": [
+        {
+          "name": "Independent low-rank blocks",
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "GEMV",
+            "GEMM",
+            "Dense near blocks"
+          ],
+          "lapack": [],
+          "arithmetic": "One matvec costs O(k(m + n)) per compressed m × n block of rank k, plus dense near blocks.",
+          "storage": "O(k(m + n)) per compressed block. Store the near field separately.",
+          "parallelism": "Run independent blocks at the same level concurrently. Combine contributions to shared rows.",
+          "gpu": "Batch small products by rank. Several right-hand sides improve reuse.",
+          "communication": "Apply the two thin factors in sequence without reconstructing the block.",
+          "citation": "Per-Gunnar Martinsson, Michael O'Neil · Fast Direct Solvers",
+          "reference": "https://arxiv.org/abs/2511.07773",
+          "id": "independent-low-rank-blocks",
+          "implementations": [
+            {
+              "name": "H2Lib",
+              "detail": "C · hierarchical matrices with blockwise low-rank storage.",
+              "url": "https://github.com/H2Lib/H2Lib"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "hss",
       "short": "HSS",
       "name": "Hierarchically Semiseparable Matrices",
       "family": "Structured",
       "formula": "Aᵢⱼ ≈ UᵢBᵢⱼVⱼ*",
       "use": "Compress dense interactions by reusing bases on a tree.",
-      "known": "A, partition",
+      "known": "A, Aᵢⱼ, partition",
       "unknown": "Uᵢ, Vⱼ, Bᵢⱼ",
       "constraints": "Bases are nested. Low-rank off-block rows. Low-rank off-block columns.",
       "objective": "Construct nested bases and reuse them for matrix products or a structured factorization.",
@@ -7659,10 +7973,11 @@
       "phase_transition": null,
       "example": null,
       "assumptions": "At every level the off-diagonal block rows and columns should have low numerical rank. A strongly admissible H² representation can leave more near interactions uncompressed.",
-      "loss": "Block residual",
+      "loss": "‖Aᵢⱼ − UᵢBᵢⱼVⱼ*‖F",
       "symbols": "Uᵢ and Vⱼ are block bases. Bᵢⱼ couples them. Dense diagonal leaves are copied from A. The rank condition applies to entire off-diagonal block rows and block columns.",
       "roles": {
         "A": "matrix",
+        "Aᵢⱼ": "given block of A",
         "partition": "index tree",
         "Uᵢ": "row basis",
         "Vⱼ": "column basis",
@@ -7732,7 +8047,7 @@
       "short": "QZ",
       "name": "Generalized Schur Decomposition",
       "family": "Classical",
-      "formula": "A = QSZ*,  B = QTZ*",
+      "formula": "A = QSZ*\nB = QTZ*",
       "use": "Analyze a generalized eigenproblem without inverting B.",
       "known": "A, B",
       "unknown": "Q, Z, S, T",
@@ -8065,10 +8380,10 @@
       "short": "Spectral clustering",
       "name": "Graph Laplacian Embedding",
       "family": "Learning",
-      "formula": "LU = UΛ",
+      "formula": "LU = UΛ\nc = k-means(rows(U), k)",
       "use": "Find groups connected by strong graph affinities.",
       "known": "L, k",
-      "unknown": "U, Λ, labels",
+      "unknown": "U, Λ, c",
       "constraints": "L = Lᵀ. UᵀU = I. Use k smallest eigenvalues. One label per vertex.",
       "objective": "Select Laplacian eigenvectors and cluster their embedded rows, with normalization appropriate to the chosen Laplacian.",
       "check": "Inspect disconnected components and sensitivity to neighborhood scale before interpreting clusters.",
@@ -8086,8 +8401,8 @@
         "L": "Laplacian",
         "k": "cluster count",
         "U": "embedding",
-        "Λ": "eigenvalues",
-        "labels": "group IDs"
+        "Λ": "eigenvalue matrix",
+        "c": "vertex labels"
       },
       "citation": "Andrew Y. Ng, Michael I. Jordan, Yair Weiss · On Spectral Clustering: Analysis and an Algorithm",
       "goals": [
@@ -8105,7 +8420,8 @@
       "factor_target": null,
       "common_order": 63,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "calculation": "Use the k eigenvectors as columns of U, then cluster its rows to obtain c. Fix the initialization for reproducible labels."
     },
     {
       "id": "jacobi",
@@ -8124,7 +8440,7 @@
       "use": "Scale each equation independently when rows have very different magnitudes.",
       "check": "Check for tiny pivots. Scaling alone leaves long-range coupling intact.",
       "objective": "Read the diagonal. Divide componentwise.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric. If the solver needs a positive definite diagonal preconditioner, all its diagonal entries must be positive.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Scaling and relaxation",
@@ -8178,7 +8494,7 @@
       "use": "Smooth oscillatory error on a fine grid before a coarse correction.",
       "check": "One fixed scalar cannot improve the condition number over plain Jacobi. The weight matters in a relaxation sweep.",
       "objective": "Extract and scale the diagonal. Multiply componentwise.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Scaling and relaxation",
@@ -8222,17 +8538,18 @@
       "family": "Operators",
       "task": "Linear systems",
       "known": "A",
-      "unknown": "R, C",
+      "unknown": "R, C, Â",
       "roles": {
         "A": "system matrix",
         "R": "row scales",
-        "C": "column scales"
+        "C": "column scales",
+        "Â": "scaled matrix"
       },
       "constraints": "R is diagonal. Rᵢᵢ > 0. C is diagonal. Cᵢᵢ > 0. Check for zero rows. Check for zero columns. Set C = R to keep symmetry.",
       "use": "Balance equation and variable scales before solving a poorly scaled system.",
       "check": "Check the residual in the original units. Two-sided scaling can change the least-squares objective.",
       "objective": "Estimate row and column magnitudes. Scale rows and recover original variables.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Scaling and relaxation",
@@ -8277,21 +8594,22 @@
       "id": "gauss-seidel",
       "name": "Forward relaxation",
       "short": "Gauss–Seidel",
-      "formula": "M = D + L",
+      "formula": "D = diag(A)\nL = tril(A, −1)\nM = D + L",
       "family": "Operators",
       "task": "Linear systems",
       "known": "A",
-      "unknown": "D, L",
+      "unknown": "D, L, M",
       "roles": {
         "A": "system matrix",
-        "D": "diagonal part",
-        "L": "strict lower part"
+        "D": "diagonal of A",
+        "L": "strict lower part of A",
+        "M": "sweep preconditioner"
       },
       "constraints": "D = diag(A). L = strict lower part of A. Aᵢᵢ ≠ 0 for each i. Follow the chosen row order.",
       "use": "Use newly corrected components immediately to smooth a sparse system.",
       "check": "Ordering affects convergence and parallelism. A backward sweep reverses the order.",
       "objective": "Split out the lower triangle. Forward substitution.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric. A forward sweep generally breaks symmetry.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Scaling and relaxation",
@@ -8333,22 +8651,23 @@
       "id": "sor",
       "name": "Successive over-relaxation",
       "short": "SOR",
-      "formula": "M = D/ω + L",
+      "formula": "D = diag(A)\nL = tril(A, −1)\nM = D/ω + L",
       "family": "Operators",
       "task": "Linear systems",
       "known": "A, ω",
-      "unknown": "D, L",
+      "unknown": "D, L, M",
       "roles": {
         "A": "system matrix",
         "ω": "relaxation weight",
-        "D": "diagonal part",
-        "L": "strict lower part"
+        "D": "diagonal of A",
+        "L": "strict lower part of A",
+        "M": "sweep preconditioner"
       },
       "constraints": "D = diag(A). L = strict lower part of A. Aᵢᵢ ≠ 0 for each i. If A = Aᵀ ≻ 0, use 0 < ω < 2.",
       "use": "Tune a forward sweep to reduce the error left by Gauss–Seidel.",
       "check": "A good weight depends on the system. The stationary convergence interval alone does not select it.",
       "objective": "Scale the diagonal. Weighted forward substitution.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric. For a symmetric positive definite system the stated weight interval gives convergence of stationary SOR.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Scaling and relaxation",
@@ -8390,22 +8709,25 @@
       "id": "ssor",
       "name": "Symmetric successive over-relaxation",
       "short": "SSOR",
-      "formula": "M = c T D⁻¹ Tᵀ",
+      "formula": "D = diag(A)\nL = tril(A, −1)\nT = D + ωL\nc = 1 / [ω(2 − ω)]\nM = c T D⁻¹ Tᵀ",
       "family": "Operators",
       "task": "Linear systems",
       "known": "A, ω",
-      "unknown": "D, T",
+      "unknown": "D, L, T, c, M",
       "roles": {
         "A": "system matrix",
         "ω": "relaxation weight",
-        "D": "diagonal part",
-        "T": "sweep factor"
+        "D": "diagonal of A",
+        "L": "strict lower part of A",
+        "T": "sweep factor",
+        "c": "normalization",
+        "M": "sweep preconditioner"
       },
       "constraints": "A = Aᵀ. A ≻ 0. D = diag(A). L = strict lower part of A. T = D + ωL. Dᵢᵢ > 0. 0 < ω < 2. c = 1 / [ω(2 − ω)].",
       "use": "Pair forward and backward sweeps to retain symmetry for conjugate gradients.",
-      "check": "The conventional scale factor is 1 divided by ω(2 − ω). Use the same ordering in both sweeps.",
+      "check": "The conventional scale factor is 1 divided by ω(2 − ω). Use the same ordering in both sweeps. For the outer solve Ax = b, monitor the residual ‖b − Ax‖₂.",
       "objective": "Extract the triangular parts. Forward solve, diagonal scale, backward solve.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "The listed variant assumes a symmetric positive definite system.",
       "symbols": "D is the diagonal of A. L is its strictly lower part. The product defines a symmetric preconditioner assembled from the forward and backward sweeps. For the outer system Ax = b, x is the current iterate and b is the right-hand side.",
       "keywords": "preconditioner preconditioning Krylov Scaling and relaxation",
@@ -8443,7 +8765,7 @@
       "scope": "related",
       "form_kind": "Factored preconditioner",
       "factor_target": null,
-      "computed": "M is the preconditioner. The scale is c = 1 / [ω(2 − ω)].",
+      "calculation": "M is the preconditioner. The scale is c = 1 / [ω(2 − ω)].",
       "common_order": 77,
       "imposed_constraints": [],
       "algorithms": []
@@ -8560,7 +8882,10 @@
       "factor_target": null,
       "common_order": 86,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "indices": {
+        "j": "term, 0 to k − 1"
+      }
     },
     {
       "id": "chebyshev",
@@ -8570,13 +8895,14 @@
       "family": "Operators",
       "task": "Linear systems",
       "known": "A, a, b, k",
-      "unknown": "pₖ",
+      "unknown": "pₖ, B",
       "roles": {
         "A": "system operator",
         "a": "lower eigenvalue bound",
         "b": "upper eigenvalue bound",
         "k": "polynomial degree",
-        "pₖ": "inverse polynomial"
+        "pₖ": "inverse polynomial",
+        "B": "approximate inverse"
       },
       "constraints": "a > 0. b > a. pₖ(t) ≈ 1/t on [a, b]. Keep pₖ fixed for linearity.",
       "use": "Reduce error in a spectral interval without a triangular solve or a dot product per recurrence step.",
@@ -8626,22 +8952,23 @@
       "id": "block-diagonal",
       "name": "Field-wise block preconditioning",
       "short": "Block diagonal",
-      "formula": "M = diag(F, S)",
+      "formula": "S ≈ GF⁻¹Gᵀ\nM = diag(F, S)",
       "family": "Operators",
       "task": "Linear systems",
       "known": "A, F, G",
-      "unknown": "S",
+      "unknown": "S, M",
       "roles": {
         "A": "coupled system",
         "F": "first field block",
         "G": "coupling",
-        "S": "Schur approximation"
+        "S": "Schur approximation",
+        "M": "block preconditioner"
       },
       "constraints": "Top block row of A is (F, Gᵀ). Bottom block row of A is (G, 0). F ≻ 0. S ≈ GF⁻¹Gᵀ. S ≻ 0 on the working space.",
       "use": "Keep symmetry when solving saddle-point systems with a symmetric Krylov solver.",
-      "check": "Remove pressure null modes. MINRES requires a positive definite preconditioning action.",
+      "check": "Remove pressure null modes. MINRES requires a positive definite preconditioning action. For the outer solve Ax = b, monitor the residual ‖b − Ax‖₂.",
       "objective": "Prepare two field solvers. Solve both fields independently.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "‖S − GF⁻¹Gᵀ‖F",
       "assumptions": "The coupled system may be symmetric indefinite.",
       "symbols": "F is the first field block. G couples the fields. S approximates the negative of the Schur complement so the diagonal preconditioner can be positive definite. For the outer system Ax = b, x is the current iterate and b is the right-hand side.",
       "keywords": "preconditioner preconditioning Krylov Block systems",
@@ -8684,22 +9011,23 @@
       "id": "block-triangular",
       "name": "Coupled field preconditioning",
       "short": "Block triangular",
-      "formula": "M = [F 0; C Ŝ]",
+      "formula": "S ≈ Ŝ\nM = [F 0; C Ŝ]",
       "family": "Operators",
       "task": "Linear systems",
       "known": "F, C, S",
-      "unknown": "Ŝ",
+      "unknown": "Ŝ, M",
       "roles": {
         "F": "first field block",
         "C": "lower coupling",
         "S": "Schur operator",
-        "Ŝ": "Schur approximation"
+        "Ŝ": "Schur approximation",
+        "M": "block preconditioner"
       },
       "constraints": "F is invertible on its field. Ŝ is invertible on its field. Retain the lower coupling C. Ŝ approximates S.",
       "use": "Carry the first field correction into the second field solve.",
-      "check": "The triangular action generally loses symmetry. Use a suitable outer iteration.",
+      "check": "The triangular action generally loses symmetry. Use a suitable outer iteration. For the outer solve Ax = b, monitor the residual ‖b − Ax‖₂.",
       "objective": "Build field solvers. Solve, update, solve.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "‖S − Ŝ‖F",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "F and Ŝ are diagonal blocks. C couples the first field to the second. Ŝ approximates the exact Schur complement S. For the outer system Ax = b, x is the current iterate and b is the right-hand side.",
       "keywords": "preconditioner preconditioning Krylov Block systems",
@@ -8741,12 +9069,13 @@
       "id": "schur-pc",
       "name": "Schur complement factorization",
       "short": "Block LDU",
-      "formula": "A = L diag(F, S) U",
+      "formula": "A = [F G; C D]\nA = L diag(F, S) U",
       "family": "Operators",
       "task": "Linear systems",
-      "known": "F, G, C, D",
+      "known": "A, F, G, C, D",
       "unknown": "L, S, U",
       "roles": {
+        "A": "given block matrix",
         "F": "leading block",
         "G": "upper coupling",
         "C": "lower coupling",
@@ -8796,7 +9125,7 @@
       "scope": "matrix",
       "form_kind": "Block LDU",
       "factor_target": "Coupled matrix",
-      "computed": "S = D − CF⁻¹G. The only off-diagonal blocks of the unit triangular factors are L₂₁ = CF⁻¹ and U₁₂ = F⁻¹G.",
+      "calculation": "S = D − CF⁻¹G. The only off-diagonal blocks of the unit triangular factors are L₂₁ = CF⁻¹ and U₁₂ = F⁻¹G.",
       "sources": [
         {
           "citation": "Ben S. Southworth, Milan Holec, Terry S. Haut · Diffusion synthetic acceleration for heterogeneous domains, compatible with voids, §II.B, equations (4) and (7) and discussion on p. 7",
@@ -8904,7 +9233,7 @@
       "use": "Approximate pressure correction with a diagonal momentum inverse in incompressible flow.",
       "check": "Check mass balance and momentum residuals separately. Strong convection can weaken the diagonal approximation.",
       "objective": "Form a pressure operator. Momentum solve and pressure correction.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Block systems",
@@ -8959,7 +9288,7 @@
       "use": "Transport pressure modes through an auxiliary convection–diffusion operator for Navier–Stokes problems.",
       "check": "The product order depends on the commutator convention. Check the inflow and outflow treatment.",
       "objective": "Assemble pressure operators. Two pressure solves and a product.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Block systems",
@@ -9002,7 +9331,7 @@
       "id": "lsc",
       "name": "Least-squares commutator",
       "short": "LSC",
-      "formula": "B = H⁻¹ G F Gᵀ H⁻¹",
+      "formula": "H = GGᵀ\nB = H⁻¹ G F Gᵀ H⁻¹",
       "family": "Operators",
       "task": "Linear systems",
       "known": "F, G",
@@ -9017,7 +9346,7 @@
       "use": "Build a pressure preconditioner algebraically from the velocity block and coupling.",
       "check": "Velocity mass scaling can be important on a nonuniform mesh.",
       "objective": "Build and prepare H. Two solves with H and three products.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Block systems",
@@ -9073,7 +9402,7 @@
       "use": "Use a sparse matrix graph to build a hierarchy when a mesh hierarchy is unavailable.",
       "check": "Inspect total nonzeros across levels. For conjugate gradients choose a compatible symmetric positive cycle.",
       "objective": "Coarsen the graph and form coarse operators. Smooth, correct on coarse levels and smooth again.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Multigrid",
@@ -9128,7 +9457,7 @@
       "use": "Reuse geometric structure for elliptic problems on a hierarchy of grids.",
       "check": "Check that iteration counts remain stable under refinement. Anisotropy can require line smoothing or directional coarsening.",
       "objective": "Set up transfers and coarse solves. Traverse the grids down and up.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "The listed variant assumes a symmetric positive definite system.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Multigrid",
@@ -9169,15 +9498,16 @@
       "id": "smoothed-aggregation",
       "name": "Aggregation-based algebraic multigrid",
       "short": "Smoothed aggregation",
-      "formula": "P = (I − ωD⁻¹A)P₀",
+      "formula": "D = diag(A)\nP = (I − ωD⁻¹A)P₀",
       "family": "Operators",
       "task": "Linear systems",
       "known": "A, Z, ω",
-      "unknown": "P₀, P",
+      "unknown": "D, P₀, P",
       "roles": {
         "A": "system matrix",
         "Z": "near-null modes",
         "ω": "damping weight",
+        "D": "diagonal of A",
         "P₀": "initial transfer",
         "P": "smoothed transfer"
       },
@@ -9185,7 +9515,7 @@
       "use": "Supply rigid-body modes for elasticity or constant modes for scalar diffusion.",
       "check": "Measure coarse-space accuracy on the supplied modes and watch interpolation fill.",
       "objective": "Group nodes and smooth interpolation. Apply an aggregation multigrid cycle.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "The listed variant assumes a symmetric positive definite system.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Multigrid",
@@ -9243,7 +9573,7 @@
       "use": "Reduce multiphysics systems by eliminating one group of unknowns at a time.",
       "check": "A poor choice of retained variables can leave a harder coarse problem.",
       "objective": "Build field reductions and coarse solvers. Apply a reduction cycle.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Multigrid",
@@ -9284,7 +9614,7 @@
       "id": "schwarz",
       "name": "Overlapping local corrections",
       "short": "Additive Schwarz",
-      "formula": "B = ∑ᵢ Rᵢᵀ Aᵢ⁻¹ Rᵢ",
+      "formula": "Aᵢ = Rᵢ A Rᵢᵀ\nB = ∑ᵢ Rᵢᵀ Aᵢ⁻¹ Rᵢ",
       "family": "Operators",
       "task": "Linear systems",
       "known": "A, Rᵢ",
@@ -9299,7 +9629,7 @@
       "use": "Distribute overlapping subproblems and perform their solves concurrently.",
       "check": "Increase overlap only if fewer iterations offset the added communication. Large partitions often need a coarse space.",
       "objective": "Partition and factor local systems. Solve locally and sum overlap contributions.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Domain decomposition",
@@ -9334,13 +9664,16 @@
       "factor_target": null,
       "common_order": 98,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "indices": {
+        "i": "subdomain index"
+      }
     },
     {
       "id": "ras",
       "name": "RAS · Local solves with restricted output",
       "short": "Restricted additive Schwarz",
-      "formula": "B = ∑ᵢ Tᵢᵀ Aᵢ⁻¹ Rᵢ",
+      "formula": "Aᵢ = Rᵢ A Rᵢᵀ\nB = ∑ᵢ Tᵢᵀ Aᵢ⁻¹ Rᵢ",
       "family": "Operators",
       "task": "Linear systems",
       "known": "A, Rᵢ, Tᵢ",
@@ -9356,7 +9689,7 @@
       "use": "Use overlap to improve the local correction and return only owned components.",
       "check": "Restriction generally loses symmetry even on symmetric problems. A nonsymmetric Krylov solver is usually appropriate.",
       "objective": "Build overlap and local factors. Solve on overlap and inject interiors.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Domain decomposition",
@@ -9392,7 +9725,10 @@
       "factor_target": null,
       "common_order": 99,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "indices": {
+        "i": "subdomain index"
+      }
     },
     {
       "id": "multiplicative-schwarz",
@@ -9412,7 +9748,7 @@
       "use": "Pass corrections through strongly coupled subdomains in sequence.",
       "check": "Check whether the library sweeps every subdomain or only those local to each process. Coloring can expose parallelism.",
       "objective": "Order subdomains and prepare local solvers. Sweep and update residuals.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Domain decomposition",
@@ -9447,7 +9783,10 @@
       "factor_target": null,
       "common_order": 100,
       "imposed_constraints": [],
-      "algorithms": []
+      "algorithms": [],
+      "indices": {
+        "i": "subdomain index"
+      }
     },
     {
       "id": "bddc",
@@ -9467,7 +9806,7 @@
       "use": "Couple finite-element subdomains with local solves and a global primal coarse space.",
       "check": "Choose corners or edge and face averages to handle rigid modes and coefficient jumps.",
       "objective": "Factor constrained subdomains and build the coarse matrix. Local and coarse solves, then averaging.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "The listed variant assumes a symmetric positive definite system.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Domain decomposition",
@@ -9522,7 +9861,7 @@
       "use": "Combine a dual interface formulation with a scaled Dirichlet preconditioner.",
       "check": "F is the system to solve. Its Dirichlet preconditioner uses local Schur products with scaled jump maps.",
       "objective": "Set primal variables and build local Schur operators. Apply scaled jumps and local Schur operators.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "The listed variant assumes a symmetric positive definite system.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates. Enforce remaining interface continuity through independent multipliers.",
       "keywords": "preconditioner preconditioning Krylov Domain decomposition",
@@ -9563,7 +9902,7 @@
       "id": "deflation",
       "name": "Projection of slow modes",
       "short": "Deflation",
-      "formula": "P = I − AZ E⁻¹ Zᵀ",
+      "formula": "E = ZᵀAZ\nP = I − AZ E⁻¹ Zᵀ",
       "family": "Operators",
       "task": "Linear systems",
       "known": "A, Z",
@@ -9620,7 +9959,7 @@
       "id": "coarse-correction",
       "name": "Low-rank additive coarse solve",
       "short": "Two-level correction",
-      "formula": "B = B₀ + Z E⁻¹ Zᵀ",
+      "formula": "E = ZᵀAZ\nB = B₀ + Z E⁻¹ Zᵀ",
       "family": "Operators",
       "task": "Linear systems",
       "known": "A, B₀, Z",
@@ -9636,7 +9975,7 @@
       "use": "Complement a local preconditioner with global slowly varying modes.",
       "check": "Check the conditioning of E and the cost of reductions. An additive correction and a projection act differently.",
       "objective": "Apply A to each basis vector and factor E. Base action plus a coarse solve.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "The listed variant assumes a symmetric positive definite system.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates. CG means conjugate gradients.",
       "keywords": "preconditioner preconditioning Krylov Coarse corrections",
@@ -9688,9 +10027,9 @@
       },
       "constraints": "Rows of C are cyclic shifts. No zero Fourier eigenvalue.",
       "use": "Approximate translation-invariant systems by periodic convolution. Choose Strang wrapping or a Frobenius-optimal circulant.",
-      "check": "Inspect small Fourier eigenvalues. Boundary effects can limit quality even if most entries agree.",
+      "check": "Inspect small Fourier eigenvalues. Boundary effects can limit quality even if most entries agree. For the outer solve Ax = b, monitor the residual ‖b − Ax‖₂.",
       "objective": "Build a first column and transform it. Transform, divide and invert the transform.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "‖T − C‖F",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "C is a circulant approximation to T. The discrete Fourier transform F diagonalizes C, so C = F*ΛF for unitary F and diagonal Λ. The iteration solves with C using fast transforms. For the outer system Ax = b, x is the current iterate and b is the right-hand side.",
       "keywords": "preconditioner preconditioning Krylov Structured matrices",
@@ -9912,67 +10251,6 @@
       ]
     },
     {
-      "id": "h2-pc",
-      "name": "Nested-basis approximate inversion",
-      "short": "Hierarchical H² inverse",
-      "formula": "A⁻¹ ≈ B",
-      "family": "Structured",
-      "task": "Linear systems",
-      "known": "A, ε",
-      "unknown": "B",
-      "roles": {
-        "A": "kernel matrix",
-        "ε": "compression tolerance",
-        "B": "approximate inverse"
-      },
-      "constraints": "Use nested far-field bases. Recompress far blocks to ε. Solve near blocks directly.",
-      "use": "Apply a compressed inverse through an extended sparse system for dense kernel problems.",
-      "check": "This version uses inverse multipole elimination. Test how ranks and pivots change across tree levels.",
-      "objective": "Build shared bases and eliminate auxiliary variables. Traverse compressed inverse factors.",
-      "loss": "Outer residual ‖b − Ax‖₂",
-      "assumptions": "This variant does not require the system to be symmetric.",
-      "symbols": "B approximates the action of A⁻¹. The nested bases compress far interactions. The displayed relation specifies the inverse approximation, while the actual elimination uses an extended sparse system. For the outer system Ax = b, x is the current iterate and b is the right-hand side.",
-      "keywords": "preconditioner preconditioning Krylov Structured matrices",
-      "implementation": null,
-      "resource_group": null,
-      "phase_transition": null,
-      "example": null,
-      "reference": "https://arxiv.org/abs/1508.01835",
-      "citation": "Pieter Coulier, Hadi Pouransari, Eric Darve · The inverse fast multipole method: using a fast approximate direct solver as a preconditioner for dense linear systems",
-      "preconditioner": {
-        "group": "Structured matrices",
-        "system": "General",
-        "access": "Extra structure",
-        "gpu": "Mixed",
-        "setup": "High",
-        "apply": "Moderate",
-        "build": "Build shared bases and eliminate auxiliary variables",
-        "action": "Traverse compressed inverse factors",
-        "order": 41
-      },
-      "goals": [
-        "Precondition",
-        "Invert",
-        "Accelerate application"
-      ],
-      "constraint_lines": [
-        "Use nested far-field bases.",
-        "Recompress far blocks to ε.",
-        "Solve near blocks directly."
-      ],
-      "multipole": {
-        "order": 8,
-        "group": "Approximate solves",
-        "choice": "Compressed inverse"
-      },
-      "scope": "related",
-      "form_kind": "Compressed inverse",
-      "factor_target": null,
-      "common_order": 108,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
       "id": "hss-pc",
       "name": "Hierarchically semiseparable preconditioner",
       "short": "HSS preconditioner",
@@ -9988,9 +10266,9 @@
       },
       "constraints": "Low-rank off-block rows. Low-rank off-block columns. Use nested bases. Factor H for the solve.",
       "use": "Compress dense fronts in a sparse direct solver and use the approximate factors inside Krylov iteration.",
-      "check": "Record the largest off-diagonal rank. Weak compressibility can erase the storage savings.",
+      "check": "Record the largest off-diagonal rank. Weak compressibility can erase the storage savings. For the outer solve Ax = b, monitor the residual ‖b − Ax‖₂.",
       "objective": "Build nested bases and factor compressed fronts. Apply structured factors.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "‖A − H‖F",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "H approximates A. The factors live in the off-diagonal blocks of H, where Hᵢⱼ ≈ UᵢBᵢⱼVⱼ*. The bases Uᵢ and Vⱼ are nested. The coupling Bᵢⱼ links the two bases. For the outer system Ax = b, x is the current iterate and b is the right-hand side.",
       "keywords": "preconditioner preconditioning Krylov Structured matrices",
@@ -10052,9 +10330,9 @@
       },
       "constraints": "Recurse on diagonal blocks. Compress sibling blocks to ε. Bases may vary by level.",
       "use": "Use recursively compressed solves when off-diagonal blocks are small in numerical rank.",
-      "check": "Check the ranks near the top of the hierarchy and verify stability on the uncompressed operator.",
+      "check": "Check the ranks near the top of the hierarchy and verify stability on the uncompressed operator. For the outer solve Ax = b, monitor the residual ‖b − Ax‖₂.",
       "objective": "Compress sibling blocks and factor the hierarchy. Recursive block solves and low-rank updates.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "‖A − H‖F",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "H approximates A. At each level, sibling off-diagonal blocks satisfy Hᵢⱼ ≈ UᵢⱼVᵢⱼ*. The low-rank factors are local to the block. The diagonal blocks are subdivided recursively. For the outer system Ax = b, x is the current iterate and b is the right-hand side.",
       "keywords": "preconditioner preconditioning Krylov Structured matrices",
@@ -10114,7 +10392,7 @@
         "Q": "sketch basis",
         "R": "right factor"
       },
-      "constraints": "A is tall. A has full column rank. SA has full column rank. QᵀQ = I. R is upper triangular. R is upper triangular.",
+      "constraints": "A is tall. A has full column rank. SA has full column rank. QᵀQ = I. R is upper triangular.",
       "use": "Condition a dense least-squares problem by solving in coordinates defined by R.",
       "check": "Check sampled rank before solving with AR⁻¹. Map the answer back and test the original least-squares residual. The listed error checks the factors. Also monitor the original system residual.",
       "objective": "Mix, sample and compute a thin QR. Apply triangular inverse factors.",
@@ -10148,7 +10426,6 @@
         "A has full column rank.",
         "SA has full column rank.",
         "QᵀQ = I.",
-        "R is upper triangular.",
         "R is upper triangular."
       ],
       "scope": "matrix",
@@ -10284,7 +10561,7 @@
       "id": "dsa",
       "name": "Diffusion synthetic acceleration (DSA)",
       "short": "Diffusion synthetic acceleration",
-      "formula": "Dδ = Σr,  z = r + δ",
+      "formula": "Dδ = Σr\nz = r + δ",
       "family": "Operators",
       "task": "Linear systems",
       "known": "D, Σ, r",
@@ -10333,7 +10610,7 @@
       "scope": "related",
       "form_kind": "Additive preconditioner",
       "factor_target": null,
-      "computed": "B = I + D⁻¹Σ maps r to z. The identity passes the residual through. The diffusion solve adds a correction.",
+      "calculation": "Weight the residual r by Σ. Solve the diffusion equation for δ. Add δ to r to obtain z.",
       "sources": [
         {
           "citation": "PETSc developers · PCFieldSplitSetSchurFactType, full Schur factorization",
@@ -10412,7 +10689,7 @@
       "use": "Add absorption so that a multigrid cycle can approximately invert a Helmholtz operator.",
       "check": "Higher damping can simplify the inner solve while making the outer problem harder. Check both costs.",
       "objective": "Set up a shifted hierarchy. Apply an approximate complex solve.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Physics-based methods",
@@ -10556,7 +10833,7 @@
       "use": "Use nodal multigrid for the difficult components of an electromagnetic curl–curl solve.",
       "check": "This additive form illustrates the spaces. Check the edge orientation and boundary restrictions before tuning the cycle.",
       "objective": "Build auxiliary nodal hierarchies. Smooth and transfer scalar and vector corrections.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "The listed variant assumes a symmetric positive definite system. A semidefinite extension needs explicit null-space handling.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Physics-based methods",
@@ -10598,21 +10875,22 @@
       "id": "calderon",
       "name": "Operator preconditioning for boundary integrals",
       "short": "Calderón",
-      "formula": "A ↦ B G⁻¹ A",
+      "formula": "C = B G⁻¹ A",
       "family": "Operators",
       "task": "Linear systems",
       "known": "A, G",
-      "unknown": "B",
+      "unknown": "B, C",
       "roles": {
         "A": "boundary operator",
         "G": "pairing matrix",
-        "B": "companion operator"
+        "B": "companion operator",
+        "C": "preconditioned operator"
       },
       "constraints": "Match the trace spaces. G must give a stable pairing. B balances operator order. Match intermediate spaces.",
       "use": "Use a complementary boundary operator to improve conditioning in electromagnetic scattering.",
       "check": "Check the trace-space pairing. Fast multipole evaluation can accelerate the dense products in this construction.",
       "objective": "Construct a companion operator and factor the pairing. Apply a pairing solve and a boundary product.",
-      "loss": "Outer residual ‖b − Ax‖₂",
+      "loss": "No fitting loss",
       "assumptions": "This variant does not require the system to be symmetric.",
       "symbols": "For the outer system Ax = b, monitor ‖b − Ax‖₂. Here x is the current solution and b is the right-hand side. Recompute the residual in the original coordinates.",
       "keywords": "preconditioner preconditioning Krylov Physics-based methods",

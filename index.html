@@ -12,10 +12,10 @@
 <link rel="alternate" type="application/json" title="Technique catalog" href="methods.json">
 <link rel="alternate" type="text/plain" title="Agent guide" href="llms.txt">
 <link rel="preload" href="fonts/DMSans_700Bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css?v=1.8.1">
+<link rel="stylesheet" href="style.css?v=2.0">
 <script src="rank.js" defer></script>
-<script src="guide.js?v=1.8" defer></script>
-<script src="app.js?v=1.8" defer></script>
+<script src="guide.js?v=2.0" defer></script>
+<script src="app.js?v=2.0" defer></script>
 </head>
 <body>
 <a href="#catalog" class="skip">Skip to techniques</a>
@@ -51,7 +51,12 @@
 </div>
 </div></section>
 <section id="catalog" class="wrap catalog">
+<div class="catalogIntro">
 <p class="invitation">Here is a long and rich list of how we have been doing Matrix Factorization. <strong>Pick the one that fits your needs.</strong></p>
+<div class="mapEntry" role="group" aria-label="Jun Lu’s taxonomy of classical matrix decompositions">
+<a href="#maps" aria-label="Jun Lu’s world map of matrix decompositions"><img src="images/jun-lu-figure1.png" width="674" height="794" alt=""><span><b>Jun Lu’s world maps</b><small>By decomposition ↗</small></span></a>
+<a href="#maps/conditions" aria-label="Jun Lu’s world map by matrix structure"><img src="images/jun-lu-figure2.png" width="689" height="741" alt=""><span><b>Matrix structure</b><small>By condition ↗</small></span></a>
+</div></div>
 <div class="row heading"><h2>Technique explorer <span id="num" aria-live="polite"></span></h2>
 <div class="notation" id="notation"><span>Notation</span><div role="group" aria-label="Notation"><button data-notation="standard" aria-pressed="true">Standard</button><button data-notation="dx" aria-pressed="false">A = DX</button></div></div>
 <div class="viewtools"><a class="btn guideBtn" href="#guide">Help me choose</a><button id="filtersBtn" class="btn" aria-expanded="false" aria-controls="filters"><i data-icon="sliders"></i> Filters <span id="applied" hidden></span></button>
@@ -60,6 +65,7 @@
 <p id="notationNote" hidden>In <b>A = DX</b>, D contains dictionary atoms and X their coefficients. Equality denotes the model. The loss measures fit. Additive, sensing and operator models keep their own forms.</p>
 <div class="topicRow" role="group" aria-label="Featured topics">
 <button class="chip" data-sensing>Compressed sensing</button>
+<button class="chip" data-kernel>Kernel factorization</button>
 <button class="chip" data-pc>Preconditioners</button>
 <button class="chip" data-multipole>Fast Multipole Methods</button>
 <button class="chip" data-functions>Matrices of functions</button>

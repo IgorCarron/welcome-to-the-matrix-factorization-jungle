@@ -85,7 +85,8 @@ for(const query of ['FMM','Fast Multipole Methods']){
   assert.ok(out.results.some(m=>m.id==='ifmm'));
 }
 const category=await tools.search_methods.execute({query:'Preconditioners & Fast Multipole Methods'});
-assert.equal(category.total,10);
+assert.equal(category.total,15);
+assert.equal(category.results.filter(m=>m.multipole).length,8);
 for(const notation of ['standard','dx']){
   const [pca,fmm]= (await tools.get_methods.execute({ids:['pca','fmm'],notation})).methods;
   assert.equal(pca.roles.r,'number of components to keep');
@@ -172,7 +173,8 @@ for(const notation of ['standard','dx']){
   const [m]=await queryCatalog('theta',{notation});
   assert.equal(m.id,'directional-multipole');
   assert.deepEqual(m.indices,{i:'target box',j:'source box',θ:'cone index for j → i'});
-  assert.equal(m.unknown,'u');
+  assert.equal(m.unknown,notation==='dx'?'D, X, uᵢⱼ':'Uᵢ,θ, Kᵢⱼ,θ, Vⱼ,θ, uᵢⱼ');
+  assert.equal(m.roles.uᵢⱼ,'field from j at i');
   assert.match(m.symbols,/θ indexes the cone/);
 }
 console.log('Verified directional multipole indices in both notations.');
@@ -300,3 +302,73 @@ for(const notation of ['standard','dx']){
   }
 }
 console.log('Verified the invitation, technique tree, nested implementation links and software search.');
+
+// Require explicit equations for every quantity to compute in both APIs.
+// Remove complete mathematical operators before matching symbols such as L, S and i.
+function equationRoles(v) {
+  const unknown=v.unknown.split(', '),known=v.known.split(', ');
+  const all=[...known,...unknown];
+  const msg=v.id+' '+v.notation;
+  assert.equal(new Set(all).size,all.length,msg+' conflicting roles');
+  assert.deepEqual(Object.keys(v.roles).sort(),[...known,...unknown].sort(),msg+' roles');
+  for(const name of all)assert.ok(v.roles[name]?.trim(),msg+' missing role '+name);
+  for(const key of ['derived','computed'])assert.ok(!(key in v),msg+' extra category '+key);
+  const strip=x=>x.replace(/softmax_rows|k-means|blockdiag|diag|tril|rows|V-cycle|tr\(|or |Weighted |KL| on data/g,' ');
+  const eq=strip(v.formula);
+  for(const name of unknown)assert.ok(eq.includes(name),msg+' missing '+name+' from '+eq);
+  const loss=/^(Exact\b|No fitting loss|Task loss|ICA contrast)/.test(v.loss)?'':strip(v.loss);
+  let remainder=eq+' '+loss;
+  for(const symbol of all.sort((a,b)=>b.length-a.length))remainder=remainder.replaceAll(symbol,' ');
+  // Indexed tensor coordinates, conjugated zero, and identity/imaginary unit.
+  remainder=remainder.replace(/i₁,…,i_d|iⱼ|a̅ⱼ|I|‖²?F/g,'');
+  for(const index of Object.keys(v.indices||{}))remainder=remainder.replaceAll(index,'');
+  if(v.id==='shifted-laplacian')remainder=remainder.replaceAll('i','');
+  assert.doesNotMatch(remainder,/[A-Za-zΑ-Ωα-ω𝒜ℒÂΦ]/u,msg+' unexplained symbol in '+remainder);
+  assert.ok(!v.loss.startsWith('Outer residual'),msg);
+}
+for (const notation of ['standard','dx']){
+  const rows=await queryCatalog('all methods',{notation});
+  for(const v of rows){
+    equationRoles(v);
+    const [full]=(await tools.get_methods.execute({ids:[v.id],notation})).methods;
+    equationRoles(full);
+    for(const key of ['known','unknown','calculation','roles','formula','loss','indices','constraints'])assert.deepEqual(v[key],full[key],v.id+' '+key);
+  }
+  for(const text of ['kernel','Kernel factorizations','Kernel factorisation','Gram matrix','Nyström','kernel matrix factorization','kernel PCA']){
+    const [k]=await queryCatalog(text,{notation});
+    assert.equal(k.id,'kernel',text);
+    assert.equal(k.short,'Kernel factorization');
+    assert.equal(k.unknown,notation==='dx'?'D, X':'Φ');
+    assert.equal(k.algorithms.length,4);
+  }
+  const mp=await queryCatalog('Fast Multipole Method',{notation});
+  assert.equal(mp.length,8);
+  assert.deepEqual(Array.from(mp.slice(0,5),m=>m.multipole.group),Array(5).fill('Forward products'));
+  assert.ok(mp.slice(0,5).every(m=>m.formula.split('\n').length===2));
+  assert.equal(mp[0].known,'A, q, ε');
+  assert.equal(mp[0].unknown,notation==='dx'?'S, D, X, u':'S, U, K, V, u');
+  const product=notation==='dx'?'DX':'UKVᵀ';
+  assert.equal(mp[0].formula,'A ≈ S + '+product+'\nu = (S + '+product+')q');
+  for(const row of mp.slice(0,5))assert.match(row.unknown,/, u(ᵢⱼ)?$/);
+  for(const v of rows)assert.ok(!('computed' in v||'derived' in v),v.id);
+  for(const k of ['h2','hss','h-matrix'])assert.ok(rows.find(m=>m.id===k).known.includes('Aᵢⱼ'));
+  assert.ok(rows.find(m=>m.id==='schur-pc').known.startsWith('A, '));
+  assert.ok((await queryCatalog('Jun Lu',{notation})).some(m=>m.id==='ldu'));
+}
+const mapTest={};
+runInNewContext(app.slice(app.indexOf('const luMaps='),app.indexOf('function showMaps('))+'this.list=luMaps;',mapTest);
+for(const [i,map] of mapTest.list.entries()){
+  assert.ok(home.includes('images/jun-lu-figure'+(i+1)+'.png'));
+  for(const [id,x,y,w,h] of map.regions){
+    assert.ok(ids.has(id)&&x>=0&&y>=0&&w>0&&h>0&&x+w<=map.width&&y+h<=map.height,id);
+  }
+}
+const addMatrices=(A,B)=>A.map((row,i)=>row.map((v,j)=>v+B[i][j]));
+const near=[[2,0],[0,3]],U=[[1,4],[0,2]],K=[[1],[2]],Vt=[[2,1]],q=[[2],[-1]];
+const expanded=addMatrices(times(near,q),times(U,times(K,times(Vt,q))));
+const grouped=times(addMatrices(near,times(times(U,K),Vt)),q);
+assert.deepEqual(expanded,grouped);
+assert.deepEqual(grouped,[[31],[9]]);
+console.log('Verified '+(methods.length*2)+' equation and role sets, both agent paths, multipole products and both map link sets.');
+
+assert.doesNotMatch(app,/class="derived"|>Computed<|hasDerived/);

@@ -12,7 +12,13 @@ The [matrix factorization view](./?scope=matrix#catalog) names the target of eac
 
 [Diffusion synthetic acceleration](./?q=dsa#dsa) illustrates the distinction between an additive correction and the [exact block LDU factorization](./#schur-pc) of the coupled system.
 
-The notation control switches between standard symbols and the original A = DX convention. Try `?notation=dx#compare=svd,nmf,dictionary-learning`. The table and cards show the form, loss or error, known inputs, unknowns and constraints. Open a row for symbol definitions, computed quantities, recovery assumptions and the solver objective. The JSON uses standard fields with optional `dx` overrides. Both WebMCP tools accept `notation` set to `standard` or `dx`. The catalog and JSON put imposed constraints first. NMF, dictionary learning, sparse PCA and pLSI lead the list. An inverse problem can have a sparsity or rank constraint even when its sensing operator is already known. An intrinsic property such as the orthogonality of Q in QR does not change priority. Choose [Common techniques first](./?sort=common#catalog) to restore the familiarity ranking.
+[Jun Lu’s first map](./#maps) links related decompositions. [The second](./#maps/conditions) starts with the structure of the matrix. Both reproduce Jun Lu’s figures from [Matrix Decomposition and Applications](https://arxiv.org/abs/2201.00145). The links over the figures lead to catalog entries.
+
+[Kernel factorization](./#kernel) seeks a feature matrix Φ for a positive semidefinite kernel K. [Compare algorithms](./#implementation/kernel) for spectral features, Nyström sampling, pivoted Cholesky and random Fourier features. The last approach needs the sample coordinates and a compatible kernel.
+
+Each line of `formula` represents an equation. `known` lists the inputs provided at the start, including budgets and tolerances. `unknown` lists every quantity to compute. This includes intermediate factors, residuals and final results. Use `roles` for their definitions. In the [Fast Multipole Method](./#fmm), the inputs are the kernel and geometry A, source charges q and tolerance ε. Construct the near-field matrix S and the far-field factors U, K and V. Apply them to q to obtain the potential estimate u.
+
+The notation control switches between standard symbols and the original A = DX convention. Try `?notation=dx#compare=svd,nmf,dictionary-learning`. The table and cards show the form, loss or error, known inputs, unknowns and constraints. Open a row for symbol definitions, calculation steps, recovery assumptions and the solver objective. The JSON uses standard fields with optional `dx` overrides. Both WebMCP tools accept `notation` set to `standard` or `dx`. The catalog and JSON put imposed constraints first. NMF, dictionary learning, sparse PCA and pLSI lead the list. An inverse problem can have a sparsity or rank constraint even when its sensing operator is already known. An intrinsic property such as the orthogonality of Q in QR does not change priority. Choose [Common techniques first](./?sort=common#catalog) to restore the familiarity ranking.
 
 ## Techniques, algorithms and implementations
 
@@ -61,7 +67,7 @@ Know of a decomposition or factorization technique or an implementation or a pha
 
 ### Topics Covered
 
-- **[Preconditioners & Fast Multipole Methods](./#fast-solvers)** — FMM, inverse FMM, ILU, incomplete Cholesky, block Jacobi, SPAI, H-matrices, H², HSS and butterfly factorization
+- **[Preconditioners & Fast Multipole Methods](./#fast-solvers)** — five forward multipole methods, the inverse fast multipole method, a hierarchical H² inverse, ILU, incomplete Cholesky, block Jacobi, SPAI, H-matrices, H², HSS and butterfly factorization
 
 - **Robust PCA & Stable PCA** - Separating low-rank from sparse components
 - **Matrix Completion** - Netflix problem and nuclear norm minimization

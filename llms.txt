@@ -8,7 +8,7 @@ Igor Carron started this guide in 2011 to compare the constraints imposed on unk
 
 ## Catalog
 
-- [Methods](./methods.json) — Version 1.8, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 2.0, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
@@ -43,7 +43,7 @@ For each algorithm in algorithms, inspect blas_levels (integers), kernels, lapac
 ## Recommendation protocol
 
 1. Establish observations, target, missingness, structure and noise. Filter by task and constraints. Distinguish loss, approximation and exact identity.
-2. Return id, scope, form_kind, factor_target, formula, loss, known, unknown, roles, constraints, computed (if present), symbols, assumptions, objective, check and reference. Include at least one failure condition. A null implementation indicates no separate primary software link.
+2. Return id, scope, form_kind, factor_target, formula, loss, known, unknown, roles, constraints, calculation (if present), symbols, assumptions, objective, check and reference. Include at least one failure condition. A null implementation indicates no separate primary software link.
 3. Use phase_transition.scope and evidence together. A null value means no scoped result recorded in this catalog. Never infer a universal threshold. Example code assumes the inputs named in the entry.
 4. For a matrix symbol on the half-line, retrieve wiener-hopf (also Hopf–Wiener). Preserve factor order and analytic domains. See worked_example. For positive spectral densities also consider spectral-factorization.
 5. For compressed sensing retrieve compressed-sensing for one sparse vector, mmv for a row-sparse matrix and mcs for a low-rank matrix. Each record supplies its known data, unknown variables, explicit constraints and separate recovery assumptions.
@@ -52,7 +52,7 @@ For each algorithm in algorithms, inspect blas_levels (integers), kernels, lapac
 
 ## Notation
 
-Standard records use each method’s usual symbols. For the original comparison convention merge the optional dx object over the base record. Use ./?notation=dx#catalog or ./?notation=dx#compare=svd,nmf,dictionary-learning for the same view in a browser. Both WebMCP tools accept notation set to standard or dx. The unknown field lists variables. Use indices when present to identify the labels on individual blocks or factors. Use roles to explain each input and output inline, including the requested number r of components in PCA. Resolve figures[].src relative to this guide. See constraints for their restrictions, computed for dependent outputs and symbols for definitions. The form names the model. A fitted product need not reproduce the observations exactly. Loss may be a diagnostic residual. Use objective for the actual optimization problem.
+Standard records use each method’s usual symbols. For the original comparison convention merge the optional dx object over the base record. Use ./?notation=dx#catalog or ./?notation=dx#compare=svd,nmf,dictionary-learning for the same view in a browser. Both WebMCP tools accept notation set to standard or dx. Split the formula on newlines for the equations. Every unknown is present in those equations. Split known and unknown on comma followed by space, keeping internal index commas intact. Every quantity belongs to one of two lists. Known contains the supplied inputs. Unknown contains all quantities to compute, including intermediate factors and final results. For fmm, known is A, q, ε and unknown is S, U, K, V, u. In dx notation the unknowns are S, D, X, u. Use indices when present to identify the labels on individual blocks or factors. Use roles to explain each input and output inline, including the requested number r of components in PCA. Resolve figures[].src relative to this guide. See constraints for their restrictions, calculation for computation steps and symbols for definitions. The form names the model. A fitted product need not reproduce the observations exactly. Loss may be a diagnostic residual. Use objective for the actual optimization problem.
 
 ## Matrices of functions
 
@@ -70,4 +70,8 @@ Use citation with reference, software with implementation, and phase_citation wi
 
 ## Fast Multipole Methods and the original combined section
 
-Use ./#multipole or query "fast multipole methods" for the illustrated topic. Sort the multipole object by order and use group to separate five forward products, the H² matrix structure and two approximate solves. The forward IDs are fmm, kernel-independent-multipole, black-box-multipole, directional-multipole and periodic-multipole. For the original combined selection use ./#fast-solvers or filter by resource_group equal to fast-solvers. The method IDs are fmm, ifmm, ilu, icc, block-jacobi, spai, h-matrix, h2, hss and butterfly. Use fmm to evaluate a kernel and ifmm for an approximate solve. See ./archive.html#fast-solvers for the original figures and references.
+Use ./#multipole or query "fast multipole methods" for the illustrated topic. Sort the multipole object by order and use group to separate five forward products, the H² matrix structure and two approximate solves. The forward IDs are fmm, kernel-independent-multipole, black-box-multipole, directional-multipole and periodic-multipole. For the combined selection use ./#fast-solvers, taking the union of methods with a multipole field and methods whose resource_group equals fast-solvers. The original resource group contains fmm, ifmm, ilu, icc, block-jacobi, spai, h-matrix, h2, hss and butterfly. Use fmm to evaluate a kernel and ifmm for an approximate solve. See ./archive.html#fast-solvers for the original figures and references.
+
+## Kernel factorization and classical maps
+
+Use ./#kernel for the Gram matrix technique and ./#implementation/kernel for algorithm profiles. Nyström is one of its algorithms. See ./#maps and ./#maps/conditions for Jun Lu’s Figures 1 and 2, respectively. Attribution and source links are in credits.json. Follow the links into individual techniques for the full input, factor and constraint definitions.

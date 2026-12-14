@@ -8,7 +8,7 @@
   ],
   "properties": {
     "version": {
-      "const": "1.8"
+      "const": "2.0"
     },
     "methods": {
       "type": "array",
@@ -67,7 +67,8 @@
           },
           "formula": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "One equation per line. Each sought or constructed variable appears explicitly."
           },
           "use": {
             "type": "string",
@@ -75,11 +76,13 @@
           },
           "known": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Inputs supplied at the start, including settings and observations. Separate symbols with a comma and space."
           },
           "unknown": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "All quantities to compute, including intermediate factors and final outputs. Separate symbols with a comma and space."
           },
           "constraints": {
             "type": "string",
@@ -222,9 +225,10 @@
             "type": "string",
             "minLength": 1
           },
-          "computed": {
+          "calculation": {
             "type": "string",
-            "minLength": 1
+            "minLength": 1,
+            "description": "Optional prose describing how to carry out the calculation."
           },
           "dx": {
             "type": "object",
@@ -241,15 +245,18 @@
             "properties": {
               "formula": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "One equation per line. Each sought or constructed variable appears explicitly."
               },
               "known": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "Inputs supplied at the start, including settings and observations. Separate symbols with a comma and space."
               },
               "unknown": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "All quantities to compute, including intermediate factors and final outputs. Separate symbols with a comma and space."
               },
               "loss": {
                 "type": "string",
@@ -263,9 +270,10 @@
                 "type": "string",
                 "minLength": 1
               },
-              "computed": {
+              "calculation": {
                 "type": "string",
-                "minLength": 1
+                "minLength": 1,
+                "description": "Optional prose describing how to carry out the calculation."
               },
               "objective": {
                 "type": "string",
@@ -310,7 +318,7 @@
                   "type": "string",
                   "minLength": 1
                 },
-                "description": "A description for each known input and unknown output symbol."
+                "description": "One definition for every known and unknown symbol. Each symbol belongs to exactly one of the two lists."
               },
               "constraint_lines": {
                 "type": "array",
@@ -346,7 +354,7 @@
               "type": "string",
               "minLength": 1
             },
-            "description": "A description for each known input and unknown output symbol."
+            "description": "One definition for every known and unknown symbol. Each symbol belongs to exactly one of the two lists."
           },
           "figures": {
             "type": "array",
