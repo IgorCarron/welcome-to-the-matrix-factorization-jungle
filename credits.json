@@ -9,7 +9,7 @@
       "category": "Original illustration",
       "displayed": true,
       "page": "index.html",
-      "description": "An AI-generated wildlife scene of a toco toucan and a rainforest waterfall."
+      "description": "Three green grids show lower triangular, sparse permutation and block diagonal matrices beside a toco toucan and a rainforest waterfall. Each grid is 6 × 6. Dark squares mark nonzero entries. The upper left shows a lower triangular matrix. The center shows a sparse permutation matrix with a single 1 in each row and each column. The lower left shows three 2 × 2 blocks along the diagonal."
     },
     {
       "file": "images/fmm-h2matrix.png",
