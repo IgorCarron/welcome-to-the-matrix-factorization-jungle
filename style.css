@@ -57,10 +57,10 @@ h1{font-size:4.5vw;font-size:min(10.3cqi,4.2rem);line-height:1.04;letter-spacing
 .deck a{color:#006c4b;text-decoration:underline;text-decoration-color:#8ec4ab;text-underline-offset:3px}
 .deck a:hover,.byline .originalIntro:hover{color:#004632;text-decoration-color:currentColor}
 .jungleArt{position:relative}
-.jungleArt a{display:block;position:relative}
-.jungleArt img{width:100%;height:auto}
-.creditMark{position:absolute;bottom:0;right:0;font:normal .8rem/1.45 var(--font);color:var(--muted);text-decoration:underline;text-underline-offset:2px;text-decoration-color:#b1c5ba}
-.jungleArt a:hover .creditMark{color:var(--green);text-decoration-color:currentColor}
+.jungleArt .fullArt{display:block;cursor:zoom-in}
+.jungleArt img{display:block;width:100%;height:auto;border-radius:14px}
+.creditMark{position:absolute;bottom:8px;left:9px;padding:3px 8px;border-radius:5px;font:normal .77rem/1.45 var(--font);color:white;background:#091d16b8;text-decoration:underline;text-underline-offset:2px;text-decoration-color:#ffffffaa}
+.creditMark:hover,.creditMark:focus-visible{background:var(--ink);color:white;text-decoration-color:currentColor}
 .search{width:96%;max-width:600px;height:58px;background:white;border:1px solid #c9d8d1;box-shadow:0 4px 11px #1f492f09,0 1px 3px #1427180a;gap:13px;border-radius:12px;padding:0 15px 0 18px;margin-top:30px}
 .search:focus-within{box-shadow:0 0 0 4px #00a66b1c;background:#fff;border-color:#008962}
 .search>svg{width:22px;height:22px;color:#425650}
@@ -215,7 +215,7 @@ td .resourceLinks{margin:0}
   .heroInner .byline{order:1}
   .heroInner h1{order:2}
   .jungleArt{order:3;margin:0 auto 15px;width:min(94%,365px)}
-  .creditMark{bottom:-5px}
+  .creditMark{bottom:6px;left:6px}
   .deck{order:4}
   .intro .search{order:5}
   .slider{gap:10px}
@@ -668,7 +668,7 @@ html{scrollbar-gutter:stable}
 
 /* The worked example uses the same NMF branches as the catalog. */
 .jungleVisual{min-width:0}
-.jungleArt{max-width:510px;width:89%;margin:auto}
+.jungleArt{max-width:548px;width:100%;margin:auto}
 #jungleTree{--stem:#79a492;--branch:clamp(14px,1.9vw,30px);--arm:clamp(13px,1.45vw,24px);--root:23%;margin:16px auto 0;max-width:580px;font-size:.94rem;line-height:1.28}
 #jungleTree ul,.algorithmForest,.childLinks ul{list-style:none;padding:0;margin:0}
 .treeLabels,.treeExample,.twig{display:grid;align-items:center}
@@ -752,7 +752,7 @@ html{scrollbar-gutter:stable}
 }
 @media(max-width:740px){
  .jungleVisual{display:contents}
- .heroInner .jungleArt{max-width:330px;width:92%;margin-bottom:15px}
+ .heroInner .jungleArt{max-width:465px;width:100%;margin-bottom:15px}
  .heroInner #jungleTree{order:5;width:100%;margin-top:16px}
  .intro .search{order:6}
  #jungleTree{--branch:17px;--arm:10px;--root:24%;font-size:.9rem}
