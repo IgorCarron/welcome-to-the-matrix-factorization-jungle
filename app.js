@@ -28,6 +28,7 @@ const scopes={
 const pcQuery=q=>['precondition','preconditioner','preconditioners','preconditioning','preconditionners','preconditionner'].includes(q);
 const fnQuery=q=>['matrix functions','matrices of functions','matrix of functions','matrix valued functions','matrix valued function','function matrices','matrix function factorizations'].includes(q);
 const mpQuery=q=>['fmm','multipole','fast multipole','fast multipole method','fast multipole methods'].includes(q);
+const originalQuery=q=>['original table','original list','original quick reference'].includes(q);
 const constraintTags=pool=>[...new Set(pool.flatMap(m=>m.imposed_constraints))].sort();
 const kernelText=m=>[...m.imposed_constraints,...m.algorithms.flatMap(a=>[a.name,...a.implementations.map(c=>c.name),...a.kernels,...a.lapack,...a.blas_levels.map(l=>'BLAS '+l+' BLAS level '+l)])].join(' ');
 const hasLevel=(a,level)=>level==='other'?!a.blas_levels.length:a.blas_levels.includes(Number(level));
@@ -58,24 +59,35 @@ const searchParams=new URLSearchParams(location.search);
 search.value=searchParams.get('q')||'';
 let scopeChoice=Object.hasOwn(scopes,searchParams.get('scope'))?searchParams.get('scope'):'';
 function chooseScope(all){
-  const showAll=search.value.trim()||family||$('#goal').value||$('#task').value||$('#phase').checked||$('#examples').checked;
-  const first=all[0]?.scope;
-  const singleGroup=first&&all.every(m=>m.scope===first);
-  const scope=scopeChoice||(singleGroup?first:showAll?'all':'matrix');
+  const scope=scopeChoice||'all';
   const counts={all:all.length,matrix:0,tensor:0,related:0};
   for(const m of all)counts[m.scope]++;
   for(const b of $$('[data-scope]')){
     const name=b.dataset.scope;
     b.setAttribute('aria-pressed',String(name===scope));
     b.querySelector('span').textContent=counts[name];
-    b.disabled=counts[name]===0&&name!=='all';
+    b.disabled=counts[name]===0&&name!=='all'&&name!==scope;
   }
-  const firstGroup=!$('#sort').value&&scope!=='related'&&!search.value.trim()&&!$('#constraint').value;
-  $('#scopeHint').textContent=firstGroup?'Imposed constraints include nonnegativity, sparsity, rank limits and binary factors. Defining identities such as QR orthogonality do not affect the order.':scopes[scope];
-  return scope==='all'?all:all.filter(m=>m.scope===scope);
+  const visible=scope==='all'?all:all.filter(m=>m.scope===scope);
+  const original=originalQuery(plain(search.value));
+  const shortcut=$('[data-original]');
+  shortcut.setAttribute('aria-pressed',String(original));
+  shortcut.textContent=original?'Back to all techniques':'Show original table';
+  let hint=scopes[scope];
+  const ordered=!$('#sort').value&&!search.value.trim()&&!$('#constraint').value;
+  if(scope==='all'&&ordered&&visible.length===records.length){
+    const fromOriginal=visible.filter(m=>m.original_order&&m.imposed_constraints.length).length;
+    hint='The '+fromOriginal+' constrained techniques from the original table come first, together with single-vector compressed sensing.';
+  }else if(original){
+    hint='Igor Carron’s original quick reference includes matrix products, recovery problems, learned models, tensors and additive decompositions.';
+  }else if(scope==='all'&&$('#constraint').value==='imposed'){
+    hint='These techniques impose structure on the unknowns or their representation. The form column identifies each model.';
+  }
+  $('#scopeHint').textContent=hint;
+  return visible;
 }
 let pendingControl=null;
-let records=[],notation=searchParams.get('notation')==='dx'?'dx':'standard';
+let catalogVersion='',records=[],notation=searchParams.get('notation')==='dx'?'dx':'standard';
 function setNotation(mode){
   notation=mode;
   methods=records.map(m=>inNotation(m,mode));
@@ -170,10 +182,7 @@ function pcOptions(members,key){
 }
 function setupFilters(){
   for(const name of constraintTags(records))$('#constraint').add(new Option(name,name));
-  $('#computeTools').onchange=e=>{
-    if(e.target.id!=='sort'&&scopeChoice==='related')scopeChoice='';
-    render();
-  };
+  $('#computeTools').onchange=render;
   for(const name of goals)$('#goal').add(new Option(name,name));
   $('#pcFilters').innerHTML=pcKeys.map(k=>'<label>'+pcLabels[k]+'<select id="pc-'+k+'"><option value="">Any</option></select></label>').join('');
   for(const k of pcKeys){
@@ -211,6 +220,7 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
     if(level)return m.algorithms.some(a=>hasLevel(a,level));
     if(q==='blas')return m.algorithms.some(a=>a.blas_levels.length);
     if(q==='lapack')return m.algorithms.some(a=>a.lapack.length);
+    if(originalQuery(q))return !!m.original_order;
     if(requestedScope)return requestedScope==='all'||requestedScope===m.scope;
     if(intent)return m.goals.includes(intent);
     if(topic)return m.resource_group==='fast-solvers';
@@ -227,6 +237,7 @@ function findMethods({value='',group='',task='',goal='',scope='all',pc={},phase=
   const priority=(a,b)=>Number(!!b.imposed_constraints.length)-Number(!!a.imposed_constraints.length);
   if(sort==='common')matches.sort((a,b)=>a.common_order-b.common_order);
   else if(sort)matches.sort((a,b)=>(sort==='family'?a.family.localeCompare(b.family):0)||a.short.localeCompare(b.short));
+  else if(originalQuery(q))matches.sort(priority);
   else if(mpQuery(q))matches.sort((a,b)=>a.multipole.order-b.multipole.order);
   else if(fnQuery(q))matches.sort((a,b)=>a.function_order-b.function_order);
   else if(pre&&(!q||pcQuery(q)))matches.sort((a,b)=>priority(a,b)||a.preconditioner.order-b.preconditioner.order);
@@ -320,6 +331,12 @@ document.addEventListener('click',e=>{
   }
   if('notation' in d)changeNotation(d.notation);
   if('scope' in d){scopeChoice=d.scope;render()}
+  if('original' in d){
+    const active=originalQuery(plain(search.value));
+    reset();
+    if(!active){search.value='Original table';render()}
+    $('#catalog').scrollIntoView();
+  }
   if('family' in d){
     scopeChoice='';
     if(!d.family){family='';render();return}
@@ -346,8 +363,8 @@ document.addEventListener('click',e=>{
   if('copy' in d)copyValue(d.copy,b);
 });
 async function start(){
-  const res=await Promise.all(['methods','resources'].map(async name=>(await fetch(name+'.json')).json()));
-  records=res[0].methods;resources=res[1];setNotation(notation);
+  const res=await Promise.all(['methods','resources'].map(async name=>(await fetch(name+'.json',{cache:'no-cache'})).json()));
+  catalogVersion=res[0].version;records=res[0].methods;resources=res[1];setNotation(notation);
   for(let m of records){
     let extras=(resources[m.resource_group]?.items||[]).map(r=>r.name+' '+r.languages.join(' ')).join(' ');
     indexes[m.id]=plain([kernelText(m),m.form_kind,m.factor_target,m.goals.join(' '),m.multipole?.choice,m.preconditioner?.group,m.preconditioner?.system,m.preconditioner?.access,m.id,m.short,m.name,m.formula,m.use,m.family,m.known,m.unknown,m.task,m.keywords,m.constraints,m.loss,m.symbols,m.computed,...Object.values(m.roles),...Object.values(m.dx?.roles||{}),m.dx?.formula,m.dx?.constraints,m.dx?.symbols,m.dx?.loss,m.assumptions,m.example?.language,extras].join(' '));
@@ -518,7 +535,7 @@ function showBlas(){
     ['3','Matrix–matrix operations','GEMM multiplies matrices. TRSM solves triangular systems with several right-hand sides.','DGETRF groups columns into panels and updates a block at a time.']
   ];
   modal('BLAS &amp; LAPACK','Implementation guide',
-    '<p class="lead">The catalog describes techniques. An algorithm specifies how to compute the factors. An implementation is the code that runs the algorithm. The Basic Linear Algebra Subprograms (BLAS) group numerical operations into three levels. The Linear Algebra Package (LAPACK) combines these operations into routines for factorizations and solves. One factorization can use several BLAS levels.</p>'+
+    '<p class="lead">The catalog describes techniques. An algorithm specifies how to compute the factors or recover the unknowns. An implementation is the code that runs the algorithm. The Basic Linear Algebra Subprograms (BLAS) group numerical operations into three levels. The Linear Algebra Package (LAPACK) combines these operations into routines for factorizations and solves. One factorization can use several BLAS levels.</p>'+
     '<section class="block"><h3>One LU factorization, three ways to update it</h3><p>For a dense square matrix of order n, each version takes about 2n³/3 floating-point operations. Blocking lets the processor reuse more data before fetching it again.</p>'+
     rows.map(([l,name,operation,example])=>'<div class="levelExample"><span class="levelLabel">BLAS '+l+'</span><div><b>'+name+'</b><p>'+operation+'</p><p>'+example+'</p></div></div>').join('')+
     '<div class="resourceLinks"><a class="out" href="#implementation/lu">Compare LU variants including CALU →</a><a class="out" href="#implementation/qr">Explore tall-skinny QR →</a></div></section>'+
@@ -667,8 +684,8 @@ function showAgents(){
   const path=location.hostname.endsWith('chatgpt.site')?'https://raw.githubusercontent.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/codex/matrix-jungle-explorer/methods.json':new URL('methods.json',location.href).href;
   modal('For agents','Machine-readable reference',
   '<p class="lead">Read the same records used by the explorer. Use <code>scope</code> to separate matrix products, tensor products and related methods. For matrix factorizations, request <code>scope</code> set to <code>matrix</code> and check <code>factor_target</code>. The roles object explains each input and output symbol. The optional <code>indices</code> object identifies labels on blocks and factors. Each record has a stable ID. For the A = DX view, overlay the optional <code>dx</code> fields on the standard record. For preconditioners, filter <code>goals</code> by Precondition and inspect <code>preconditioner</code> for system, access and cost. Both browser tools accept <code>notation</code> set to <code>standard</code> or <code>dx</code>.</p>'+
-  '<p class="lead">Each factorization record describes a technique. Follow <code>algorithms[]</code> and then <code>implementations[]</code> for its software and examples. A package can appear under several algorithms. Read <code>imposed_constraints</code> for the priority group and <code>algorithms</code> for costs, kernels and sources. Try <code>search_methods</code> with <code>{"query":"all methods","constraint":"Sparsity","blas":"3"}</code>. Use <code>common_order</code> for the familiarity ranking.</p>'+
-  '<div class="datafiles">'+[['methods.json',methods.length+' catalog records · v1.7'],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['credits.json','Image provenance and source links'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
+  '<p class="lead">Each factorization record describes a technique. Follow <code>algorithms[]</code> and then <code>implementations[]</code> for its software and examples. A package can appear under several algorithms. Use <code>original_order</code> to recover the original table sequence. Read <code>imposed_constraints</code> for the priority group and <code>algorithms</code> for costs, kernels and sources. Try <code>search_methods</code> with <code>{"query":"all methods","constraint":"Sparsity","blas":"3"}</code>. Use <code>common_order</code> for the familiarity ranking.</p>'+
+  '<div class="datafiles">'+[['methods.json',methods.length+' catalog records · v'+esc(catalogVersion)],['schema.json','JSON Schema · 2020-12'],['guide.json','Engineering decisions and candidate IDs'],['resources.json','Reading list and implementations by group'],['credits.json','Image provenance and source links'],['llms.txt','Retrieval guide for agents']].map(([file,desc])=>'<a href="'+file+'"><b>'+file+'</b><span>'+desc+'</span></a>').join('')+'</div>'+
   '<section class="block"><div class="row"><h3>Retrieve Wiener–Hopf</h3>'+copyBtn('query','Copy')+'</div><pre id="query">'+esc("curl -fsSL '"+path+"' | jq '.methods[] | select(.id == \"wiener-hopf\")'")+'</pre><p>For more papers and software, use the method’s <code>resource_group</code> as a key in <code>resources.json</code>. A null phase transition means this guide has no scoped entry for that method.</p></section>'+
   '<section class="block"><h3>Browser tools</h3><p>Browsers with WebMCP can call <code>search_methods</code> and <code>get_methods</code> while this page is open. Both are read-only. Use the JSON files for an independent client.</p></section>'+
   '<section class="block"><h3>Deep links</h3><p>Append a method ID to the page URL as a fragment, as in <a class="out" href="#wiener-hopf">#wiener-hopf</a>. A comparison also has a shareable URL.</p></section>');

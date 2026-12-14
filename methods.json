@@ -1,5 +1,5 @@
 {
-  "version": "1.7",
+  "version": "1.8",
   "methods": [
     {
       "id": "nmf",
@@ -210,7 +210,8 @@
             }
           ]
         }
-      ]
+      ],
+      "original_order": 3
     },
     {
       "id": "dictionary-learning",
@@ -319,7 +320,8 @@
             }
           ]
         }
-      ]
+      ],
+      "original_order": 4
     },
     {
       "id": "sparse-pca",
@@ -425,7 +427,2086 @@
             }
           ]
         }
+      ],
+      "original_order": 5
+    },
+    {
+      "id": "plsi",
+      "short": "pLSI",
+      "name": "Probabilistic Latent Semantic Indexing",
+      "family": "Learning",
+      "formula": "P ≈ WH",
+      "use": "Describe document counts as mixtures of word distributions.",
+      "known": "P, n, r",
+      "unknown": "W, H",
+      "constraints": "Pᵢⱼ ≥ 0. Each column of P sums to 1. W has r columns. H has r rows. Wᵢⱼ ≥ 0. Hᵢⱼ ≥ 0. Each column of W sums to 1. Each column of H sums to 1. rank(WH) ≤ r.",
+      "objective": "Maximize multinomial log likelihood, often by expectation maximization.",
+      "check": "Monitor held-out likelihood. New documents require an inference step for their topic proportions.",
+      "task": "Source separation",
+      "keywords": "probabilistic latent semantic analysis pLSA topics corpus documents text topic modeling",
+      "reference": "https://doi.org/10.1145/312624.312649",
+      "implementation": null,
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "A document is a mixture of topics. The word distribution conditional on a topic is shared across documents.",
+      "loss": "Weighted KL(P ∥ WH)",
+      "symbols": "Each column of P contains the observed word frequencies for one document. W has r columns with entries Wᵢₖ = P(word i given topic k). H has r rows with entries Hₖⱼ = P(topic k given document j). Weight each document by its token count nⱼ.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, n, r",
+        "unknown": "D, X",
+        "loss": "Weighted KL(A ∥ DX)",
+        "constraints": "Dᵢⱼ ≥ 0. Xᵢⱼ ≥ 0. 1ᵀD = 1ᵀ. 1ᵀX = 1ᵀ. Aᵢⱼ ≥ 0. 1ᵀA = 1ᵀ. rank(DX) ≤ r.",
+        "symbols": "A contains empirical word frequencies per document. D contains P(w∣k) and X contains P(k∣d) for r topics. Weight each document’s KL by its token count nⱼ for the multinomial likelihood. D has r columns and X has r rows.",
+        "objective": "Fit topic probabilities by expectation maximization. For each column minimize KL from the empirical word distribution to its fitted mixture, weighted by document length.",
+        "roles": {
+          "A": "word frequencies",
+          "r": "topic count",
+          "D": "word profiles",
+          "X": "topic mixtures",
+          "n": "document lengths"
+        },
+        "constraint_lines": [
+          "Dᵢⱼ ≥ 0.",
+          "Xᵢⱼ ≥ 0.",
+          "1ᵀD = 1ᵀ.",
+          "1ᵀX = 1ᵀ.",
+          "Aᵢⱼ ≥ 0.",
+          "1ᵀA = 1ᵀ.",
+          "rank(DX) ≤ r."
+        ],
+        "computed": "The estimated word distributions are the columns of DX."
+      },
+      "roles": {
+        "P": "word frequencies",
+        "n": "document lengths",
+        "r": "topic count",
+        "W": "word profiles",
+        "H": "topic mixtures"
+      },
+      "citation": "Thomas Hofmann · Probabilistic Latent Semantic Indexing",
+      "goals": [
+        "Factorize"
+      ],
+      "constraint_lines": [
+        "Pᵢⱼ ≥ 0.",
+        "Each column of P sums to 1.",
+        "W has r columns.",
+        "H has r rows.",
+        "Wᵢⱼ ≥ 0.",
+        "Hᵢⱼ ≥ 0.",
+        "Each column of W sums to 1.",
+        "Each column of H sums to 1.",
+        "rank(WH) ≤ r."
+      ],
+      "scope": "matrix",
+      "form_kind": "Probabilistic factorization",
+      "factor_target": "Word frequencies",
+      "computed": "The estimated distribution in document j is the corresponding column of WH.",
+      "common_order": 71,
+      "imposed_constraints": [
+        "Nonnegativity",
+        "Rank limit",
+        "Simplex"
+      ],
+      "algorithms": [
+        {
+          "name": "Expectation–maximization over observed counts",
+          "blas_levels": [],
+          "kernels": [
+            "Sparse traversal",
+            "Topic probabilities",
+            "Segmented sums"
+          ],
+          "lapack": [],
+          "arithmetic": "O(sr) per iteration for s nonzero word–document counts and r topics.",
+          "storage": "O(s + (m + n)r) for m words and n documents when streaming topic weights.",
+          "parallelism": "Compute weights independently per nonzero, then accumulate word and document counts.",
+          "gpu": "Useful for large sparse batches. Shared words can cause contention.",
+          "communication": "Partition by document. Reduce word–topic totals once per iteration.",
+          "citation": "Thomas Hofmann · Probabilistic Latent Semantic Indexing",
+          "reference": "https://doi.org/10.1145/312624.312649",
+          "id": "expectation-maximization-over-observed-counts",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Pass a nonnegative word-by-document count matrix with no empty documents. The E step visits only positive counts.",
+              "code": "import numpy as np\n\ndef plsi(counts, r, steps=15):\n    if (counts < 0).any() or (counts.sum(0) == 0).any():\n        raise ValueError(\"Check counts and empty documents.\")\n    rng = np.random.default_rng(0)\n    def norm(A):\n        return A / A.sum(0)\n    W = norm(rng.random((len(counts), r)))\n    H = norm(rng.random((r, counts.shape[1])))\n    i, j = np.nonzero(counts)\n    for _ in range(steps):\n        B, C = np.zeros_like(W), np.zeros_like(H)\n        for u, v in zip(i, j):\n            p = W[u] * H[:, v]\n            q = counts[u, v] * p / p.sum()\n            B[u] += q\n            C[:, v] += q\n        W, H = norm(B), norm(C)\n    return W, H\n"
+            }
+          ]
+        }
+      ],
+      "original_order": 2
+    },
+    {
+      "id": "compressed-sensing",
+      "short": "Compressed sensing",
+      "name": "Compressed Sensing (CS)",
+      "family": "Sparse",
+      "formula": "y = Ax + e",
+      "use": "Recover a sparse signal from fewer measurements than unknowns.",
+      "known": "A, y, ε",
+      "unknown": "x",
+      "constraints": "A is m × n. m < n. x has at most k nonzeros. ‖y − Ax‖₂ ≤ ε.",
+      "objective": "Basis pursuit minimizes ‖x‖₁ subject to Ax = y. For noisy data, basis pursuit denoising minimizes ‖x‖₁ subject to ‖Ax − y‖₂ ≤ ε. The sparsity budget describes the signal model. Neither convex program needs k as an input.",
+      "check": "Verify the residual and test support stability against small perturbations. A small residual alone cannot identify x. If x = Ψα is sparse in a known basis Ψ, recover α using AΨ.",
+      "task": "Inverse problems",
+      "keywords": "compressed sensing compressive sensing CS SMV basis pursuit BP BPDN sparse recovery underdetermined measurements l1 ℓ1 sparsity restricted isometry RIP OMP CoSaMP IHT AMP single measurement vector",
+      "reference": "https://arxiv.org/abs/math/0503066",
+      "implementation": "https://spgl1.readthedocs.io/en/latest/api/generated/spgl1.spg_bpdn.html",
+      "resource_group": "compressed-sensing",
+      "phase_transition": {
+        "scope": "For noiseless basis pursuit with random Gaussian sensing matrices, the chance of exact recovery changes sharply with the sampling ratio δ = m/n and normalized sparsity ρ = k/m. These empirical boundaries depend on the signal model and solver.",
+        "evidence": "https://arxiv.org/abs/0906.2530"
+      },
+      "example": {
+        "language": "Python",
+        "code": "import numpy as np\nfrom scipy.optimize import linprog\n\n# Basis pursuit for exact data. Write x = u - v with u, v >= 0.\nA = np.array([[1., 0., 1.], [0., 1., 1.]])\ny = np.array([1., 1.])\nn = A.shape[1]\nfit = linprog(np.ones(2*n), A_eq=np.c_[A, -A],\n              b_eq=y, bounds=(0, None), method=\"highs\")\nif not fit.success:\n    raise RuntimeError(fit.message)\nx = fit.x[:n] - fit.x[n:]\nassert np.allclose(A @ x, y)\nprint(x)  # [0. 0. 1.]"
+      },
+      "assumptions": "The sensing map must distinguish sparse signals. For uniform noiseless identification, no nonzero vector in the nullspace of A may have at most 2k nonzeros. Basis pursuit needs an additional recovery condition such as the ℓ₁ nullspace property.",
+      "loss": "‖Ax − y‖²₂",
+      "symbols": "A is the sensing matrix, y contains m measurements and x has n entries. The noise e = y − Ax has norm at most ε. Set ε = 0 for exact data. k describes the support budget.",
+      "computed": "e = y − Ax",
+      "dx": {
+        "formula": "y = Ax",
+        "known": "A, y, ε",
+        "unknown": "x",
+        "loss": "‖y − Ax‖²₂",
+        "constraints": "A is m × n. m < n. x has at most k nonzeros. ‖y − Ax‖₂ ≤ ε.",
+        "symbols": "A is the known sensing matrix and y the data. The coefficient vector x has length n. Noise is represented by the residual. ε = 0 gives the exact equation. The model bound k limits the number of nonzeros. Basis pursuit can run without this bound.",
+        "roles": {
+          "A": "sensing matrix",
+          "y": "measurements",
+          "ε": "noise bound",
+          "x": "signal"
+        },
+        "constraint_lines": [
+          "A is m × n.",
+          "m < n.",
+          "x has at most k nonzeros.",
+          "‖y − Ax‖₂ ≤ ε."
+        ]
+      },
+      "roles": {
+        "A": "sensing matrix",
+        "y": "measurements",
+        "ε": "noise bound",
+        "x": "signal"
+      },
+      "citation": "Emmanuel Candes, Justin Romberg, Terence Tao · Stable Signal Recovery from Incomplete and Inaccurate Measurements",
+      "phase_citation": "David L. Donoho, Jared Tanner · Observed Universality of Phase Transitions in High-Dimensional Geometry, with Implications for Modern Data Analysis and Signal Processing",
+      "goals": [
+        "Invert"
+      ],
+      "software": "SPGL1",
+      "constraint_lines": [
+        "A is m × n.",
+        "m < n.",
+        "x has at most k nonzeros.",
+        "‖y − Ax‖₂ ≤ ε."
+      ],
+      "scope": "related",
+      "form_kind": "Sparse recovery",
+      "factor_target": null,
+      "common_order": 8,
+      "imposed_constraints": [
+        "Sparsity"
+      ],
+      "algorithms": [
+        {
+          "name": "Spectral projected gradient for basis pursuit denoising",
+          "blas_levels": [
+            1,
+            2
+          ],
+          "kernels": [
+            "GEMV",
+            "NRM2",
+            "Projection onto an ℓ₁ ball"
+          ],
+          "lapack": [],
+          "arithmetic": "For dense A, each forward or adjoint product costs O(mn). Projection and line search add work.",
+          "storage": "O(mn) for dense A and O(m + n) for the main vectors.",
+          "parallelism": "Parallelize the rows of each product. The search for the next step uses a residual norm.",
+          "gpu": "Consider a device implementation when both A and its adjoint can stay on the GPU.",
+          "communication": "Compute residuals locally and reduce their squared norms.",
+          "citation": "E. van den Berg and M. P. Friedlander · SPGL1 for sparse least squares",
+          "reference": "https://friedlander.io/spgl1/",
+          "id": "spgl1",
+          "implementations": [
+            {
+              "name": "SPGL1 Python",
+              "detail": "spg_bpdn(A, y, ε) uses the residual tolerance ε. Set ε to zero for exact measurements.",
+              "url": "https://spgl1.readthedocs.io/en/latest/api/generated/spgl1.spg_bpdn.html"
+            },
+            {
+              "name": "SPGL1 MATLAB",
+              "detail": "Use spg_bpdn with a matrix or a forward and adjoint operator.",
+              "url": "https://github.com/mpf/spgl1/blob/master/spg_bpdn.m"
+            }
+          ]
+        }
       ]
+    },
+    {
+      "id": "mmv",
+      "short": "MMV",
+      "name": "Multiple Measurement Vectors",
+      "family": "Sparse",
+      "formula": "Y = AX + E",
+      "use": "Locate sources that share a support across many snapshots.",
+      "known": "A, Y, ε, k",
+      "unknown": "X",
+      "constraints": "X has at most k active rows. ‖Y − AX‖F ≤ ε.",
+      "objective": "Penalize the sum of row norms under a residual bound, or use a joint greedy pursuit.",
+      "check": "Assess selected support under noise. Additional snapshots help most when they bring independent information.",
+      "task": "Inverse problems",
+      "keywords": "joint sparse recovery compressed sensing compressive sensing array processing joint sparsity localization multisnapshot",
+      "reference": "https://arxiv.org/abs/1004.3071",
+      "implementation": null,
+      "resource_group": "mmv",
+      "phase_transition": {
+        "evidence": "https://arxiv.org/abs/1111.5272",
+        "scope": "The joint-sparse Bayesian model relates recovery behavior to the measurement rate, row sparsity and number of snapshots."
+      },
+      "example": null,
+      "assumptions": "The columns share a common support budget. Highly coherent sensing columns can defeat support recovery.",
+      "loss": "‖Y − AX‖²F",
+      "symbols": "A is m × n. The p measurements in Y of size m × p share a sensing map. X is n × p. E = Y − AX is the noise and ε bounds its Frobenius norm.",
+      "computed": "E = Y − AX",
+      "dx": {
+        "formula": "Y = AX",
+        "known": "A, Y, ε, k",
+        "unknown": "X",
+        "loss": "‖Y − AX‖²F",
+        "constraints": "X has at most k active rows. ‖Y − AX‖F ≤ ε.",
+        "symbols": "Unlike source separation, A is known. Y holds p measurement vectors and X holds the p coefficient vectors. The residual absorbs the noise.",
+        "roles": {
+          "A": "sensing matrix",
+          "Y": "measurements",
+          "ε": "noise bound",
+          "X": "coefficients",
+          "k": "active row limit"
+        },
+        "constraint_lines": [
+          "X has at most k active rows.",
+          "‖Y − AX‖F ≤ ε."
+        ]
+      },
+      "roles": {
+        "A": "sensing matrix",
+        "Y": "measurements",
+        "ε": "noise bound",
+        "X": "coefficients",
+        "k": "active row limit"
+      },
+      "citation": "Kiryung Lee, Yoram Bresler, Marius Junge · Subspace Methods for Joint Sparse Recovery",
+      "phase_citation": "Justin Ziniel, Philip Schniter · Efficient High-Dimensional Inference in the Multiple Measurement Vector Problem",
+      "goals": [
+        "Invert"
+      ],
+      "constraint_lines": [
+        "X has at most k active rows.",
+        "‖Y − AX‖F ≤ ε."
+      ],
+      "scope": "related",
+      "form_kind": "Sparse recovery",
+      "factor_target": null,
+      "common_order": 15,
+      "imposed_constraints": [
+        "Sparsity",
+        "Joint row sparsity"
+      ],
+      "algorithms": [
+        {
+          "name": "Spectral projected gradient with a sum of row norms",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "Row norms",
+            "Mixed norm projection"
+          ],
+          "lapack": [],
+          "arithmetic": "For p measurement vectors, one dense multiplication by A or Aᵀ costs O(mnp).",
+          "storage": "Store A and O((m + n)p) entries for the leading arrays.",
+          "parallelism": "Apply A to p columns together. The projection couples those columns through row norms.",
+          "gpu": "Batch dense products and compute row norms on the same device.",
+          "communication": "Splitting columns across workers requires reductions for each row norm.",
+          "citation": "E. van den Berg and M. P. Friedlander · SPGL1 for sparse least squares",
+          "reference": "https://friedlander.io/spgl1/",
+          "id": "spgl1-mmv",
+          "implementations": [
+            {
+              "name": "SPGL1 Python",
+              "detail": "spg_mmv(A, Y, sigma=ε) enforces a Frobenius residual tolerance.",
+              "url": "https://spgl1.readthedocs.io/en/latest/api/generated/spgl1.spg_mmv.html"
+            },
+            {
+              "name": "SPGL1 MATLAB",
+              "detail": "Use spg_mmv for shared support across measurement vectors.",
+              "url": "https://github.com/mpf/spgl1/blob/master/spg_mmv.m"
+            }
+          ]
+        }
+      ],
+      "original_order": 9
+    },
+    {
+      "id": "mcs",
+      "short": "Matrix sensing",
+      "name": "Matrix Compressive Sensing",
+      "family": "Low-rank",
+      "formula": "b = 𝒜(L) + e",
+      "use": "Recover low rank from indirect linear measurements.",
+      "known": "𝒜, b, ε, r",
+      "unknown": "L",
+      "constraints": "𝒜 is linear. rank(L) ≤ r. ‖𝒜(L) − b‖₂ ≤ ε.",
+      "objective": "Minimize nuclear norm subject to a measurement error tolerance or optimize L = UVᵀ.",
+      "check": "Test the forward and adjoint pair with an inner product check. Reserve measurements for validation.",
+      "task": "Inverse problems",
+      "keywords": "compressed sensing compressive sensing recovery low rank inverse problem tomography",
+      "reference": "https://arxiv.org/abs/0706.4138",
+      "implementation": "https://www.cvxpy.org/",
+      "resource_group": "mcs",
+      "phase_transition": {
+        "evidence": "https://arxiv.org/abs/1303.6672",
+        "scope": "For Gaussian measurements, the statistical dimension of the nuclear-norm descent cone predicts a transition in exact convex recovery."
+      },
+      "example": null,
+      "assumptions": "In the noiseless case the nullspace must exclude nonzero differences of admissible solutions.",
+      "loss": "‖𝒜(L) − b‖²₂",
+      "symbols": "The operator 𝒜 measures an m × n matrix L. The vector b contains measurements and ε bounds the norm of the errors e.",
+      "computed": "e = b − 𝒜(L)",
+      "dx": {
+        "formula": "𝒜(L) = b",
+        "known": "𝒜, b, ε, r",
+        "unknown": "L",
+        "loss": "‖𝒜(L) − b‖²₂",
+        "constraints": "𝒜 is linear. rank(L) ≤ r. ‖𝒜(L) − b‖₂ ≤ ε.",
+        "symbols": "The unknown is a matrix measured by a linear map. Noise is included in the residual budget.",
+        "roles": {
+          "𝒜": "sensing map",
+          "b": "measurements",
+          "ε": "noise bound",
+          "r": "rank limit",
+          "L": "signal matrix"
+        },
+        "constraint_lines": [
+          "𝒜 is linear.",
+          "rank(L) ≤ r.",
+          "‖𝒜(L) − b‖₂ ≤ ε."
+        ]
+      },
+      "roles": {
+        "𝒜": "sensing map",
+        "b": "measurements",
+        "ε": "noise bound",
+        "r": "rank limit",
+        "L": "signal matrix"
+      },
+      "citation": "Benjamin Recht, Maryam Fazel, Pablo A. Parrilo · Guaranteed Minimum-Rank Solutions of Linear Matrix Equations via Nuclear Norm Minimization",
+      "phase_citation": "Dennis Amelunxen, Martin Lotz, Michael B. McCoy, Joel A. Tropp · Living on the edge: Phase transitions in convex programs with random data",
+      "goals": [
+        "Invert"
+      ],
+      "software": "CVXPY",
+      "constraint_lines": [
+        "𝒜 is linear.",
+        "rank(L) ≤ r.",
+        "‖𝒜(L) − b‖₂ ≤ ε."
+      ],
+      "scope": "related",
+      "form_kind": "Matrix recovery",
+      "factor_target": null,
+      "common_order": 16,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "name": "Douglas–Rachford splitting for a nuclear norm relaxation",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "Projection onto the positive semidefinite cone",
+            "Symmetric eigensolve",
+            "Linear system solve"
+          ],
+          "lapack": [],
+          "arithmetic": "With a standard semidefinite lift, a dense full eigensolve on the (m + n) × (m + n) block costs O((m + n)³) per projection. The linear solve costs extra.",
+          "storage": "O((m + n)²) entries for the dense cone block plus storage for the linear system.",
+          "parallelism": "The cone projection and linear solve alternate. Parallelism is available inside the eigensolve.",
+          "gpu": "Check which projections and solves your solver build runs on the GPU.",
+          "communication": "The cone block couples all rows and columns. Use the lifted form for moderate sizes.",
+          "citation": "B. O’Donoghue and the SCS contributors · Splitting conic solver algorithm",
+          "reference": "https://www.cvxgrp.org/scs/algorithm/index.html",
+          "id": "scs",
+          "implementations": [
+            {
+              "name": "CVXPY with SCS",
+              "detail": "Python · Minimize normNuc(L) subject to the measurement residual bound ε. This relaxation uses no hard rank cap. Call problem.solve(solver=cp.SCS).",
+              "url": "https://www.cvxpy.org/tutorial/solvers/index.html#choosing-a-solver"
+            }
+          ]
+        }
+      ],
+      "original_order": 19
+    },
+    {
+      "id": "rpca",
+      "short": "Robust PCA",
+      "name": "Robust Principal Component Analysis",
+      "family": "Sparse",
+      "formula": "A = L + S",
+      "use": "Separate a stable background from sparse outliers.",
+      "known": "A, λ",
+      "unknown": "L, S",
+      "constraints": "L is low rank. S is entrywise sparse. L + S = A.",
+      "objective": "Principal component pursuit minimizes ‖L‖* + λ‖S‖₁ subject to exact reconstruction.",
+      "check": "Inspect both the rank and the support. Persistent foreground objects can leak into L. Try SPCP for diffuse noise.",
+      "task": "Denoising",
+      "keywords": "robust pca PCP video background anomalies outliers sparse corruption surveillance video anomaly detection outlier removal RPCA",
+      "reference": "https://arxiv.org/abs/0912.3599",
+      "implementation": "https://github.com/dganguli/robust-pca",
+      "resource_group": "rpca",
+      "phase_transition": {
+        "evidence": "https://arxiv.org/abs/0912.3599",
+        "scope": "For incoherent low-rank components and randomly placed corruption, recovery depends on rank and support density. See the numerical experiments on exact separation."
+      },
+      "example": {
+        "language": "Python",
+        "code": "import cvxpy as cp\nL, S = cp.Variable(A.shape), cp.Variable(A.shape)\nlam = max(A.shape) ** -0.5\nloss = cp.normNuc(L) + lam * cp.norm1(S)\nproblem = cp.Problem(cp.Minimize(loss), [L + S == A])\nproblem.solve()  # inspect problem.status, L.value, S.value"
+      },
+      "assumptions": "The singular vectors of L should be spread out. The support of S cannot imitate low rank.",
+      "loss": "‖L‖* + λ‖S‖₁",
+      "symbols": "L represents the background and S the outliers. Both match the dimensions of A. The displayed penalty is for principal component pursuit with λ > 0.",
+      "roles": {
+        "A": "observations",
+        "L": "background",
+        "S": "outliers",
+        "λ": "sparsity weight"
+      },
+      "citation": "Emmanuel J. Candes, Xiaodong Li, Yi Ma, John Wright · Robust Principal Component Analysis?",
+      "phase_citation": "Emmanuel J. Candes, Xiaodong Li, Yi Ma, John Wright · Robust Principal Component Analysis?",
+      "goals": [
+        "Decompose"
+      ],
+      "software": "GitHub · dganguli/robust-pca",
+      "constraint_lines": [
+        "L is low rank.",
+        "S is entrywise sparse.",
+        "L + S = A."
+      ],
+      "scope": "related",
+      "form_kind": "Additive decomposition",
+      "factor_target": null,
+      "common_order": 9,
+      "imposed_constraints": [
+        "Low rank",
+        "Sparsity"
+      ],
+      "algorithms": [
+        {
+          "name": "Alternating directions for principal component pursuit",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "Singular value shrinkage",
+            "Entrywise soft thresholding",
+            "GEMM"
+          ],
+          "lapack": [],
+          "arithmetic": "O(mn min(m,n)) per iteration with a full thin SVD.",
+          "storage": "O(mn) for the data, both components and the dual variable.",
+          "parallelism": "Threshold entries of S in parallel after the low-rank update.",
+          "gpu": "The SVD usually dominates a dense step. Keep thresholding on the same device.",
+          "communication": "Each step needs a global singular value decomposition and a residual norm.",
+          "citation": "Emmanuel J. Candes, Xiaodong Li, Yi Ma, John Wright · Robust Principal Component Analysis?",
+          "reference": "https://arxiv.org/abs/0912.3599",
+          "id": "pcp-alternating",
+          "implementations": [
+            {
+              "name": "dganguli/robust-pca",
+              "detail": "Python · RobustPCA.fit alternates singular value and entrywise thresholding with a dual update.",
+              "url": "https://github.com/dganguli/robust-pca/blob/master/r_pca.py"
+            }
+          ]
+        }
+      ],
+      "original_order": 22
+    },
+    {
+      "id": "matrix-completion",
+      "short": "Matrix completion",
+      "name": "Low-rank Matrix Completion",
+      "family": "Low-rank",
+      "formula": "PΩ(M) = PΩ(L)",
+      "use": "Predict missing entries from a sparse set of observations.",
+      "known": "Ω, MΩ",
+      "unknown": "L",
+      "constraints": "L is low rank. Exact data match on Ω.",
+      "objective": "Minimize the nuclear norm under observed-entry constraints, or fit a regularized product for noisy data.",
+      "check": "Hold out observed entries following the deployment pattern. Never treat missing values as measured zeros.",
+      "task": "Missing data",
+      "keywords": "inpainting recommendation masked observations Netflix",
+      "reference": "https://arxiv.org/abs/0805.4471",
+      "implementation": "https://www.cvxpy.org/",
+      "resource_group": "matrix-completion",
+      "phase_transition": {
+        "evidence": "https://arxiv.org/abs/0805.4471",
+        "scope": "At fixed dimensions and incoherence, more observed entries can trigger a sharp rise in exact recovery. A sufficient bound need not locate the observed transition."
+      },
+      "example": {
+        "language": "Python",
+        "code": "import cvxpy as cp\nL = cp.Variable(M.shape)\n# mask is True for the measured entries only\ncp.Problem(cp.Minimize(cp.normNuc(L)), [L[mask] == M[mask]]).solve()"
+      },
+      "assumptions": "Classical exact recovery needs incoherence and sufficiently diverse samples. Entire missing rows are unidentifiable without extra information.",
+      "loss": "‖L‖*",
+      "symbols": "Ω lists observed indices, MΩ gives their values and L is the completed matrix. PΩ keeps entries in Ω and zeros the rest.",
+      "dx": {
+        "formula": "AΩ = (DX)Ω",
+        "known": "Ω, AΩ, r",
+        "unknown": "D, X",
+        "loss": "‖PΩ(A − DX)‖²F",
+        "constraints": "rank(DX) ≤ r. Exact data match on Ω.",
+        "symbols": "This is the fixed-rank variant of the recovery problem. Only entries in Ω are given. The unknown matrix is represented by DX with at most r components.",
+        "computed": "L = DX",
+        "objective": "Fit D and X to the observed entries under the chosen rank budget.",
+        "example": {
+          "language": "Python",
+          "code": "import cvxpy as cp\nimport numpy as np\n# A contains the measured entries on a Boolean mask\nL = cp.Variable(A.shape)\ncp.Problem(cp.Minimize(cp.normNuc(L)), [L[mask] == A[mask]]).solve()\nU, s, Vh = np.linalg.svd(L.value, full_matrices=False)\nD, X = U[:, :r], s[:r, None] * Vh[:r]\n# Truncation may perturb measured entries\nprint(np.linalg.norm((D @ X - A)[mask]))"
+        },
+        "roles": {
+          "Ω": "sampled indices",
+          "AΩ": "observations",
+          "r": "rank limit",
+          "D": "basis",
+          "X": "coefficients"
+        },
+        "constraint_lines": [
+          "rank(DX) ≤ r.",
+          "Exact data match on Ω."
+        ],
+        "form_kind": "Factored recovery model"
+      },
+      "roles": {
+        "Ω": "sampled indices",
+        "MΩ": "observations",
+        "L": "completed matrix"
+      },
+      "citation": "Emmanuel J. Candes, Benjamin Recht · Exact Matrix Completion via Convex Optimization",
+      "phase_citation": "Emmanuel J. Candes, Benjamin Recht · Exact Matrix Completion via Convex Optimization",
+      "goals": [
+        "Invert"
+      ],
+      "software": "CVXPY",
+      "constraint_lines": [
+        "L is low rank.",
+        "Exact data match on Ω."
+      ],
+      "scope": "related",
+      "form_kind": "Matrix recovery",
+      "factor_target": null,
+      "common_order": 10,
+      "imposed_constraints": [
+        "Low rank"
+      ],
+      "algorithms": [
+        {
+          "name": "Douglas–Rachford splitting for a nuclear norm relaxation",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "Projection onto the positive semidefinite cone",
+            "Symmetric eigensolve",
+            "Linear system solve"
+          ],
+          "lapack": [],
+          "arithmetic": "With a standard semidefinite lift, a dense full eigensolve on the (m + n) × (m + n) block costs O((m + n)³) per projection. The linear solve costs extra.",
+          "storage": "O((m + n)²) entries for the dense cone block plus storage for the linear system.",
+          "parallelism": "The cone projection and linear solve alternate. Parallelism is available inside the eigensolve.",
+          "gpu": "Check which projections and solves your solver build runs on the GPU.",
+          "communication": "The cone block couples all rows and columns. Use the lifted form for moderate sizes.",
+          "citation": "B. O’Donoghue and the SCS contributors · Splitting conic solver algorithm",
+          "reference": "https://www.cvxgrp.org/scs/algorithm/index.html",
+          "id": "scs",
+          "implementations": [
+            {
+              "name": "CVXPY with SCS",
+              "detail": "Python · Minimize normNuc(L) subject to equality on the observed index set Ω. Call problem.solve(solver=cp.SCS).",
+              "url": "https://www.cvxpy.org/tutorial/solvers/index.html#choosing-a-solver"
+            }
+          ]
+        }
+      ],
+      "original_order": 23
+    },
+    {
+      "id": "spcp",
+      "short": "SPCP",
+      "name": "Stable Principal Component Pursuit",
+      "family": "Sparse",
+      "formula": "A = L + S + N",
+      "use": "Recover low rank in the presence of outliers and diffuse noise.",
+      "known": "A, δ, λ",
+      "unknown": "L, S",
+      "constraints": "L is low rank. S is entrywise sparse. ‖A − L − S‖F ≤ δ.",
+      "objective": "Minimize ‖L‖* + λ‖S‖₁ subject to the residual bound.",
+      "check": "Calibrate δ from a noise estimate. Too small a value forces background noise into the model.",
+      "task": "Denoising",
+      "keywords": "noisy robust PCA PCP noise video foreground denoising",
+      "reference": "https://arxiv.org/abs/1001.2363",
+      "implementation": "https://www.cvxpy.org/",
+      "resource_group": "spcp",
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Assume sufficiently distinct low-rank and sparse components and a defensible estimate of the dense noise bound.",
+      "loss": "‖L‖* + λ‖S‖₁",
+      "symbols": "L and S represent background and outliers. δ bounds the noise. λ > 0 balances the two penalties.",
+      "computed": "N = A − L − S",
+      "roles": {
+        "A": "observations",
+        "δ": "noise bound",
+        "L": "background",
+        "S": "outliers",
+        "λ": "sparsity weight"
+      },
+      "citation": "Zihan Zhou, Xiaodong Li, John Wright, Emmanuel Candes, Yi Ma · Stable Principal Component Pursuit",
+      "goals": [
+        "Decompose"
+      ],
+      "software": "CVXPY",
+      "constraint_lines": [
+        "L is low rank.",
+        "S is entrywise sparse.",
+        "‖A − L − S‖F ≤ δ."
+      ],
+      "scope": "related",
+      "form_kind": "Additive decomposition",
+      "factor_target": null,
+      "common_order": 58,
+      "imposed_constraints": [
+        "Low rank",
+        "Sparsity"
+      ],
+      "algorithms": [
+        {
+          "name": "Douglas–Rachford splitting for a nuclear norm relaxation",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "Projection onto the positive semidefinite cone",
+            "Symmetric eigensolve",
+            "Linear system solve"
+          ],
+          "lapack": [],
+          "arithmetic": "With a standard semidefinite lift, a dense full eigensolve on the (m + n) × (m + n) block costs O((m + n)³) per projection. The linear solve costs extra.",
+          "storage": "O((m + n)²) entries for the dense cone block plus storage for the linear system.",
+          "parallelism": "The cone projection and linear solve alternate. Parallelism is available inside the eigensolve.",
+          "gpu": "Check which projections and solves your solver build runs on the GPU.",
+          "communication": "The cone block couples all rows and columns. Use the lifted form for moderate sizes.",
+          "citation": "B. O’Donoghue and the SCS contributors · Splitting conic solver algorithm",
+          "reference": "https://www.cvxgrp.org/scs/algorithm/index.html",
+          "id": "scs",
+          "implementations": [
+            {
+              "name": "CVXPY with SCS",
+              "detail": "Python · Penalize normNuc(L) and the entrywise ℓ₁ norm of S. Bound the Frobenius norm of the residual by δ. Call problem.solve(solver=cp.SCS).",
+              "url": "https://www.cvxpy.org/tutorial/solvers/index.html#choosing-a-solver"
+            }
+          ]
+        }
+      ],
+      "original_order": 24
+    },
+    {
+      "id": "kmeans",
+      "short": "K-means",
+      "name": "Centroid Factorization",
+      "family": "Learning",
+      "formula": "A ≈ HC",
+      "use": "Group samples around representative centroids.",
+      "known": "A, k",
+      "unknown": "H, C",
+      "constraints": "Hᵢⱼ ∈ {0, 1}. H1 = 1. Centers are cluster means.",
+      "objective": "Minimize the sum of squared distances to the assigned centers.",
+      "check": "Scale features deliberately. Compare several restarts and inspect very small clusters.",
+      "task": "Clustering",
+      "keywords": "vector quantization segmentation clustering unsupervised",
+      "reference": "https://arxiv.org/abs/1512.07548",
+      "implementation": "https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html",
+      "resource_group": "kmeans",
+      "phase_transition": null,
+      "example": {
+        "language": "Python",
+        "code": "from sklearn.cluster import KMeans\nmodel = KMeans(n_clusters=k, n_init=10, random_state=0).fit(A)\ncenters, labels = model.cluster_centers_, model.labels_"
+      },
+      "assumptions": "HᵀH contains the cluster sizes. Its diagonal entries need not equal one.",
+      "loss": "‖A − HC‖²F",
+      "symbols": "Rows of A are samples. For m samples and n features, H has m × k assignments and C has k × n center coordinates.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, k",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "Xᵢⱼ ∈ {0, 1}. 1ᵀX = 1ᵀ. Centers are cluster means.",
+        "symbols": "Transpose the row-sample data. D = Cᵀ contains k centers and X = Hᵀ contains one assignment per column. XXᵀ is diagonal with the cluster sizes.",
+        "assumptions": "XXᵀ counts the members of each cluster. Normalizing the rows of X to obtain XXᵀ = I generally changes its binary entries and requires rescaling the centers.",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfit = KMeans(n_clusters=k, n_init=10, random_state=0).fit(A.T)\nD = fit.cluster_centers_.T\nX = np.eye(k)[:, fit.labels_]"
+        },
+        "roles": {
+          "A": "samples in columns",
+          "k": "cluster count",
+          "D": "centers",
+          "X": "assignments"
+        },
+        "constraint_lines": [
+          "Xᵢⱼ ∈ {0, 1}.",
+          "1ᵀX = 1ᵀ.",
+          "Centers are cluster means."
+        ]
+      },
+      "roles": {
+        "A": "samples in rows",
+        "k": "cluster count",
+        "H": "assignments",
+        "C": "centers"
+      },
+      "citation": "Christian Bauckhage · k-Means Clustering Is Matrix Factorization",
+      "goals": [
+        "Factorize"
+      ],
+      "software": "scikit-learn",
+      "constraint_lines": [
+        "Hᵢⱼ ∈ {0, 1}.",
+        "H1 = 1.",
+        "Centers are cluster means."
+      ],
+      "scope": "matrix",
+      "form_kind": "Assignment factorization",
+      "factor_target": "Sample matrix",
+      "common_order": 11,
+      "imposed_constraints": [
+        "Binary factors"
+      ],
+      "algorithms": [
+        {
+          "name": "Lloyd iterations · squared distance",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "Argmin",
+            "Segmented sums"
+          ],
+          "lapack": [],
+          "arithmetic": "O(mnk) per sweep for m samples, n features and k centers.",
+          "storage": "O(mn + kn + m + bk) for a tile of b samples with compact labels.",
+          "parallelism": "Assign samples independently and reduce sums and counts by cluster.",
+          "gpu": "Use matrix multiplication for all sample–center dot products and fuse the minimum search.",
+          "communication": "Keep samples partitioned and exchange k counts and k center sums each iteration.",
+          "citation": "Christian Bauckhage · k-Means Clustering Is Matrix Factorization",
+          "reference": "https://arxiv.org/abs/1512.07548",
+          "id": "lloyd-iterations-squared-distance",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · KMeans with algorithm=\"lloyd\".",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html"
+            },
+            {
+              "name": "R stats",
+              "detail": "R · kmeans with algorithm=\"Lloyd\".",
+              "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kmeans.html"
+            }
+          ]
+        }
+      ],
+      "original_order": 6
+    },
+    {
+      "id": "kmedians",
+      "short": "K-medians",
+      "name": "Median-Based Clustering",
+      "family": "Learning",
+      "formula": "A ≈ HC",
+      "use": "Cluster data with less sensitivity to extreme coordinates.",
+      "known": "A, k",
+      "unknown": "H, C",
+      "constraints": "Hᵢⱼ ∈ {0, 1}. H1 = 1. Use coordinatewise medians.",
+      "objective": "Minimize entrywise absolute deviations. Alternate assignment and per-coordinate median updates.",
+      "check": "Distinguish medians from medoids, which must be observed samples. Check tie handling and empty groups.",
+      "task": "Clustering",
+      "keywords": "L1 Manhattan robust centers medians",
+      "reference": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py",
+      "implementation": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py",
+      "resource_group": "kmeans",
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "The coordinatewise median minimizes the sum of absolute deviations within a fixed cluster.",
+      "loss": "‖A − HC‖₁",
+      "symbols": "A contains m samples in rows. H is the m × k assignment matrix and C contains k centers. The loss is the sum of absolute entrywise deviations.",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, k",
+        "unknown": "D, X",
+        "loss": "‖A − DX‖₁",
+        "constraints": "Xᵢⱼ ∈ {0, 1}. 1ᵀX = 1ᵀ. Use coordinatewise medians.",
+        "symbols": "Transpose the row-sample data. D = Cᵀ stores k centers and X = Hᵀ has one assignment per sample. The loss is entrywise absolute deviation.",
+        "roles": {
+          "A": "samples in columns",
+          "k": "cluster count",
+          "D": "centers",
+          "X": "assignments"
+        },
+        "constraint_lines": [
+          "Xᵢⱼ ∈ {0, 1}.",
+          "1ᵀX = 1ᵀ.",
+          "Use coordinatewise medians."
+        ]
+      },
+      "roles": {
+        "A": "samples in rows",
+        "k": "cluster count",
+        "H": "assignments",
+        "C": "centers"
+      },
+      "citation": "Andrei Novikov · PyClustering, K-medians implementation",
+      "goals": [
+        "Factorize"
+      ],
+      "software": "GitHub · annoviko/pyclustering",
+      "constraint_lines": [
+        "Hᵢⱼ ∈ {0, 1}.",
+        "H1 = 1.",
+        "Use coordinatewise medians."
+      ],
+      "scope": "matrix",
+      "form_kind": "Assignment factorization",
+      "factor_target": "Sample matrix",
+      "common_order": 62,
+      "imposed_constraints": [
+        "Binary factors"
+      ],
+      "algorithms": [
+        {
+          "name": "Lloyd iterations · absolute distance",
+          "blas_levels": [],
+          "kernels": [
+            "Absolute differences",
+            "Argmin",
+            "Median selection"
+          ],
+          "lapack": [],
+          "arithmetic": "O(mnk) per sweep for m samples, n features and k centers with linear-time median selection.",
+          "storage": "O(mn + nk + m) with streamed distances.",
+          "parallelism": "Compute distances in parallel. Each cluster and feature needs a median.",
+          "gpu": "Distance tiles are regular. Median selection and uneven clusters can dominate.",
+          "communication": "Partition by cluster for selection. Exact medians generally require more exchange than sums and counts.",
+          "citation": "Andrei Novikov · PyClustering, K-medians implementation",
+          "reference": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py",
+          "id": "lloyd-iterations-absolute-distance",
+          "implementations": [
+            {
+              "name": "PyClustering",
+              "detail": "Python · kmedians with Manhattan distance for the entrywise absolute loss.",
+              "url": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py"
+            }
+          ]
+        }
+      ],
+      "original_order": 7
+    },
+    {
+      "id": "subspace-clustering",
+      "short": "Subspace clustering",
+      "name": "Sparse subspace clustering (SSC)",
+      "family": "Sparse",
+      "formula": "A ≈ AX",
+      "use": "Group samples lying on a union of linear subspaces.",
+      "known": "A",
+      "unknown": "X",
+      "constraints": "diag(X) = 0. Each column of X is sparse.",
+      "objective": "Find sparse representations and apply spectral clustering to the symmetrized absolute coefficients.",
+      "check": "Look for connections across subspaces and disconnected pieces within each group.",
+      "task": "Clustering",
+      "keywords": "self representation low rank representation motion segmentation SSC ADMM SSC Sparse Subspace Clustering",
+      "reference": "https://arxiv.org/abs/1203.1005",
+      "implementation": "https://github.com/JHUVisionLab/SSC-using-ADMM",
+      "resource_group": "subspace-clustering",
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Samples come from a union of subspaces. A zero diagonal prevents trivial self-copying.",
+      "loss": "‖A − AX‖²F",
+      "symbols": "A contains samples in columns. X gives self-representation coefficients. A graph derived from X yields group labels.",
+      "computed": "Group labels from the affinity graph of X",
+      "dx": {
+        "formula": "A ≈ AX",
+        "known": "A",
+        "unknown": "X",
+        "loss": "‖A − AX‖²F",
+        "constraints": "diag(X) = 0. Each column of X is sparse.",
+        "symbols": "The dictionary is A itself. Each column of X represents one sample using the others.",
+        "roles": {
+          "A": "samples",
+          "X": "coefficients"
+        },
+        "constraint_lines": [
+          "diag(X) = 0.",
+          "Each column of X is sparse."
+        ]
+      },
+      "roles": {
+        "A": "samples",
+        "X": "coefficients"
+      },
+      "citation": "Ehsan Elhamifar, Rene Vidal · Sparse Subspace Clustering: Algorithm, Theory, and Applications",
+      "goals": [
+        "Cluster"
+      ],
+      "software": "GitHub · JHUVisionLab/SSC-using-ADMM",
+      "constraint_lines": [
+        "diag(X) = 0.",
+        "Each column of X is sparse."
+      ],
+      "scope": "related",
+      "form_kind": "Self-representation",
+      "factor_target": null,
+      "common_order": 64,
+      "imposed_constraints": [
+        "Sparsity",
+        "Zero diagonal"
+      ],
+      "algorithms": [
+        {
+          "name": "Alternating direction method of multipliers for sparse self-representation",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "Dense linear solve",
+            "Soft thresholding"
+          ],
+          "lapack": [],
+          "arithmetic": "For n samples, a dense n × n system costs O(n³) to factor. Applying its factors to n right-hand sides also costs O(n³). Spectral clustering follows.",
+          "storage": "O(n²) coefficient and dual storage, plus the samples.",
+          "parallelism": "Solve for columns in batches, then threshold coefficients and clear the diagonal.",
+          "gpu": "Batched solves can be efficient when the full coefficient matrix fits in memory.",
+          "communication": "Reuse the linear system across iterations when the penalty stays fixed.",
+          "citation": "Ehsan Elhamifar, Rene Vidal · Sparse Subspace Clustering: Algorithm, Theory, and Applications",
+          "reference": "https://arxiv.org/abs/1203.1005",
+          "id": "ssc-admm",
+          "implementations": [
+            {
+              "name": "JHU Vision Lab",
+              "detail": "MATLAB · SSC.m with the ADMM Lasso solver.",
+              "url": "https://github.com/JHUVisionLab/SSC-using-ADMM"
+            }
+          ]
+        }
+      ],
+      "original_order": 8
+    },
+    {
+      "id": "bss-ica",
+      "short": "ICA",
+      "name": "Independent Component Analysis",
+      "family": "Learning",
+      "formula": "Y = AS",
+      "use": "Unmix independent signals recorded by multiple sensors.",
+      "known": "Y, r",
+      "unknown": "A, S",
+      "constraints": "A has full column rank. Rows of S are independent. At most one Gaussian row.",
+      "objective": "Center and whiten the observations, then maximize a contrast such as non-Gaussianity.",
+      "check": "Sources are identifiable only up to scaling and permutation. Check stability across runs.",
+      "task": "Source separation",
+      "keywords": "BSS blind source separation audio EEG cocktail party",
+      "reference": "https://www.cs.helsinki.fi/u/ahyvarin/papers/NN00new.pdf",
+      "implementation": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.FastICA.html",
+      "resource_group": "bss-ica",
+      "phase_transition": null,
+      "example": {
+        "language": "Python",
+        "code": "from sklearn.decomposition import FastICA\nica = FastICA(n_components=k, random_state=0)\nS = ica.fit_transform(Y.T).T\nA = ica.mixing_"
+      },
+      "assumptions": "The mixing matrix stays fixed across samples and there are at least as many sensors as sources in this model.",
+      "loss": "ICA contrast",
+      "symbols": "Y contains sensor mixtures, r is the number of sources, A mixes the r source signals in S. Reconstruction error alone cannot identify independent sources.",
+      "dx": {
+        "formula": "Y = AX",
+        "known": "Y, r",
+        "unknown": "A, X",
+        "loss": "ICA contrast",
+        "constraints": "A has full column rank. Rows of X are independent. At most one Gaussian row.",
+        "symbols": "Y contains the mixtures. A is the mixing matrix and X = S holds r source signals. The residual checks fit. Identification requires an independence contrast.",
+        "example": {
+          "language": "Python",
+          "code": "from sklearn.decomposition import FastICA\nica = FastICA(n_components=r, random_state=0)\nX = ica.fit_transform(Y.T).T\nA = ica.mixing_"
+        },
+        "roles": {
+          "Y": "mixtures",
+          "r": "source count",
+          "A": "mixing matrix",
+          "X": "sources"
+        },
+        "constraint_lines": [
+          "A has full column rank.",
+          "Rows of X are independent.",
+          "At most one Gaussian row."
+        ]
+      },
+      "roles": {
+        "Y": "mixtures",
+        "r": "source count",
+        "A": "mixing matrix",
+        "S": "sources"
+      },
+      "citation": "Aapo Hyvärinen, Erkki Oja · Independent Component Analysis: Algorithms and Applications",
+      "goals": [
+        "Factorize"
+      ],
+      "software": "scikit-learn",
+      "constraint_lines": [
+        "A has full column rank.",
+        "Rows of S are independent.",
+        "At most one Gaussian row."
+      ],
+      "scope": "matrix",
+      "form_kind": "Source separation",
+      "factor_target": "Mixture matrix",
+      "common_order": 12,
+      "imposed_constraints": [
+        "Independence"
+      ],
+      "algorithms": [
+        {
+          "name": "Symmetric FastICA after whitening",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "Nonlinear contrast",
+            "Symmetric decorrelation"
+          ],
+          "lapack": [
+            "DSYEVD"
+          ],
+          "arithmetic": "O(nr² + r³) per iteration for n whitened samples and r sources. Whitening is separate.",
+          "storage": "O(nr + r²) after whitening.",
+          "parallelism": "Evaluate the independent-component contrasts by sample and combine small moment matrices.",
+          "gpu": "Large sample batches suit matrix products. Small eigensolves can limit scaling.",
+          "communication": "Reduce r × r moments and vector statistics across sample partitions.",
+          "citation": "Aapo Hyvärinen, Erkki Oja · Independent Component Analysis: Algorithms and Applications",
+          "reference": "https://www.cs.helsinki.fi/u/ahyvarin/papers/NN00new.pdf",
+          "id": "symmetric-fastica-after-whitening",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · FastICA with algorithm=\"parallel\" for simultaneous extraction.",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.FastICA.html"
+            }
+          ]
+        }
+      ],
+      "original_order": 10
+    },
+    {
+      "id": "recommender",
+      "short": "Recommender systems",
+      "name": "Latent factor recommendation",
+      "family": "Learning",
+      "formula": "R ≈ UVᵀ",
+      "use": "Rank unseen items using sparse user interactions.",
+      "known": "Ω, RΩ, r",
+      "unknown": "U, V",
+      "constraints": "U and V have r columns. rank(UVᵀ) ≤ r. Fit only the observed entries.",
+      "objective": "Fit observed ratings with regularization, or optimize a confidence-weighted loss for implicit events.",
+      "check": "Use a time-respecting split. Evaluate top-k ranking separately from rating error and test cold starts.",
+      "task": "Missing data",
+      "keywords": "collaborative filtering Netflix recommendation systems ALS personalization Recommender MF Latent Factor Recommendation",
+      "reference": "https://doi.org/10.1109/MC.2009.263",
+      "implementation": "https://github.com/benfred/implicit",
+      "resource_group": "recommender",
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Use a loss appropriate for explicit ratings or implicit feedback.",
+      "loss": "‖PΩ(R − UVᵀ)‖²F",
+      "symbols": "RΩ contains ratings on Ω. U and V are user and item embeddings. PΩ zeros entries outside Ω. The displayed loss is for explicit ratings.",
+      "dx": {
+        "formula": "R = UVᵀ",
+        "known": "Ω, RΩ, r",
+        "unknown": "U, V",
+        "loss": "‖PΩ(R − UVᵀ)‖²F",
+        "constraints": "U and V have r columns. rank(UVᵀ) ≤ r. Fit only the observed entries.",
+        "symbols": "For explicit ratings the data matrix is R, the dictionary is U and the code matrix is Vᵀ. The observations are limited to Ω.",
+        "roles": {
+          "Ω": "rated pairs",
+          "RΩ": "ratings",
+          "r": "latent dimension",
+          "U": "user profiles",
+          "V": "item profiles"
+        },
+        "constraint_lines": [
+          "U and V have r columns.",
+          "rank(UVᵀ) ≤ r.",
+          "Fit only the observed entries."
+        ]
+      },
+      "roles": {
+        "Ω": "rated pairs",
+        "RΩ": "ratings",
+        "r": "latent dimension",
+        "U": "user profiles",
+        "V": "item profiles"
+      },
+      "citation": "Yehuda Koren, Robert Bell, Chris Volinsky · Matrix Factorization Techniques for Recommender Systems",
+      "goals": [
+        "Factorize"
+      ],
+      "software": "GitHub · benfred/implicit",
+      "constraint_lines": [
+        "U and V have r columns.",
+        "rank(UVᵀ) ≤ r.",
+        "Fit only the observed entries."
+      ],
+      "scope": "matrix",
+      "form_kind": "Observed-entry fit",
+      "factor_target": "Ratings matrix",
+      "common_order": 19,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "name": "Alternating least squares with optional ridge penalty",
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "SYRK",
+            "Small Cholesky solves"
+          ],
+          "lapack": [
+            "DPOTRF",
+            "DPOTRS"
+          ],
+          "arithmetic": "O(sr² + (m + n)r³) per sweep for s ratings from m users on n items.",
+          "storage": "O(s + (m + n)r + r²) with serial local solves.",
+          "parallelism": "Solve user systems independently, then do the same for items. A positive ridge penalty adds a diagonal shift to each local system and changes the displayed loss.",
+          "gpu": "Bucket rows by observation count to batch similarly sized Gram products and solves.",
+          "communication": "Partition ratings by user or item and cache frequently accessed profiles.",
+          "citation": "Yehuda Koren, Robert Bell, Chris Volinsky · Matrix Factorization Techniques for Recommender Systems",
+          "reference": "https://doi.org/10.1109/MC.2009.263",
+          "id": "alternating-least-squares-with-optional-ridge-penalty",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Explicit ratings. Missing values are NaNs. The ridge penalty must be positive. This small example scans the full array.",
+              "code": "import numpy as np\n\ndef ratings(R, r, ridge=0.1, steps=10):\n    def fit(A, F):\n        out = []\n        for row in A:\n            keep = np.isfinite(row)\n            X = F[keep]\n            G = X.T @ X + ridge * np.eye(r)\n            out.append(np.linalg.solve(G, X.T @ row[keep]))\n        return np.array(out)\n    if ridge <= 0:\n        raise ValueError(\"Positive ridge required.\")\n    V = np.random.default_rng(0).normal(size=(R.shape[1], r))\n    for _ in range(steps):\n        U = fit(R, V)\n        V = fit(R.T, U)\n    return U, V\n"
+            }
+          ]
+        },
+        {
+          "name": "Stochastic gradient updates",
+          "blas_levels": [
+            1
+          ],
+          "kernels": [
+            "DOT",
+            "AXPY",
+            "Scaling"
+          ],
+          "lapack": [],
+          "arithmetic": "O(sr) per epoch for s ratings.",
+          "storage": "O(s + (m + n)r) including the ratings.",
+          "parallelism": "Updates on disjoint user and item pairs can run concurrently.",
+          "gpu": "Uncoordinated updates to popular items cause write conflicts.",
+          "communication": "Schedule disjoint rating tiles and move only the corresponding factor rows.",
+          "citation": "Yehuda Koren, Robert Bell, Chris Volinsky · Matrix Factorization Techniques for Recommender Systems",
+          "reference": "https://doi.org/10.1109/MC.2009.263",
+          "id": "stochastic-gradient-updates",
+          "implementations": [
+            {
+              "name": "Surprise",
+              "detail": "Python · SVD with biased=False uses stochastic updates on latent factors. The class name refers to the recommender model.",
+              "url": "https://surprise.readthedocs.io/en/latest/matrix_factorization.html"
+            }
+          ]
+        }
+      ],
+      "original_order": 11
+    },
+    {
+      "id": "lora",
+      "short": "LoRA",
+      "name": "Low-Rank Adaptation",
+      "family": "Learning",
+      "formula": "ΔW = sBA",
+      "use": "Fine-tune a large model with a small trainable update.",
+      "known": "W, s, r, data",
+      "unknown": "B, A",
+      "constraints": "W is frozen. B is d × r. A is r × k. rank(W′ − W) ≤ r.",
+      "objective": "Minimize task loss with the base weights frozen, using r(d + k) parameters per adapted matrix.",
+      "check": "Sweep r at a fixed validation budget and check that merged and unmerged outputs agree.",
+      "task": "Model training",
+      "keywords": "fine tuning large language models LLM PEFT QLoRA adapters",
+      "reference": "https://arxiv.org/abs/2106.09685",
+      "implementation": "https://github.com/huggingface/peft",
+      "resource_group": "lora",
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "The update has rank at most r. The full weight can remain full rank.",
+      "loss": "ℒ(W + sBA)",
+      "symbols": "W is the d × k base weight matrix. B and A parameterize the update scaled by s. ℒ is the training loss. The factors describe the learned change ΔW. W stays fixed.",
+      "computed": "W′ = W + ΔW",
+      "roles": {
+        "W": "base weights",
+        "s": "scale",
+        "r": "update rank",
+        "data": "training samples",
+        "B": "left factor",
+        "A": "right factor"
+      },
+      "citation": "Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen · LoRA: Low-Rank Adaptation of Large Language Models",
+      "goals": [
+        "Model"
+      ],
+      "software": "GitHub · huggingface/peft",
+      "constraint_lines": [
+        "W is frozen.",
+        "B is d × r.",
+        "A is r × k.",
+        "rank(W′ − W) ≤ r."
+      ],
+      "scope": "related",
+      "form_kind": "Factored update",
+      "factor_target": null,
+      "common_order": 17,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "name": "Unmerged low-rank update with frozen base weights",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "Scaled addition"
+          ],
+          "lapack": [],
+          "arithmetic": "For b inputs, the extra forward work is O(br(k + d)) for a k to r to d map.",
+          "storage": "r(k + d) adapter weights and br intermediate activations for a batch of size b.",
+          "parallelism": "Apply both thin products to a batch of inputs. The frozen base product can run separately.",
+          "gpu": "Measure the two small products together with the base multiplication.",
+          "communication": "Only the trainable adapter gradients need synchronization if all other parameters are frozen.",
+          "citation": "Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen · LoRA: Low-Rank Adaptation of Large Language Models",
+          "reference": "https://arxiv.org/abs/2106.09685",
+          "id": "unmerged",
+          "implementations": [
+            {
+              "name": "Microsoft loralib",
+              "detail": "Python · Use a lora.Linear layer of rank r and train only its adapter parameters.",
+              "url": "https://github.com/microsoft/LoRA"
+            },
+            {
+              "name": "Hugging Face PEFT",
+              "detail": "Python · LoraConfig selects the target layers, rank and scale.",
+              "url": "https://huggingface.co/docs/peft/main/en/package_reference/lora"
+            }
+          ]
+        }
+      ],
+      "original_order": 12
+    },
+    {
+      "id": "autoencoders",
+      "short": "Autoencoder",
+      "name": "Nonlinear encoder and decoder",
+      "family": "Learning",
+      "formula": "X ≈ D(E(X))",
+      "use": "Learn a compact nonlinear representation from examples.",
+      "known": "X, k",
+      "unknown": "E, D",
+      "constraints": "E outputs k coordinates. Linear model rank ≤ k.",
+      "objective": "Minimize reconstruction loss. A linear bottleneck with squared loss can recover the principal subspace.",
+      "check": "Compare held-out error against PCA at the same dimension and check robustness to shifted inputs.",
+      "task": "Model training",
+      "keywords": "compression manifold representation VAE neural nonlinear autoencoders",
+      "reference": "https://doi.org/10.1126/science.1127647",
+      "implementation": null,
+      "resource_group": "autoencoders",
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Prevent an identity map by restricting capacity or by regularization.",
+      "loss": "‖X − D(E(X))‖²F",
+      "symbols": "The unknowns are the parameters of encoder E and decoder D. X contains training samples.",
+      "computed": "Latent codes E(X) and reconstructions D(E(X))",
+      "dx": {
+        "formula": "X ≈ D(E(X))",
+        "known": "X, k",
+        "unknown": "E, D",
+        "loss": "‖X − D(E(X))‖²F",
+        "constraints": "E outputs k coordinates. Linear model rank ≤ k.",
+        "symbols": "The unknowns are the parameters of encoder E and decoder D. X contains training samples. In general D and E are nonlinear maps. Only the linear case gives a matrix product.",
+        "roles": {
+          "X": "training data",
+          "k": "latent dimension",
+          "E": "encoder",
+          "D": "decoder"
+        },
+        "constraint_lines": [
+          "E outputs k coordinates.",
+          "Linear model rank ≤ k."
+        ]
+      },
+      "roles": {
+        "X": "training data",
+        "k": "latent dimension",
+        "E": "encoder",
+        "D": "decoder"
+      },
+      "citation": "Geoffrey E. Hinton, Ruslan R. Salakhutdinov · Reducing the Dimensionality of Data with Neural Networks",
+      "goals": [
+        "Model"
+      ],
+      "constraint_lines": [
+        "E outputs k coordinates.",
+        "Linear model rank ≤ k."
+      ],
+      "scope": "related",
+      "form_kind": "Function composition",
+      "factor_target": null,
+      "common_order": 69,
+      "imposed_constraints": [
+        "Bottleneck dimension"
+      ],
+      "algorithms": [
+        {
+          "name": "Backpropagation with Adam for a dense bottleneck",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "Activation gradients",
+            "Adam moment updates"
+          ],
+          "lapack": [],
+          "arithmetic": "O(bnk) per batch for a single n to k to n network with b samples.",
+          "storage": "O(nk) parameters and optimizer state plus O(b(n + k)) activations.",
+          "parallelism": "Split a batch across workers and combine gradients before updating parameters.",
+          "gpu": "Batch the encoder and decoder products. Small batches can underuse the device.",
+          "communication": "For replicated training, reduce the gradients of the encoder and decoder at each step.",
+          "citation": "TensorFlow authors · Intro to autoencoders, basic autoencoder",
+          "reference": "https://www.tensorflow.org/tutorials/generative/autoencoder",
+          "id": "adam",
+          "implementations": [
+            {
+              "name": "TensorFlow / Keras",
+              "detail": "The basic autoencoder example trains dense layers with Adam and mean squared reconstruction error.",
+              "url": "https://www.tensorflow.org/tutorials/generative/autoencoder"
+            }
+          ]
+        }
+      ],
+      "original_order": 13
+    },
+    {
+      "id": "nonconvex",
+      "short": "Nonconvex optimization",
+      "name": "Low-rank factor model",
+      "family": "Low-rank",
+      "formula": "M = UVᵀ",
+      "use": "Optimize a rank-constrained model without storing a dense iterate.",
+      "known": "ℒ, r",
+      "unknown": "U, V",
+      "constraints": "rank(UVᵀ) ≤ r. U need not be orthogonal. V need not be orthogonal.",
+      "objective": "Optimize the loss over factors by gradient or alternating updates.",
+      "check": "Check gradient norms, fit across initializations and the relative scaling of the factors. Guarantees rely on the measurement model.",
+      "task": "Inverse problems",
+      "keywords": "non-convex implicit regularization gradient descent Burer Monteiro alternating minimization Factored optimization Nonconvex Low-Rank Optimization",
+      "reference": "https://arxiv.org/abs/2005.08898",
+      "implementation": null,
+      "resource_group": "nonconvex",
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Invertible changes of latent basis leave the product unchanged.",
+      "loss": "ℒ(UVᵀ)",
+      "symbols": "ℒ is a given loss on m × n matrices. U and V have sizes m × r and n × r. Their product parameterizes the model.",
+      "computed": "M = UVᵀ",
+      "roles": {
+        "ℒ": "loss function",
+        "r": "rank limit",
+        "U": "left factor",
+        "V": "right factor"
+      },
+      "citation": "Tian Tong, Cong Ma, Yuejie Chi · Accelerating Ill-Conditioned Low-Rank Matrix Estimation via Scaled Gradient Descent",
+      "goals": [
+        "Model"
+      ],
+      "constraint_lines": [
+        "rank(UVᵀ) ≤ r.",
+        "U need not be orthogonal.",
+        "V need not be orthogonal."
+      ],
+      "scope": "related",
+      "form_kind": "Factored optimization",
+      "factor_target": null,
+      "common_order": 70,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "name": "Scaled gradient descent on two factors",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "SYRK",
+            "GEMM",
+            "Small Gram solves"
+          ],
+          "lapack": [],
+          "arithmetic": "O((m + n)r² + r³) for the scaling per step, in addition to the loss gradient.",
+          "storage": "O((m + n)r + r²) for the factors and Gram matrices. Gradient evaluation can require more.",
+          "parallelism": "Each factor update uses the other factor’s Gram matrix from the previous iterate.",
+          "gpu": "Use dense products and solve small systems. Check the conditioning of both Gram matrices.",
+          "communication": "With row partitions, sum partial r × r Gram matrices across workers.",
+          "citation": "Tian Tong, Cong Ma, Yuejie Chi · Accelerating Ill-Conditioned Low-Rank Matrix Estimation via Scaled Gradient Descent",
+          "reference": "https://arxiv.org/abs/2005.08898",
+          "id": "scaledgd",
+          "implementations": [
+            {
+              "name": "ScaledGD",
+              "detail": "Tian Tong and collaborators · Use the matrix directory for factored matrix estimation.",
+              "url": "https://github.com/Titan-Tong/ScaledGD"
+            }
+          ]
+        }
+      ],
+      "original_order": 14
+    },
+    {
+      "id": "tensor",
+      "short": "CP",
+      "name": "Tensor decomposition · CANDECOMP / PARAFAC",
+      "family": "Tensor",
+      "formula": "T ≈ ∑ⱼ aⱼ ⊗ bⱼ ⊗ cⱼ",
+      "use": "Identify shared components across three or more modes.",
+      "known": "T, r",
+      "unknown": "aⱼ, bⱼ, cⱼ",
+      "constraints": "Use at most r terms. Each term has rank one. One vector per mode.",
+      "objective": "Fit rank-one terms jointly, often with alternating least squares.",
+      "check": "Watch for diverging factor norms and cancelling components. A best fixed-rank fit need not exist.",
+      "task": "Source separation",
+      "keywords": "CPD tensor decomposition chemometrics PARAFAC canonical polyadic tensor decomposition CP CANDECOMP / PARAFAC",
+      "reference": "https://doi.org/10.1137/07070111X",
+      "implementation": "https://tensorly.org/stable/modules/generated/tensorly.decomposition.parafac.html",
+      "resource_group": "tensor",
+      "phase_transition": null,
+      "example": {
+        "language": "Python",
+        "code": "from tensorly.decomposition import parafac\nweights, factors = parafac(T, rank=k, random_state=0)"
+      },
+      "assumptions": "Each term is an outer product. Scaling and ordering are ambiguous.",
+      "loss": "‖T − T̂‖²F",
+      "symbols": "T is the input tensor. The vectors indexed by j give components in the three modes. T̂ denotes the reconstructed tensor.",
+      "dx": {
+        "formula": "T ≈ ∑ⱼ aⱼ ⊗ bⱼ ⊗ cⱼ",
+        "known": "T, r",
+        "unknown": "aⱼ, bⱼ, cⱼ",
+        "loss": "‖T − T̂‖²F",
+        "constraints": "Use at most r terms. Each term has rank one. One vector per mode.",
+        "symbols": "T is the input tensor. The vectors indexed by j give components in the three modes. T̂ denotes the reconstructed tensor.",
+        "roles": {
+          "T": "data tensor",
+          "r": "component count",
+          "aⱼ": "mode 1 vector",
+          "bⱼ": "mode 2 vector",
+          "cⱼ": "mode 3 vector"
+        },
+        "constraint_lines": [
+          "Use at most r terms.",
+          "Each term has rank one.",
+          "One vector per mode."
+        ]
+      },
+      "roles": {
+        "T": "data tensor",
+        "r": "component count",
+        "aⱼ": "mode 1 vector",
+        "bⱼ": "mode 2 vector",
+        "cⱼ": "mode 3 vector"
+      },
+      "citation": "Tamara G. Kolda, Brett W. Bader · Tensor Decompositions and Applications",
+      "goals": [
+        "Factorize"
+      ],
+      "software": "TensorLy",
+      "constraint_lines": [
+        "Use at most r terms.",
+        "Each term has rank one.",
+        "One vector per mode."
+      ],
+      "scope": "tensor",
+      "form_kind": "Tensor factorization",
+      "factor_target": "Input tensor",
+      "common_order": 20,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "name": "CP alternating least squares",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "Matricized tensor times Khatri–Rao product",
+            "Gram matrices",
+            "Small solves"
+          ],
+          "lapack": [
+            "DPOTRF",
+            "DPOTRS"
+          ],
+          "arithmetic": "O(IJKr + (I + J + K)r² + r³) per dense sweep on I × J × K entries at rank r with three modes.",
+          "storage": "O(IJK + (I + J + K)r + r²) when contracting in tiles.",
+          "parallelism": "Parallelize the contractions over tensor tiles. Update one mode at a time.",
+          "gpu": "Contiguous contractions can use large dense products. Strided modes need special layouts.",
+          "communication": "Avoid materializing the full Khatri–Rao product. Reuse partial contractions for several modes.",
+          "citation": "K. Hayashi, G. Ballard, J. Jiang, M. Tobia · Shared Memory Parallelization of MTTKRP for Dense Tensors",
+          "reference": "https://arxiv.org/abs/1708.08976",
+          "id": "cp-alternating-least-squares",
+          "implementations": [
+            {
+              "name": "TensorLy",
+              "detail": "Python · parafac fits a CP model by alternating least squares.",
+              "url": "https://tensorly.org/stable/modules/generated/tensorly.decomposition.parafac.html"
+            },
+            {
+              "name": "Tensor Toolbox",
+              "detail": "MATLAB · cp_als.",
+              "url": "https://www.tensortoolbox.org/cp_als_doc.html"
+            }
+          ]
+        }
+      ],
+      "original_order": 15
+    },
+    {
+      "id": "graph-matching",
+      "short": "Graph matching",
+      "name": "Permutation Alignment",
+      "family": "Structured",
+      "formula": "A ≈ PBPᵀ",
+      "use": "Align corresponding nodes across two networks.",
+      "known": "A, B",
+      "unknown": "P",
+      "constraints": "Pᵢⱼ ∈ {0, 1}. One 1 per row. One 1 per column. Honor known matches.",
+      "objective": "Minimize ‖A − PBPᵀ‖²F, a quadratic assignment problem.",
+      "check": "Check against trusted node pairs. Graph automorphisms can make exact labels ambiguous.",
+      "task": "Geometry",
+      "keywords": "network alignment QAP permutation graph isomorphism FAQ",
+      "reference": "https://arxiv.org/abs/1112.5507",
+      "implementation": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.quadratic_assignment.html",
+      "resource_group": "graph-matching",
+      "phase_transition": {
+        "evidence": "https://arxiv.org/abs/2102.00082",
+        "scope": "For correlated random graphs, exact recovery and partial alignment have distinct criteria involving graph density and correlation."
+      },
+      "example": {
+        "language": "Python",
+        "code": "from scipy.optimize import quadratic_assignment\nresult = quadratic_assignment(A, B, options={\"maximize\": True})\npermutation = result.col_ind"
+      },
+      "assumptions": "One-to-one vertex correspondence. Seeded variants fix known pairs.",
+      "loss": "‖A − PBPᵀ‖²F",
+      "symbols": "A and B are the two n × n adjacency matrices. P aligns vertices across graphs.",
+      "dx": {
+        "formula": "A ≈ XBXᵀ",
+        "known": "A, B",
+        "unknown": "X",
+        "loss": "‖A − XBXᵀ‖²F",
+        "constraints": "Xᵢⱼ ∈ {0, 1}. X1 = 1. Xᵀ1 = 1. Honor known matches.",
+        "symbols": "X = P is the permutation aligning vertices of two observed graphs. B is given in pairwise matching.",
+        "objective": "Minimize ‖A − XBXᵀ‖²F, a quadratic assignment problem.",
+        "example": {
+          "language": "Python",
+          "code": "import numpy as np\nfrom scipy.optimize import quadratic_assignment\np = quadratic_assignment(A, B, options={\"maximize\": True}).col_ind\nX = np.eye(len(p))[p]"
+        },
+        "roles": {
+          "A": "graph 1",
+          "B": "graph 2",
+          "X": "alignment"
+        },
+        "constraint_lines": [
+          "Xᵢⱼ ∈ {0, 1}.",
+          "X1 = 1.",
+          "Xᵀ1 = 1.",
+          "Honor known matches."
+        ]
+      },
+      "roles": {
+        "A": "graph 1",
+        "B": "graph 2",
+        "P": "alignment"
+      },
+      "citation": "Joshua T. Vogelstein, John M. Conroy, Vince Lyzinski, Louis J. Podrazik, Steven G. Kratzer, Eric T. Harley, Donniell E. Fishkind, R. Jacob Vogelstein, Carey E. Priebe · Fast Approximate Quadratic Programming for Large (Brain) Graph Matching",
+      "phase_citation": "Yihong Wu, Jiaming Xu, Sophie H. Yu · Settling the Sharp Reconstruction Thresholds of Random Graph Matching",
+      "goals": [
+        "Align"
+      ],
+      "software": "SciPy",
+      "constraint_lines": [
+        "Pᵢⱼ ∈ {0, 1}.",
+        "One 1 per row.",
+        "One 1 per column.",
+        "Honor known matches."
+      ],
+      "scope": "related",
+      "form_kind": "Graph alignment",
+      "factor_target": null,
+      "common_order": 65,
+      "imposed_constraints": [
+        "Binary factors",
+        "Permutation"
+      ],
+      "algorithms": [
+        {
+          "name": "Fast approximate quadratic assignment",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "Linear assignment",
+            "Line search"
+          ],
+          "lapack": [],
+          "arithmetic": "For n vertices, dense gradients and a standard assignment solve each cost O(n³) per iteration.",
+          "storage": "O(n²) for the two graphs and the relaxed permutation.",
+          "parallelism": "Parallelize matrix products. Each search direction requires a global assignment.",
+          "gpu": "The dense products are natural GPU kernels. Account for the assignment step separately.",
+          "communication": "Moving the n × n gradient to another device can dominate small problems.",
+          "citation": "Joshua T. Vogelstein, John M. Conroy, Vince Lyzinski, Louis J. Podrazik, Steven G. Kratzer, Eric T. Harley, Donniell E. Fishkind, R. Jacob Vogelstein, Carey E. Priebe · Fast Approximate Quadratic Programming for Large (Brain) Graph Matching",
+          "reference": "https://arxiv.org/abs/1112.5507",
+          "id": "faq",
+          "implementations": [
+            {
+              "name": "SciPy",
+              "detail": "Python · quadratic_assignment with method=\"faq\" and maximize=True aligns the graphs by maximizing their overlap.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/optimize.qap-faq.html"
+            }
+          ]
+        }
+      ],
+      "original_order": 16
+    },
+    {
+      "id": "gen-mf",
+      "short": "Weighted MF",
+      "name": "Weighted Low-Rank Approximation",
+      "family": "Low-rank",
+      "formula": "A ≈ UVᵀ",
+      "use": "Fit a low-rank model when observations differ in reliability.",
+      "known": "W, W ⊙ A, r",
+      "unknown": "U, V",
+      "constraints": "Wᵢⱼ ≥ 0. rank(UVᵀ) ≤ r. Ignore zero-weight entries.",
+      "objective": "Minimize ‖W ⊙ (A − UVᵀ)‖²F.",
+      "check": "Check errors by weight group. A single SVD of the weighted data generally solves a different problem.",
+      "task": "Missing data",
+      "keywords": "generalized matrix factorization confidence heteroscedastic noisy weighted mask",
+      "reference": "https://arxiv.org/abs/2406.02431",
+      "implementation": null,
+      "resource_group": "gen-mf",
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Set weights to zero for missing entries. For inverse-variance fitting use inverse standard deviations as residual multipliers.",
+      "loss": "‖W ⊙ (A − UVᵀ)‖²F",
+      "symbols": "W contains residual weights. Only entries of A with positive weights need to be observed. U and V each have r columns.",
+      "dx": {
+        "formula": "L ≈ UVᵀ",
+        "known": "W, W ⊙ L, r",
+        "unknown": "U, V",
+        "loss": "‖W ⊙ (L − UVᵀ)‖²F",
+        "constraints": "Wᵢⱼ ≥ 0. rank(UVᵀ) ≤ r. Ignore zero-weight entries.",
+        "symbols": "L denotes the data, U is the dictionary and Vᵀ the codes. The mask and observed values are both needed.",
+        "objective": "Minimize ‖W ⊙ (L − UVᵀ)‖²F on the observed entries.",
+        "roles": {
+          "W": "weights",
+          "W ⊙ L": "weighted data",
+          "r": "rank limit",
+          "U": "left factor",
+          "V": "right factor"
+        },
+        "constraint_lines": [
+          "Wᵢⱼ ≥ 0.",
+          "rank(UVᵀ) ≤ r.",
+          "Ignore zero-weight entries."
+        ]
+      },
+      "roles": {
+        "W": "weights",
+        "W ⊙ A": "weighted data",
+        "r": "rank limit",
+        "U": "left factor",
+        "V": "right factor"
+      },
+      "citation": "David P. Woodruff, Taisuke Yasuda · Reweighted Solutions for Weighted Low Rank Approximation",
+      "goals": [
+        "Factorize"
+      ],
+      "constraint_lines": [
+        "Wᵢⱼ ≥ 0.",
+        "rank(UVᵀ) ≤ r.",
+        "Ignore zero-weight entries."
+      ],
+      "scope": "matrix",
+      "form_kind": "Weighted fit",
+      "factor_target": "Observed entries",
+      "common_order": 66,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": [
+        {
+          "name": "Weighted alternating least squares",
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "Row scaling",
+            "SYRK",
+            "Least squares"
+          ],
+          "lapack": [
+            "DGELS",
+            "DGELSY"
+          ],
+          "arithmetic": "O(sr² + (m + n)r³) per sweep for s positively weighted entries.",
+          "storage": "O(s + (m + n)r) plus local least-squares workspace.",
+          "parallelism": "Independent weighted fits for one side at a time. Use a rank-aware solver for deficient local systems.",
+          "gpu": "Batch by local row length. Irregular weights reduce reuse.",
+          "communication": "Store both row and column access patterns if memory permits, avoiding a global transpose each sweep.",
+          "citation": "David P. Woodruff, Taisuke Yasuda · Reweighted Solutions for Weighted Low Rank Approximation",
+          "reference": "https://arxiv.org/abs/2406.02431",
+          "id": "weighted-alternating-least-squares",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Dense arrays with nonnegative residual weights. Each row solve uses only positive weights.",
+              "code": "import numpy as np\n\ndef weighted(A, W, r, steps=10):\n    def fit(M, T, F):\n        rows = []\n        for y, t in zip(M, T):\n            j = t > 0\n            X = F[j] * t[j, None]\n            rows.append(np.linalg.lstsq(X, y[j] * t[j], rcond=None)[0])\n        return np.array(rows)\n    V = np.random.default_rng(0).normal(size=(A.shape[1], r))\n    for _ in range(steps):\n        U = fit(A, W, V)\n        V = fit(A.T, W.T, U)\n    return U, V\n"
+            }
+          ]
+        }
+      ],
+      "original_order": 17
+    },
+    {
+      "id": "archetypal",
+      "short": "Archetypes",
+      "name": "Archetypal Analysis",
+      "family": "Learning",
+      "formula": "A ≈ ABX",
+      "use": "Explain samples as mixtures of extreme profiles in the data.",
+      "known": "A, r",
+      "unknown": "B, X",
+      "constraints": "Bᵢⱼ ≥ 0. Xᵢⱼ ≥ 0. Each B column sums to 1. Each X column sums to 1. Use r archetypes. rank(ABX) ≤ r.",
+      "objective": "Minimize squared reconstruction error by alternating convex-combination fits.",
+      "check": "Inspect whether outliers dominate extreme profiles. Resample to check stability.",
+      "task": "Source separation",
+      "keywords": "convex hull endmembers extremes archetypal analysis",
+      "reference": "https://www.jstor.org/stable/1269949",
+      "implementation": "https://github.com/ulfaslak/py_pcha",
+      "resource_group": "archetypal",
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "Profiles AB lie in the convex hull of the data. The fitted samples lie in the convex hull of the profiles.",
+      "loss": "‖A − ABX‖²F",
+      "symbols": "Columns of A are data points. B selects convex mixtures of those points. X expresses samples as mixtures of the resulting archetypes.",
+      "computed": "D = AB",
+      "dx": {
+        "formula": "A = DX",
+        "known": "A, r",
+        "unknown": "B, X",
+        "loss": "‖A − DX‖²F",
+        "constraints": "D = AB. Bᵢⱼ ≥ 0. Xᵢⱼ ≥ 0. Each B column sums to 1. Each X column sums to 1. Use r archetypes. rank(DX) ≤ r.",
+        "symbols": "D contains r archetypes. Each is a convex combination of the data. X expresses data columns as convex combinations of archetypes. D has r columns and X has r rows.",
+        "roles": {
+          "A": "samples",
+          "r": "archetype count",
+          "B": "mixing weights",
+          "X": "coordinates"
+        },
+        "constraint_lines": [
+          "D = AB.",
+          "Bᵢⱼ ≥ 0.",
+          "Xᵢⱼ ≥ 0.",
+          "Each B column sums to 1.",
+          "Each X column sums to 1.",
+          "Use r archetypes.",
+          "rank(DX) ≤ r."
+        ]
+      },
+      "roles": {
+        "A": "samples",
+        "r": "archetype count",
+        "B": "mixing weights",
+        "X": "coordinates"
+      },
+      "citation": "Adele Cutler, Leo Breiman · Archetypal Analysis",
+      "goals": [
+        "Factorize"
+      ],
+      "software": "GitHub · ulfaslak/py_pcha",
+      "constraint_lines": [
+        "Bᵢⱼ ≥ 0.",
+        "Xᵢⱼ ≥ 0.",
+        "Each B column sums to 1.",
+        "Each X column sums to 1.",
+        "Use r archetypes.",
+        "rank(ABX) ≤ r."
+      ],
+      "scope": "matrix",
+      "form_kind": "Constrained factorization",
+      "factor_target": "Data matrix",
+      "common_order": 67,
+      "imposed_constraints": [
+        "Nonnegativity",
+        "Rank limit",
+        "Simplex"
+      ],
+      "algorithms": [
+        {
+          "name": "Projected gradient on two simplices",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "Simplex projection"
+          ],
+          "lapack": [],
+          "arithmetic": "O(mnr + nr log n + nr log r) per pair of gradient steps with sorting projections and r ≤ min(m,n).",
+          "storage": "O(mn + mr + nr) with an explicit residual.",
+          "parallelism": "Project each column independently after its gradient step.",
+          "gpu": "Large matrix products are suitable. Batched sorting can bottleneck the projections.",
+          "communication": "Cache the archetypes during each code update. Reduce gradients over sample tiles.",
+          "citation": "Adele Cutler, Leo Breiman · Archetypal Analysis",
+          "reference": "https://www.jstor.org/stable/1269949",
+          "id": "projected-gradient-on-two-simplices",
+          "implementations": [
+            {
+              "name": "Archetypes",
+              "detail": "Python · select pgd for projected gradient on the simplex.",
+              "url": "https://archetypes.readthedocs.io/en/stable/reference/optimization-methods.html"
+            }
+          ]
+        }
+      ],
+      "original_order": 18
+    },
+    {
+      "id": "kernel",
+      "short": "Nyström",
+      "name": "Kernel factorization by landmark sampling",
+      "family": "Low-rank",
+      "formula": "K ≈ CW†Cᵀ",
+      "use": "Scale a kernel method using a subset of landmarks.",
+      "known": "K, J",
+      "unknown": "Φ",
+      "constraints": "K ⪰ 0. ΦΦᵀ = CW†Cᵀ. rank(ΦΦᵀ) ≤ landmark count. Use landmarks in J.",
+      "objective": "Factor the landmark Gram block to obtain explicit features without constructing the full kernel.",
+      "check": "Compare held-out kernel values across landmark choices and regularization levels.",
+      "task": "Compression",
+      "keywords": "kernel factorizations PSD gram Gaussian processes machine learning RBF Nyström Nyström Kernel Approximation",
+      "reference": "https://papers.nips.cc/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html",
+      "implementation": "https://scikit-learn.org/stable/modules/generated/sklearn.kernel_approximation.Nystroem.html",
+      "resource_group": "kernel",
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "C and W are determined by the kernel and J. Form Φ using the inverse square root on the positive eigenspace of W. Discard tiny eigenvalues for numerical stability.",
+      "loss": "‖K − ΦΦᵀ‖²F",
+      "symbols": "J selects landmark indices from the kernel K. Φ is the feature factor sought by the Nyström approximation. The dagger denotes the pseudoinverse.",
+      "computed": "C = K[:,J] and W = K[J,J]",
+      "dx": {
+        "formula": "K ≈ ΦΦᵀ",
+        "known": "K, J",
+        "unknown": "Φ",
+        "loss": "‖K − ΦΦᵀ‖²F",
+        "constraints": "K ⪰ 0. ΦΦᵀ = CW†Cᵀ. rank(ΦΦᵀ) ≤ landmark count. Use landmarks in J.",
+        "symbols": "The two factors are tied. Use Φ as the dictionary and Φᵀ as the codes. J gives the Nyström landmarks.",
+        "roles": {
+          "K": "kernel matrix",
+          "J": "landmarks",
+          "Φ": "feature matrix"
+        },
+        "constraint_lines": [
+          "K ⪰ 0.",
+          "ΦΦᵀ = CW†Cᵀ.",
+          "rank(ΦΦᵀ) ≤ landmark count.",
+          "Use landmarks in J."
+        ]
+      },
+      "roles": {
+        "K": "kernel matrix",
+        "J": "landmarks",
+        "Φ": "feature matrix"
+      },
+      "citation": "Christopher K. I. Williams, Matthias Seeger · Using the Nyström Method to Speed Up Kernel Machines",
+      "goals": [
+        "Factorize",
+        "Accelerate application"
+      ],
+      "software": "scikit-learn",
+      "constraint_lines": [
+        "K ⪰ 0.",
+        "ΦΦᵀ = CW†Cᵀ.",
+        "rank(ΦΦᵀ) ≤ landmark count.",
+        "Use landmarks in J."
+      ],
+      "scope": "matrix",
+      "form_kind": "Low-rank factorization",
+      "factor_target": "Kernel matrix",
+      "common_order": 29,
+      "imposed_constraints": [
+        "Rank limit",
+        "Selected rows or columns"
+      ],
+      "algorithms": [
+        {
+          "name": "Landmark eigensolver",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "Symmetric eigensolve",
+            "Column scaling",
+            "GEMM"
+          ],
+          "lapack": [
+            "DSYEVD"
+          ],
+          "arithmetic": "O(ℓ³ + nℓ²) for n samples and ℓ landmarks once kernel entries are available.",
+          "storage": "O(nℓ + ℓ²) when computing only the sampled columns.",
+          "parallelism": "Kernel columns and feature rows can be computed independently.",
+          "gpu": "Large feature products suit a GPU. Small landmark problems may stay on a CPU.",
+          "communication": "Stream the sampled columns and broadcast the small landmark transform once.",
+          "citation": "Christopher K. I. Williams, Matthias Seeger · Using the Nyström Method to Speed Up Kernel Machines",
+          "reference": "https://papers.nips.cc/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html",
+          "id": "landmark-eigensolver",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "K is a real positive semidefinite kernel matrix. J lists the landmark indices. Return features F with K ≈ FFᵀ.",
+              "code": "import numpy as np\n\ndef landmarks(K, J, tol=1e-12):\n    C = K[:, J]\n    w, V = np.linalg.eigh(C[J, :])\n    use = w > tol * max(w[-1], 0)\n    return C @ (V[:, use] / np.sqrt(w[use]))\n"
+            }
+          ]
+        }
+      ],
+      "original_order": 20
+    },
+    {
+      "id": "self-attention",
+      "short": "Self-attention",
+      "name": "Bilinear attention scores",
+      "family": "Learning",
+      "formula": "S = XW_Q W_KᵀXᵀ",
+      "use": "Understand the rank bottleneck in token-to-token scores.",
+      "known": "X, M, d",
+      "unknown": "W_Q, W_K",
+      "constraints": "rank(S) ≤ d. Tied projections give S ⪰ 0. Pᵢⱼ ≥ 0. P1 = 1. Masked entries of P vanish.",
+      "objective": "Compute P = softmax_rows(S / √d + M) and apply it to values. Training optimizes task loss.",
+      "check": "Distinguish scores from probabilities. The tied-factor recovery transition is model-specific.",
+      "task": "Model training",
+      "keywords": "transformers QK bilinear softmax LLM heads attention matrices",
+      "reference": "https://arxiv.org/abs/1706.03762",
+      "implementation": "https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html",
+      "resource_group": "self-attention",
+      "phase_transition": {
+        "evidence": "https://arxiv.org/abs/2402.03902",
+        "scope": "A solvable tied low-rank model changes from positional to semantic attention as sample density grows. This analysis covers a specific learning model."
+      },
+      "example": null,
+      "assumptions": "Unmasked scores have rank at most the head dimension. Row softmax can increase rank.",
+      "loss": "Task loss",
+      "symbols": "During training X contains tokens, M is the additive mask and d is the head width. W_Q and W_K are query and key projections. At inference they are known. Each query must have an allowed key. The score product parameterizes S. Applying the softmax can change its rank.",
+      "computed": "S = XW_Q W_KᵀXᵀ and P = softmax_rows(S / √d + M)",
+      "roles": {
+        "X": "tokens",
+        "M": "mask",
+        "d": "head width",
+        "W_Q": "query weights",
+        "W_K": "key weights"
+      },
+      "citation": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, Illia Polosukhin · Attention Is All You Need",
+      "phase_citation": "Hugo Cui, Freya Behrens, Florent Krzakala, Lenka Zdeborová · A phase transition between positional and semantic learning in a solvable model of dot-product attention",
+      "goals": [
+        "Model"
+      ],
+      "software": "PyTorch",
+      "constraint_lines": [
+        "rank(S) ≤ d.",
+        "Tied projections give S ⪰ 0.",
+        "Pᵢⱼ ≥ 0.",
+        "P1 = 1.",
+        "Masked entries of P vanish."
+      ],
+      "scope": "related",
+      "form_kind": "Bilinear scores",
+      "factor_target": null,
+      "common_order": 18,
+      "imposed_constraints": [
+        "Rank limit",
+        "Simplex",
+        "Fixed support"
+      ],
+      "algorithms": [
+        {
+          "name": "Dense scaled dot-product attention",
+          "blas_levels": [
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "Masked row softmax"
+          ],
+          "lapack": [],
+          "arithmetic": "For n tokens and head width d, constructing scores costs O(n²d) and normalizing rows costs O(n²).",
+          "storage": "O(n² + nd) per head when scores are materialized.",
+          "parallelism": "Compute per head, then normalize each query row independently.",
+          "gpu": "Dense scores require quadratic memory. The linked math backend exposes this computation.",
+          "communication": "A partition over keys requires a global maximum and normalization sum per query.",
+          "citation": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, Illia Polosukhin · Attention Is All You Need",
+          "reference": "https://arxiv.org/abs/1706.03762",
+          "id": "dense-sdpa",
+          "implementations": [
+            {
+              "name": "PyTorch",
+              "detail": "Python · Call scaled_dot_product_attention on projected queries, keys and values. Select SDPBackend.MATH for the unfused version.",
+              "url": "https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html"
+            }
+          ]
+        }
+      ],
+      "original_order": 21
     },
     {
       "id": "binary-mf",
@@ -724,745 +2805,6 @@
       ]
     },
     {
-      "id": "kmeans",
-      "short": "K-means",
-      "name": "Centroid Factorization",
-      "family": "Learning",
-      "formula": "A ≈ HC",
-      "use": "Group samples around representative centroids.",
-      "known": "A, k",
-      "unknown": "H, C",
-      "constraints": "Hᵢⱼ ∈ {0, 1}. H1 = 1. Centers are cluster means.",
-      "objective": "Minimize the sum of squared distances to the assigned centers.",
-      "check": "Scale features deliberately. Compare several restarts and inspect very small clusters.",
-      "task": "Clustering",
-      "keywords": "vector quantization segmentation clustering unsupervised",
-      "reference": "https://arxiv.org/abs/1512.07548",
-      "implementation": "https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html",
-      "resource_group": "kmeans",
-      "phase_transition": null,
-      "example": {
-        "language": "Python",
-        "code": "from sklearn.cluster import KMeans\nmodel = KMeans(n_clusters=k, n_init=10, random_state=0).fit(A)\ncenters, labels = model.cluster_centers_, model.labels_"
-      },
-      "assumptions": "HᵀH contains the cluster sizes. Its diagonal entries need not equal one.",
-      "loss": "‖A − HC‖²F",
-      "symbols": "Rows of A are samples. For m samples and n features, H has m × k assignments and C has k × n center coordinates.",
-      "dx": {
-        "formula": "A = DX",
-        "known": "A, k",
-        "unknown": "D, X",
-        "loss": "‖A − DX‖²F",
-        "constraints": "Xᵢⱼ ∈ {0, 1}. 1ᵀX = 1ᵀ. Centers are cluster means.",
-        "symbols": "Transpose the row-sample data. D = Cᵀ contains k centers and X = Hᵀ contains one assignment per column. XXᵀ is diagonal with the cluster sizes.",
-        "assumptions": "XXᵀ counts the members of each cluster. Normalizing the rows of X to obtain XXᵀ = I generally changes its binary entries and requires rescaling the centers.",
-        "example": {
-          "language": "Python",
-          "code": "import numpy as np\nfrom sklearn.cluster import KMeans\nfit = KMeans(n_clusters=k, n_init=10, random_state=0).fit(A.T)\nD = fit.cluster_centers_.T\nX = np.eye(k)[:, fit.labels_]"
-        },
-        "roles": {
-          "A": "samples in columns",
-          "k": "cluster count",
-          "D": "centers",
-          "X": "assignments"
-        },
-        "constraint_lines": [
-          "Xᵢⱼ ∈ {0, 1}.",
-          "1ᵀX = 1ᵀ.",
-          "Centers are cluster means."
-        ]
-      },
-      "roles": {
-        "A": "samples in rows",
-        "k": "cluster count",
-        "H": "assignments",
-        "C": "centers"
-      },
-      "citation": "Christian Bauckhage · k-Means Clustering Is Matrix Factorization",
-      "goals": [
-        "Factorize"
-      ],
-      "software": "scikit-learn",
-      "constraint_lines": [
-        "Hᵢⱼ ∈ {0, 1}.",
-        "H1 = 1.",
-        "Centers are cluster means."
-      ],
-      "scope": "matrix",
-      "form_kind": "Assignment factorization",
-      "factor_target": "Sample matrix",
-      "common_order": 11,
-      "imposed_constraints": [
-        "Binary factors"
-      ],
-      "algorithms": [
-        {
-          "name": "Lloyd iterations · squared distance",
-          "blas_levels": [
-            3
-          ],
-          "kernels": [
-            "GEMM",
-            "Argmin",
-            "Segmented sums"
-          ],
-          "lapack": [],
-          "arithmetic": "O(mnk) per sweep for m samples, n features and k centers.",
-          "storage": "O(mn + kn + m + bk) for a tile of b samples with compact labels.",
-          "parallelism": "Assign samples independently and reduce sums and counts by cluster.",
-          "gpu": "Use matrix multiplication for all sample–center dot products and fuse the minimum search.",
-          "communication": "Keep samples partitioned and exchange k counts and k center sums each iteration.",
-          "citation": "Christian Bauckhage · k-Means Clustering Is Matrix Factorization",
-          "reference": "https://arxiv.org/abs/1512.07548",
-          "id": "lloyd-iterations-squared-distance",
-          "implementations": [
-            {
-              "name": "scikit-learn",
-              "detail": "Python · KMeans with algorithm=\"lloyd\".",
-              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html"
-            },
-            {
-              "name": "R stats",
-              "detail": "R · kmeans with algorithm=\"Lloyd\".",
-              "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kmeans.html"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "recommender",
-      "short": "Recommender MF",
-      "name": "Latent Factor Recommendation",
-      "family": "Learning",
-      "formula": "R ≈ UVᵀ",
-      "use": "Rank unseen items using sparse user interactions.",
-      "known": "Ω, RΩ, r",
-      "unknown": "U, V",
-      "constraints": "U and V have r columns. rank(UVᵀ) ≤ r. Fit only the observed entries.",
-      "objective": "Fit observed ratings with regularization, or optimize a confidence-weighted loss for implicit events.",
-      "check": "Use a time-respecting split. Evaluate top-k ranking separately from rating error and test cold starts.",
-      "task": "Missing data",
-      "keywords": "collaborative filtering Netflix recommendation systems ALS personalization",
-      "reference": "https://doi.org/10.1109/MC.2009.263",
-      "implementation": "https://github.com/benfred/implicit",
-      "resource_group": "recommender",
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "Use a loss appropriate for explicit ratings or implicit feedback.",
-      "loss": "‖PΩ(R − UVᵀ)‖²F",
-      "symbols": "RΩ contains ratings on Ω. U and V are user and item embeddings. PΩ zeros entries outside Ω. The displayed loss is for explicit ratings.",
-      "dx": {
-        "formula": "R = UVᵀ",
-        "known": "Ω, RΩ, r",
-        "unknown": "U, V",
-        "loss": "‖PΩ(R − UVᵀ)‖²F",
-        "constraints": "U and V have r columns. rank(UVᵀ) ≤ r. Fit only the observed entries.",
-        "symbols": "For explicit ratings the data matrix is R, the dictionary is U and the code matrix is Vᵀ. The observations are limited to Ω.",
-        "roles": {
-          "Ω": "rated pairs",
-          "RΩ": "ratings",
-          "r": "latent dimension",
-          "U": "user profiles",
-          "V": "item profiles"
-        },
-        "constraint_lines": [
-          "U and V have r columns.",
-          "rank(UVᵀ) ≤ r.",
-          "Fit only the observed entries."
-        ]
-      },
-      "roles": {
-        "Ω": "rated pairs",
-        "RΩ": "ratings",
-        "r": "latent dimension",
-        "U": "user profiles",
-        "V": "item profiles"
-      },
-      "citation": "Yehuda Koren, Robert Bell, Chris Volinsky · Matrix Factorization Techniques for Recommender Systems",
-      "goals": [
-        "Factorize"
-      ],
-      "software": "GitHub · benfred/implicit",
-      "constraint_lines": [
-        "U and V have r columns.",
-        "rank(UVᵀ) ≤ r.",
-        "Fit only the observed entries."
-      ],
-      "scope": "matrix",
-      "form_kind": "Observed-entry fit",
-      "factor_target": "Ratings matrix",
-      "common_order": 19,
-      "imposed_constraints": [
-        "Rank limit"
-      ],
-      "algorithms": [
-        {
-          "name": "Alternating least squares with optional ridge penalty",
-          "blas_levels": [
-            2,
-            3
-          ],
-          "kernels": [
-            "SYRK",
-            "Small Cholesky solves"
-          ],
-          "lapack": [
-            "DPOTRF",
-            "DPOTRS"
-          ],
-          "arithmetic": "O(sr² + (m + n)r³) per sweep for s ratings from m users on n items.",
-          "storage": "O(s + (m + n)r + r²) with serial local solves.",
-          "parallelism": "Solve user systems independently, then do the same for items. A positive ridge penalty adds a diagonal shift to each local system and changes the displayed loss.",
-          "gpu": "Bucket rows by observation count to batch similarly sized Gram products and solves.",
-          "communication": "Partition ratings by user or item and cache frequently accessed profiles.",
-          "citation": "Yehuda Koren, Robert Bell, Chris Volinsky · Matrix Factorization Techniques for Recommender Systems",
-          "reference": "https://doi.org/10.1109/MC.2009.263",
-          "id": "alternating-least-squares-with-optional-ridge-penalty",
-          "implementations": [
-            {
-              "name": "Jungle example · NumPy",
-              "detail": "Explicit ratings. Missing values are NaNs. The ridge penalty must be positive. This small example scans the full array.",
-              "code": "import numpy as np\n\ndef ratings(R, r, ridge=0.1, steps=10):\n    def fit(A, F):\n        out = []\n        for row in A:\n            keep = np.isfinite(row)\n            X = F[keep]\n            G = X.T @ X + ridge * np.eye(r)\n            out.append(np.linalg.solve(G, X.T @ row[keep]))\n        return np.array(out)\n    if ridge <= 0:\n        raise ValueError(\"Positive ridge required.\")\n    V = np.random.default_rng(0).normal(size=(R.shape[1], r))\n    for _ in range(steps):\n        U = fit(R, V)\n        V = fit(R.T, U)\n    return U, V\n"
-            }
-          ]
-        },
-        {
-          "name": "Stochastic gradient updates",
-          "blas_levels": [
-            1
-          ],
-          "kernels": [
-            "DOT",
-            "AXPY",
-            "Scaling"
-          ],
-          "lapack": [],
-          "arithmetic": "O(sr) per epoch for s ratings.",
-          "storage": "O(s + (m + n)r) including the ratings.",
-          "parallelism": "Updates on disjoint user and item pairs can run concurrently.",
-          "gpu": "Uncoordinated updates to popular items cause write conflicts.",
-          "communication": "Schedule disjoint rating tiles and move only the corresponding factor rows.",
-          "citation": "Yehuda Koren, Robert Bell, Chris Volinsky · Matrix Factorization Techniques for Recommender Systems",
-          "reference": "https://doi.org/10.1109/MC.2009.263",
-          "id": "stochastic-gradient-updates",
-          "implementations": [
-            {
-              "name": "Surprise",
-              "detail": "Python · SVD with biased=False uses stochastic updates on latent factors. The class name refers to the recommender model.",
-              "url": "https://surprise.readthedocs.io/en/latest/matrix_factorization.html"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "bss-ica",
-      "short": "ICA",
-      "name": "Independent Component Analysis",
-      "family": "Learning",
-      "formula": "Y = AS",
-      "use": "Unmix independent signals recorded by multiple sensors.",
-      "known": "Y, r",
-      "unknown": "A, S",
-      "constraints": "A has full column rank. Rows of S are independent. At most one Gaussian row.",
-      "objective": "Center and whiten the observations, then maximize a contrast such as non-Gaussianity.",
-      "check": "Sources are identifiable only up to scaling and permutation. Check stability across runs.",
-      "task": "Source separation",
-      "keywords": "BSS blind source separation audio EEG cocktail party",
-      "reference": "https://www.cs.helsinki.fi/u/ahyvarin/papers/NN00new.pdf",
-      "implementation": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.FastICA.html",
-      "resource_group": "bss-ica",
-      "phase_transition": null,
-      "example": {
-        "language": "Python",
-        "code": "from sklearn.decomposition import FastICA\nica = FastICA(n_components=k, random_state=0)\nS = ica.fit_transform(Y.T).T\nA = ica.mixing_"
-      },
-      "assumptions": "The mixing matrix stays fixed across samples and there are at least as many sensors as sources in this model.",
-      "loss": "ICA contrast",
-      "symbols": "Y contains sensor mixtures, r is the number of sources, A mixes the r source signals in S. Reconstruction error alone cannot identify independent sources.",
-      "dx": {
-        "formula": "Y = AX",
-        "known": "Y, r",
-        "unknown": "A, X",
-        "loss": "ICA contrast",
-        "constraints": "A has full column rank. Rows of X are independent. At most one Gaussian row.",
-        "symbols": "Y contains the mixtures. A is the mixing matrix and X = S holds r source signals. The residual checks fit. Identification requires an independence contrast.",
-        "example": {
-          "language": "Python",
-          "code": "from sklearn.decomposition import FastICA\nica = FastICA(n_components=r, random_state=0)\nX = ica.fit_transform(Y.T).T\nA = ica.mixing_"
-        },
-        "roles": {
-          "Y": "mixtures",
-          "r": "source count",
-          "A": "mixing matrix",
-          "X": "sources"
-        },
-        "constraint_lines": [
-          "A has full column rank.",
-          "Rows of X are independent.",
-          "At most one Gaussian row."
-        ]
-      },
-      "roles": {
-        "Y": "mixtures",
-        "r": "source count",
-        "A": "mixing matrix",
-        "S": "sources"
-      },
-      "citation": "Aapo Hyvärinen, Erkki Oja · Independent Component Analysis: Algorithms and Applications",
-      "goals": [
-        "Factorize"
-      ],
-      "software": "scikit-learn",
-      "constraint_lines": [
-        "A has full column rank.",
-        "Rows of S are independent.",
-        "At most one Gaussian row."
-      ],
-      "scope": "matrix",
-      "form_kind": "Source separation",
-      "factor_target": "Mixture matrix",
-      "common_order": 12,
-      "imposed_constraints": [
-        "Independence"
-      ],
-      "algorithms": [
-        {
-          "name": "Symmetric FastICA after whitening",
-          "blas_levels": [
-            3
-          ],
-          "kernels": [
-            "GEMM",
-            "Nonlinear contrast",
-            "Symmetric decorrelation"
-          ],
-          "lapack": [
-            "DSYEVD"
-          ],
-          "arithmetic": "O(nr² + r³) per iteration for n whitened samples and r sources. Whitening is separate.",
-          "storage": "O(nr + r²) after whitening.",
-          "parallelism": "Evaluate the independent-component contrasts by sample and combine small moment matrices.",
-          "gpu": "Large sample batches suit matrix products. Small eigensolves can limit scaling.",
-          "communication": "Reduce r × r moments and vector statistics across sample partitions.",
-          "citation": "Aapo Hyvärinen, Erkki Oja · Independent Component Analysis: Algorithms and Applications",
-          "reference": "https://www.cs.helsinki.fi/u/ahyvarin/papers/NN00new.pdf",
-          "id": "symmetric-fastica-after-whitening",
-          "implementations": [
-            {
-              "name": "scikit-learn",
-              "detail": "Python · FastICA with algorithm=\"parallel\" for simultaneous extraction.",
-              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.FastICA.html"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "plsi",
-      "short": "pLSI",
-      "name": "Probabilistic Latent Semantic Indexing",
-      "family": "Learning",
-      "formula": "P ≈ WH",
-      "use": "Describe document counts as mixtures of word distributions.",
-      "known": "P, n, r",
-      "unknown": "W, H",
-      "constraints": "Pᵢⱼ ≥ 0. Each column of P sums to 1. W has r columns. H has r rows. Wᵢⱼ ≥ 0. Hᵢⱼ ≥ 0. Each column of W sums to 1. Each column of H sums to 1. rank(WH) ≤ r.",
-      "objective": "Maximize multinomial log likelihood, often by expectation maximization.",
-      "check": "Monitor held-out likelihood. New documents require an inference step for their topic proportions.",
-      "task": "Source separation",
-      "keywords": "probabilistic latent semantic analysis pLSA topics corpus documents text topic modeling",
-      "reference": "https://doi.org/10.1145/312624.312649",
-      "implementation": null,
-      "resource_group": null,
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "A document is a mixture of topics. The word distribution conditional on a topic is shared across documents.",
-      "loss": "Weighted KL(P ∥ WH)",
-      "symbols": "Each column of P contains the observed word frequencies for one document. W has r columns with entries Wᵢₖ = P(word i given topic k). H has r rows with entries Hₖⱼ = P(topic k given document j). Weight each document by its token count nⱼ.",
-      "dx": {
-        "formula": "A = DX",
-        "known": "A, n, r",
-        "unknown": "D, X",
-        "loss": "Weighted KL(A ∥ DX)",
-        "constraints": "Dᵢⱼ ≥ 0. Xᵢⱼ ≥ 0. 1ᵀD = 1ᵀ. 1ᵀX = 1ᵀ. Aᵢⱼ ≥ 0. 1ᵀA = 1ᵀ. rank(DX) ≤ r.",
-        "symbols": "A contains empirical word frequencies per document. D contains P(w∣k) and X contains P(k∣d) for r topics. Weight each document’s KL by its token count nⱼ for the multinomial likelihood. D has r columns and X has r rows.",
-        "objective": "Fit topic probabilities by expectation maximization. For each column minimize KL from the empirical word distribution to its fitted mixture, weighted by document length.",
-        "roles": {
-          "A": "word frequencies",
-          "r": "topic count",
-          "D": "word profiles",
-          "X": "topic mixtures",
-          "n": "document lengths"
-        },
-        "constraint_lines": [
-          "Dᵢⱼ ≥ 0.",
-          "Xᵢⱼ ≥ 0.",
-          "1ᵀD = 1ᵀ.",
-          "1ᵀX = 1ᵀ.",
-          "Aᵢⱼ ≥ 0.",
-          "1ᵀA = 1ᵀ.",
-          "rank(DX) ≤ r."
-        ],
-        "computed": "The estimated word distributions are the columns of DX."
-      },
-      "roles": {
-        "P": "word frequencies",
-        "n": "document lengths",
-        "r": "topic count",
-        "W": "word profiles",
-        "H": "topic mixtures"
-      },
-      "citation": "Thomas Hofmann · Probabilistic Latent Semantic Indexing",
-      "goals": [
-        "Factorize"
-      ],
-      "constraint_lines": [
-        "Pᵢⱼ ≥ 0.",
-        "Each column of P sums to 1.",
-        "W has r columns.",
-        "H has r rows.",
-        "Wᵢⱼ ≥ 0.",
-        "Hᵢⱼ ≥ 0.",
-        "Each column of W sums to 1.",
-        "Each column of H sums to 1.",
-        "rank(WH) ≤ r."
-      ],
-      "scope": "matrix",
-      "form_kind": "Probabilistic factorization",
-      "factor_target": "Word frequencies",
-      "computed": "The estimated distribution in document j is the corresponding column of WH.",
-      "common_order": 71,
-      "imposed_constraints": [
-        "Nonnegativity",
-        "Rank limit",
-        "Simplex"
-      ],
-      "algorithms": [
-        {
-          "name": "Expectation–maximization over observed counts",
-          "blas_levels": [],
-          "kernels": [
-            "Sparse traversal",
-            "Topic probabilities",
-            "Segmented sums"
-          ],
-          "lapack": [],
-          "arithmetic": "O(sr) per iteration for s nonzero word–document counts and r topics.",
-          "storage": "O(s + (m + n)r) for m words and n documents when streaming topic weights.",
-          "parallelism": "Compute weights independently per nonzero, then accumulate word and document counts.",
-          "gpu": "Useful for large sparse batches. Shared words can cause contention.",
-          "communication": "Partition by document. Reduce word–topic totals once per iteration.",
-          "citation": "Thomas Hofmann · Probabilistic Latent Semantic Indexing",
-          "reference": "https://doi.org/10.1145/312624.312649",
-          "id": "expectation-maximization-over-observed-counts",
-          "implementations": [
-            {
-              "name": "Jungle example · NumPy",
-              "detail": "Pass a nonnegative word-by-document count matrix with no empty documents. The E step visits only positive counts.",
-              "code": "import numpy as np\n\ndef plsi(counts, r, steps=15):\n    if (counts < 0).any() or (counts.sum(0) == 0).any():\n        raise ValueError(\"Check counts and empty documents.\")\n    rng = np.random.default_rng(0)\n    def norm(A):\n        return A / A.sum(0)\n    W = norm(rng.random((len(counts), r)))\n    H = norm(rng.random((r, counts.shape[1])))\n    i, j = np.nonzero(counts)\n    for _ in range(steps):\n        B, C = np.zeros_like(W), np.zeros_like(H)\n        for u, v in zip(i, j):\n            p = W[u] * H[:, v]\n            q = counts[u, v] * p / p.sum()\n            B[u] += q\n            C[:, v] += q\n        W, H = norm(B), norm(C)\n    return W, H\n"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "gen-mf",
-      "short": "Weighted MF",
-      "name": "Weighted Low-Rank Approximation",
-      "family": "Low-rank",
-      "formula": "A ≈ UVᵀ",
-      "use": "Fit a low-rank model when observations differ in reliability.",
-      "known": "W, W ⊙ A, r",
-      "unknown": "U, V",
-      "constraints": "Wᵢⱼ ≥ 0. rank(UVᵀ) ≤ r. Ignore zero-weight entries.",
-      "objective": "Minimize ‖W ⊙ (A − UVᵀ)‖²F.",
-      "check": "Check errors by weight group. A single SVD of the weighted data generally solves a different problem.",
-      "task": "Missing data",
-      "keywords": "generalized matrix factorization confidence heteroscedastic noisy weighted mask",
-      "reference": "https://arxiv.org/abs/2406.02431",
-      "implementation": null,
-      "resource_group": "gen-mf",
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "Set weights to zero for missing entries. For inverse-variance fitting use inverse standard deviations as residual multipliers.",
-      "loss": "‖W ⊙ (A − UVᵀ)‖²F",
-      "symbols": "W contains residual weights. Only entries of A with positive weights need to be observed. U and V each have r columns.",
-      "dx": {
-        "formula": "L ≈ UVᵀ",
-        "known": "W, W ⊙ L, r",
-        "unknown": "U, V",
-        "loss": "‖W ⊙ (L − UVᵀ)‖²F",
-        "constraints": "Wᵢⱼ ≥ 0. rank(UVᵀ) ≤ r. Ignore zero-weight entries.",
-        "symbols": "L denotes the data, U is the dictionary and Vᵀ the codes. The mask and observed values are both needed.",
-        "objective": "Minimize ‖W ⊙ (L − UVᵀ)‖²F on the observed entries.",
-        "roles": {
-          "W": "weights",
-          "W ⊙ L": "weighted data",
-          "r": "rank limit",
-          "U": "left factor",
-          "V": "right factor"
-        },
-        "constraint_lines": [
-          "Wᵢⱼ ≥ 0.",
-          "rank(UVᵀ) ≤ r.",
-          "Ignore zero-weight entries."
-        ]
-      },
-      "roles": {
-        "W": "weights",
-        "W ⊙ A": "weighted data",
-        "r": "rank limit",
-        "U": "left factor",
-        "V": "right factor"
-      },
-      "citation": "David P. Woodruff, Taisuke Yasuda · Reweighted Solutions for Weighted Low Rank Approximation",
-      "goals": [
-        "Factorize"
-      ],
-      "constraint_lines": [
-        "Wᵢⱼ ≥ 0.",
-        "rank(UVᵀ) ≤ r.",
-        "Ignore zero-weight entries."
-      ],
-      "scope": "matrix",
-      "form_kind": "Weighted fit",
-      "factor_target": "Observed entries",
-      "common_order": 66,
-      "imposed_constraints": [
-        "Rank limit"
-      ],
-      "algorithms": [
-        {
-          "name": "Weighted alternating least squares",
-          "blas_levels": [
-            2,
-            3
-          ],
-          "kernels": [
-            "Row scaling",
-            "SYRK",
-            "Least squares"
-          ],
-          "lapack": [
-            "DGELS",
-            "DGELSY"
-          ],
-          "arithmetic": "O(sr² + (m + n)r³) per sweep for s positively weighted entries.",
-          "storage": "O(s + (m + n)r) plus local least-squares workspace.",
-          "parallelism": "Independent weighted fits for one side at a time. Use a rank-aware solver for deficient local systems.",
-          "gpu": "Batch by local row length. Irregular weights reduce reuse.",
-          "communication": "Store both row and column access patterns if memory permits, avoiding a global transpose each sweep.",
-          "citation": "David P. Woodruff, Taisuke Yasuda · Reweighted Solutions for Weighted Low Rank Approximation",
-          "reference": "https://arxiv.org/abs/2406.02431",
-          "id": "weighted-alternating-least-squares",
-          "implementations": [
-            {
-              "name": "Jungle example · NumPy",
-              "detail": "Dense arrays with nonnegative residual weights. Each row solve uses only positive weights.",
-              "code": "import numpy as np\n\ndef weighted(A, W, r, steps=10):\n    def fit(M, T, F):\n        rows = []\n        for y, t in zip(M, T):\n            j = t > 0\n            X = F[j] * t[j, None]\n            rows.append(np.linalg.lstsq(X, y[j] * t[j], rcond=None)[0])\n        return np.array(rows)\n    V = np.random.default_rng(0).normal(size=(A.shape[1], r))\n    for _ in range(steps):\n        U = fit(A, W, V)\n        V = fit(A.T, W.T, U)\n    return U, V\n"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "archetypal",
-      "short": "Archetypes",
-      "name": "Archetypal Analysis",
-      "family": "Learning",
-      "formula": "A ≈ ABX",
-      "use": "Explain samples as mixtures of extreme profiles in the data.",
-      "known": "A, r",
-      "unknown": "B, X",
-      "constraints": "Bᵢⱼ ≥ 0. Xᵢⱼ ≥ 0. Each B column sums to 1. Each X column sums to 1. Use r archetypes. rank(ABX) ≤ r.",
-      "objective": "Minimize squared reconstruction error by alternating convex-combination fits.",
-      "check": "Inspect whether outliers dominate extreme profiles. Resample to check stability.",
-      "task": "Source separation",
-      "keywords": "convex hull endmembers extremes archetypal analysis",
-      "reference": "https://www.jstor.org/stable/1269949",
-      "implementation": "https://github.com/ulfaslak/py_pcha",
-      "resource_group": "archetypal",
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "Profiles AB lie in the convex hull of the data. The fitted samples lie in the convex hull of the profiles.",
-      "loss": "‖A − ABX‖²F",
-      "symbols": "Columns of A are data points. B selects convex mixtures of those points. X expresses samples as mixtures of the resulting archetypes.",
-      "computed": "D = AB",
-      "dx": {
-        "formula": "A = DX",
-        "known": "A, r",
-        "unknown": "B, X",
-        "loss": "‖A − DX‖²F",
-        "constraints": "D = AB. Bᵢⱼ ≥ 0. Xᵢⱼ ≥ 0. Each B column sums to 1. Each X column sums to 1. Use r archetypes. rank(DX) ≤ r.",
-        "symbols": "D contains r archetypes. Each is a convex combination of the data. X expresses data columns as convex combinations of archetypes. D has r columns and X has r rows.",
-        "roles": {
-          "A": "samples",
-          "r": "archetype count",
-          "B": "mixing weights",
-          "X": "coordinates"
-        },
-        "constraint_lines": [
-          "D = AB.",
-          "Bᵢⱼ ≥ 0.",
-          "Xᵢⱼ ≥ 0.",
-          "Each B column sums to 1.",
-          "Each X column sums to 1.",
-          "Use r archetypes.",
-          "rank(DX) ≤ r."
-        ]
-      },
-      "roles": {
-        "A": "samples",
-        "r": "archetype count",
-        "B": "mixing weights",
-        "X": "coordinates"
-      },
-      "citation": "Adele Cutler, Leo Breiman · Archetypal Analysis",
-      "goals": [
-        "Factorize"
-      ],
-      "software": "GitHub · ulfaslak/py_pcha",
-      "constraint_lines": [
-        "Bᵢⱼ ≥ 0.",
-        "Xᵢⱼ ≥ 0.",
-        "Each B column sums to 1.",
-        "Each X column sums to 1.",
-        "Use r archetypes.",
-        "rank(ABX) ≤ r."
-      ],
-      "scope": "matrix",
-      "form_kind": "Constrained factorization",
-      "factor_target": "Data matrix",
-      "common_order": 67,
-      "imposed_constraints": [
-        "Nonnegativity",
-        "Rank limit",
-        "Simplex"
-      ],
-      "algorithms": [
-        {
-          "name": "Projected gradient on two simplices",
-          "blas_levels": [
-            3
-          ],
-          "kernels": [
-            "GEMM",
-            "Simplex projection"
-          ],
-          "lapack": [],
-          "arithmetic": "O(mnr + nr log n + nr log r) per pair of gradient steps with sorting projections and r ≤ min(m,n).",
-          "storage": "O(mn + mr + nr) with an explicit residual.",
-          "parallelism": "Project each column independently after its gradient step.",
-          "gpu": "Large matrix products are suitable. Batched sorting can bottleneck the projections.",
-          "communication": "Cache the archetypes during each code update. Reduce gradients over sample tiles.",
-          "citation": "Adele Cutler, Leo Breiman · Archetypal Analysis",
-          "reference": "https://www.jstor.org/stable/1269949",
-          "id": "projected-gradient-on-two-simplices",
-          "implementations": [
-            {
-              "name": "Archetypes",
-              "detail": "Python · select pgd for projected gradient on the simplex.",
-              "url": "https://archetypes.readthedocs.io/en/stable/reference/optimization-methods.html"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "kmedians",
-      "short": "K-medians",
-      "name": "Median-Based Clustering",
-      "family": "Learning",
-      "formula": "A ≈ HC",
-      "use": "Cluster data with less sensitivity to extreme coordinates.",
-      "known": "A, k",
-      "unknown": "H, C",
-      "constraints": "Hᵢⱼ ∈ {0, 1}. H1 = 1. Use coordinatewise medians.",
-      "objective": "Minimize entrywise absolute deviations. Alternate assignment and per-coordinate median updates.",
-      "check": "Distinguish medians from medoids, which must be observed samples. Check tie handling and empty groups.",
-      "task": "Clustering",
-      "keywords": "L1 Manhattan robust centers medians",
-      "reference": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py",
-      "implementation": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py",
-      "resource_group": "kmeans",
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "The coordinatewise median minimizes the sum of absolute deviations within a fixed cluster.",
-      "loss": "‖A − HC‖₁",
-      "symbols": "A contains m samples in rows. H is the m × k assignment matrix and C contains k centers. The loss is the sum of absolute entrywise deviations.",
-      "dx": {
-        "formula": "A = DX",
-        "known": "A, k",
-        "unknown": "D, X",
-        "loss": "‖A − DX‖₁",
-        "constraints": "Xᵢⱼ ∈ {0, 1}. 1ᵀX = 1ᵀ. Use coordinatewise medians.",
-        "symbols": "Transpose the row-sample data. D = Cᵀ stores k centers and X = Hᵀ has one assignment per sample. The loss is entrywise absolute deviation.",
-        "roles": {
-          "A": "samples in columns",
-          "k": "cluster count",
-          "D": "centers",
-          "X": "assignments"
-        },
-        "constraint_lines": [
-          "Xᵢⱼ ∈ {0, 1}.",
-          "1ᵀX = 1ᵀ.",
-          "Use coordinatewise medians."
-        ]
-      },
-      "roles": {
-        "A": "samples in rows",
-        "k": "cluster count",
-        "H": "assignments",
-        "C": "centers"
-      },
-      "citation": "Andrei Novikov · PyClustering, K-medians implementation",
-      "goals": [
-        "Factorize"
-      ],
-      "software": "GitHub · annoviko/pyclustering",
-      "constraint_lines": [
-        "Hᵢⱼ ∈ {0, 1}.",
-        "H1 = 1.",
-        "Use coordinatewise medians."
-      ],
-      "scope": "matrix",
-      "form_kind": "Assignment factorization",
-      "factor_target": "Sample matrix",
-      "common_order": 62,
-      "imposed_constraints": [
-        "Binary factors"
-      ],
-      "algorithms": [
-        {
-          "name": "Lloyd iterations · absolute distance",
-          "blas_levels": [],
-          "kernels": [
-            "Absolute differences",
-            "Argmin",
-            "Median selection"
-          ],
-          "lapack": [],
-          "arithmetic": "O(mnk) per sweep for m samples, n features and k centers with linear-time median selection.",
-          "storage": "O(mn + nk + m) with streamed distances.",
-          "parallelism": "Compute distances in parallel. Each cluster and feature needs a median.",
-          "gpu": "Distance tiles are regular. Median selection and uneven clusters can dominate.",
-          "communication": "Partition by cluster for selection. Exact medians generally require more exchange than sums and counts.",
-          "citation": "Andrei Novikov · PyClustering, K-medians implementation",
-          "reference": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py",
-          "id": "lloyd-iterations-absolute-distance",
-          "implementations": [
-            {
-              "name": "PyClustering",
-              "detail": "Python · kmedians with Manhattan distance for the entrywise absolute loss.",
-              "url": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py"
-            }
-          ]
-        }
-      ]
-    },
-    {
       "id": "randnla",
       "short": "rSVD",
       "name": "Randomized SVD",
@@ -1578,105 +2920,6 @@
               "name": "PyTorch",
               "detail": "Python · torch.svd_lowrank with niter=0.",
               "url": "https://docs.pytorch.org/docs/stable/generated/torch.svd_lowrank.html"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "kernel",
-      "short": "Nyström",
-      "name": "Nyström Kernel Approximation",
-      "family": "Low-rank",
-      "formula": "K ≈ CW†Cᵀ",
-      "use": "Scale a kernel method using a subset of landmarks.",
-      "known": "K, J",
-      "unknown": "Φ",
-      "constraints": "K ⪰ 0. ΦΦᵀ = CW†Cᵀ. rank(ΦΦᵀ) ≤ landmark count. Use landmarks in J.",
-      "objective": "Factor the landmark Gram block to obtain explicit features without constructing the full kernel.",
-      "check": "Compare held-out kernel values across landmark choices and regularization levels.",
-      "task": "Compression",
-      "keywords": "kernel factorizations PSD gram Gaussian processes machine learning RBF",
-      "reference": "https://papers.nips.cc/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html",
-      "implementation": "https://scikit-learn.org/stable/modules/generated/sklearn.kernel_approximation.Nystroem.html",
-      "resource_group": "kernel",
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "C and W are determined by the kernel and J. Form Φ using the inverse square root on the positive eigenspace of W. Discard tiny eigenvalues for numerical stability.",
-      "loss": "‖K − ΦΦᵀ‖²F",
-      "symbols": "J selects landmark indices from the kernel K. Φ is the feature factor sought by the Nyström approximation. The dagger denotes the pseudoinverse.",
-      "computed": "C = K[:,J] and W = K[J,J]",
-      "dx": {
-        "formula": "K ≈ ΦΦᵀ",
-        "known": "K, J",
-        "unknown": "Φ",
-        "loss": "‖K − ΦΦᵀ‖²F",
-        "constraints": "K ⪰ 0. ΦΦᵀ = CW†Cᵀ. rank(ΦΦᵀ) ≤ landmark count. Use landmarks in J.",
-        "symbols": "The two factors are tied. Use Φ as the dictionary and Φᵀ as the codes. J gives the Nyström landmarks.",
-        "roles": {
-          "K": "kernel matrix",
-          "J": "landmarks",
-          "Φ": "feature matrix"
-        },
-        "constraint_lines": [
-          "K ⪰ 0.",
-          "ΦΦᵀ = CW†Cᵀ.",
-          "rank(ΦΦᵀ) ≤ landmark count.",
-          "Use landmarks in J."
-        ]
-      },
-      "roles": {
-        "K": "kernel matrix",
-        "J": "landmarks",
-        "Φ": "feature matrix"
-      },
-      "citation": "Christopher K. I. Williams, Matthias Seeger · Using the Nyström Method to Speed Up Kernel Machines",
-      "goals": [
-        "Factorize",
-        "Accelerate application"
-      ],
-      "software": "scikit-learn",
-      "constraint_lines": [
-        "K ⪰ 0.",
-        "ΦΦᵀ = CW†Cᵀ.",
-        "rank(ΦΦᵀ) ≤ landmark count.",
-        "Use landmarks in J."
-      ],
-      "scope": "matrix",
-      "form_kind": "Low-rank factorization",
-      "factor_target": "Kernel matrix",
-      "common_order": 29,
-      "imposed_constraints": [
-        "Rank limit",
-        "Selected rows or columns"
-      ],
-      "algorithms": [
-        {
-          "name": "Landmark eigensolver",
-          "blas_levels": [
-            3
-          ],
-          "kernels": [
-            "Symmetric eigensolve",
-            "Column scaling",
-            "GEMM"
-          ],
-          "lapack": [
-            "DSYEVD"
-          ],
-          "arithmetic": "O(ℓ³ + nℓ²) for n samples and ℓ landmarks once kernel entries are available.",
-          "storage": "O(nℓ + ℓ²) when computing only the sampled columns.",
-          "parallelism": "Kernel columns and feature rows can be computed independently.",
-          "gpu": "Large feature products suit a GPU. Small landmark problems may stay on a CPU.",
-          "communication": "Stream the sampled columns and broadcast the small landmark transform once.",
-          "citation": "Christopher K. I. Williams, Matthias Seeger · Using the Nyström Method to Speed Up Kernel Machines",
-          "reference": "https://papers.nips.cc/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html",
-          "id": "landmark-eigensolver",
-          "implementations": [
-            {
-              "name": "Jungle example · NumPy",
-              "detail": "K is a real positive semidefinite kernel matrix. J lists the landmark indices. Return features F with K ≈ FFᵀ.",
-              "code": "import numpy as np\n\ndef landmarks(K, J, tol=1e-12):\n    C = K[:, J]\n    w, V = np.linalg.eigh(C[J, :])\n    use = w > tol * max(w[-1], 0)\n    return C @ (V[:, use] / np.sqrt(w[use]))\n"
             }
           ]
         }
@@ -1864,113 +3107,6 @@
               "name": "SciPy",
               "detail": "Python · interp_decomp with rand=False for deterministic column selection.",
               "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.interpolative.interp_decomp.html"
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "id": "tensor",
-      "short": "CP",
-      "name": "CANDECOMP / PARAFAC",
-      "family": "Tensor",
-      "formula": "T ≈ ∑ⱼ aⱼ ⊗ bⱼ ⊗ cⱼ",
-      "use": "Identify shared components across three or more modes.",
-      "known": "T, r",
-      "unknown": "aⱼ, bⱼ, cⱼ",
-      "constraints": "Use at most r terms. Each term has rank one. One vector per mode.",
-      "objective": "Fit rank-one terms jointly, often with alternating least squares.",
-      "check": "Watch for diverging factor norms and cancelling components. A best fixed-rank fit need not exist.",
-      "task": "Source separation",
-      "keywords": "CPD tensor decomposition chemometrics PARAFAC canonical polyadic tensor decomposition",
-      "reference": "https://doi.org/10.1137/07070111X",
-      "implementation": "https://tensorly.org/stable/modules/generated/tensorly.decomposition.parafac.html",
-      "resource_group": "tensor",
-      "phase_transition": null,
-      "example": {
-        "language": "Python",
-        "code": "from tensorly.decomposition import parafac\nweights, factors = parafac(T, rank=k, random_state=0)"
-      },
-      "assumptions": "Each term is an outer product. Scaling and ordering are ambiguous.",
-      "loss": "‖T − T̂‖²F",
-      "symbols": "T is the input tensor. The vectors indexed by j give components in the three modes. T̂ denotes the reconstructed tensor.",
-      "dx": {
-        "formula": "T ≈ ∑ⱼ aⱼ ⊗ bⱼ ⊗ cⱼ",
-        "known": "T, r",
-        "unknown": "aⱼ, bⱼ, cⱼ",
-        "loss": "‖T − T̂‖²F",
-        "constraints": "Use at most r terms. Each term has rank one. One vector per mode.",
-        "symbols": "T is the input tensor. The vectors indexed by j give components in the three modes. T̂ denotes the reconstructed tensor.",
-        "roles": {
-          "T": "data tensor",
-          "r": "component count",
-          "aⱼ": "mode 1 vector",
-          "bⱼ": "mode 2 vector",
-          "cⱼ": "mode 3 vector"
-        },
-        "constraint_lines": [
-          "Use at most r terms.",
-          "Each term has rank one.",
-          "One vector per mode."
-        ]
-      },
-      "roles": {
-        "T": "data tensor",
-        "r": "component count",
-        "aⱼ": "mode 1 vector",
-        "bⱼ": "mode 2 vector",
-        "cⱼ": "mode 3 vector"
-      },
-      "citation": "Tamara G. Kolda, Brett W. Bader · Tensor Decompositions and Applications",
-      "goals": [
-        "Factorize"
-      ],
-      "software": "TensorLy",
-      "constraint_lines": [
-        "Use at most r terms.",
-        "Each term has rank one.",
-        "One vector per mode."
-      ],
-      "scope": "tensor",
-      "form_kind": "Tensor factorization",
-      "factor_target": "Input tensor",
-      "common_order": 20,
-      "imposed_constraints": [
-        "Rank limit"
-      ],
-      "algorithms": [
-        {
-          "name": "CP alternating least squares",
-          "blas_levels": [
-            3
-          ],
-          "kernels": [
-            "Matricized tensor times Khatri–Rao product",
-            "Gram matrices",
-            "Small solves"
-          ],
-          "lapack": [
-            "DPOTRF",
-            "DPOTRS"
-          ],
-          "arithmetic": "O(IJKr + (I + J + K)r² + r³) per dense sweep on I × J × K entries at rank r with three modes.",
-          "storage": "O(IJK + (I + J + K)r + r²) when contracting in tiles.",
-          "parallelism": "Parallelize the contractions over tensor tiles. Update one mode at a time.",
-          "gpu": "Contiguous contractions can use large dense products. Strided modes need special layouts.",
-          "communication": "Avoid materializing the full Khatri–Rao product. Reuse partial contractions for several modes.",
-          "citation": "K. Hayashi, G. Ballard, J. Jiang, M. Tobia · Shared Memory Parallelization of MTTKRP for Dense Tensors",
-          "reference": "https://arxiv.org/abs/1708.08976",
-          "id": "cp-alternating-least-squares",
-          "implementations": [
-            {
-              "name": "TensorLy",
-              "detail": "Python · parafac fits a CP model by alternating least squares.",
-              "url": "https://tensorly.org/stable/modules/generated/tensorly.decomposition.parafac.html"
-            },
-            {
-              "name": "Tensor Toolbox",
-              "detail": "MATLAB · cp_als.",
-              "url": "https://www.tensortoolbox.org/cp_als_doc.html"
             }
           ]
         }
@@ -3489,6 +4625,112 @@
       ]
     },
     {
+      "id": "dmd",
+      "short": "DMD",
+      "name": "Dynamic Mode Decomposition",
+      "family": "Low-rank",
+      "formula": "Y ≈ ΦΛΦ†X",
+      "use": "Identify growing, decaying and oscillating modes from snapshots.",
+      "known": "X, Y, r",
+      "unknown": "Φ, Λ",
+      "constraints": "Λ is diagonal. Φ has r columns. rank(ΦΛΦ†) ≤ r.",
+      "objective": "Fit Y ≈ KX by least squares and analyze a projection of K onto a truncated singular basis.",
+      "check": "Validate multi-step forecasts. Sampling rate can alias oscillations and noise can bias growth rates.",
+      "task": "Spectral analysis",
+      "keywords": "time series fluid dynamics Koopman system identification snapshot model reduction",
+      "reference": "https://arxiv.org/abs/2402.07463",
+      "implementation": "https://github.com/PyDMD/PyDMD",
+      "resource_group": null,
+      "phase_transition": null,
+      "example": null,
+      "assumptions": "A modal reconstruction presumes a suitable approximately invariant subspace and a diagonalizable reduced map.",
+      "loss": "‖Y − ΦΛΦ†X‖²F",
+      "symbols": "X and Y contain paired snapshots. The columns of Φ are modes and the entries on the diagonal of Λ are their eigenvalues.",
+      "roles": {
+        "X": "snapshots",
+        "Y": "next snapshots",
+        "r": "mode count",
+        "Φ": "modes",
+        "Λ": "eigenvalues"
+      },
+      "citation": "Sara M. Ichinaga, Francesco Andreuzzi, Nicola Demo, Marco Tezzele, Karl Lapo, Gianluigi Rozza, Steven L. Brunton, J. Nathan Kutz · PyDMD: A Python package for robust dynamic mode decomposition",
+      "goals": [
+        "Model"
+      ],
+      "software": "GitHub · PyDMD/PyDMD",
+      "constraint_lines": [
+        "Λ is diagonal.",
+        "Φ has r columns.",
+        "rank(ΦΛΦ†) ≤ r."
+      ],
+      "scope": "related",
+      "form_kind": "Dynamics model",
+      "factor_target": null,
+      "common_order": 30,
+      "imposed_constraints": [
+        "Rank limit"
+      ],
+      "algorithms": []
+    },
+    {
+      "id": "spai",
+      "short": "SPAI",
+      "name": "Sparse Approximate Inverse",
+      "formula": "AB ≈ I",
+      "known": "A, pattern",
+      "unknown": "B",
+      "constraints": "B is sparse. Limit support per column.",
+      "loss": "‖I − AB‖²F",
+      "symbols": "A is the square system matrix. B approximates A⁻¹ for right preconditioning. A pattern limits the entries fitted in each column.",
+      "use": "Apply an approximate inverse by one sparse matrix-vector multiplication.",
+      "objective": "For column j, fit Abⱼ to the jth unit vector on the allowed support. The resulting least-squares problems are independent. Solve ABy = b and recover x = By.",
+      "assumptions": "An economical support must approximate the important couplings of the inverse. A general SPAI need not be symmetric positive definite.",
+      "check": "Measure fill, setup time, product time and the true residual. A small Frobenius error alone does not determine Krylov convergence.",
+      "keywords": "SPAI sparse approximate inverse right preconditioner preconditioning preconditioners Krylov parallel",
+      "reference": "https://petsc.org/release/manualpages/PC/PCSPAI/",
+      "implementation": "https://petsc.org/release/manualpages/PC/PCSPAI/",
+      "example": null,
+      "resource_group": "fast-solvers",
+      "phase_transition": null,
+      "family": "Sparse",
+      "task": "Linear systems",
+      "roles": {
+        "A": "system matrix",
+        "pattern": "allowed entries",
+        "B": "inverse estimate"
+      },
+      "citation": "PETSc developers · PCSPAI",
+      "goals": [
+        "Precondition",
+        "Invert",
+        "Accelerate application"
+      ],
+      "preconditioner": {
+        "group": "Sparse inverse",
+        "system": "General",
+        "access": "Explicit entries",
+        "gpu": "Parallel",
+        "setup": "High",
+        "apply": "Low",
+        "build": "Fit sparse inverse columns",
+        "action": "One sparse product",
+        "order": 15
+      },
+      "software": "PETSc",
+      "constraint_lines": [
+        "B is sparse.",
+        "Limit support per column."
+      ],
+      "scope": "related",
+      "form_kind": "Sparse inverse fit",
+      "factor_target": null,
+      "common_order": 50,
+      "imposed_constraints": [
+        "Sparsity"
+      ],
+      "algorithms": []
+    },
+    {
       "id": "svd",
       "short": "SVD",
       "name": "Singular Value Decomposition",
@@ -3645,7 +4887,8 @@
             }
           ]
         }
-      ]
+      ],
+      "original_order": 1
     },
     {
       "id": "qr",
@@ -4269,449 +5512,6 @@
       ]
     },
     {
-      "id": "compressed-sensing",
-      "short": "Compressed sensing",
-      "name": "Compressed Sensing (CS)",
-      "family": "Sparse",
-      "formula": "y = Ax + e",
-      "use": "Recover a sparse signal from fewer measurements than unknowns.",
-      "known": "A, y, ε",
-      "unknown": "x",
-      "constraints": "A is m × n. m < n. x has at most k nonzeros. ‖y − Ax‖₂ ≤ ε.",
-      "objective": "Basis pursuit minimizes ‖x‖₁ subject to Ax = y. For noisy data, basis pursuit denoising minimizes ‖x‖₁ subject to ‖Ax − y‖₂ ≤ ε. The sparsity budget describes the signal model. Neither convex program needs k as an input.",
-      "check": "Verify the residual and test support stability against small perturbations. A small residual alone cannot identify x. If x = Ψα is sparse in a known basis Ψ, recover α using AΨ.",
-      "task": "Inverse problems",
-      "keywords": "compressed sensing compressive sensing CS SMV basis pursuit BP BPDN sparse recovery underdetermined measurements l1 ℓ1 sparsity restricted isometry RIP OMP CoSaMP IHT AMP single measurement vector",
-      "reference": "https://arxiv.org/abs/math/0503066",
-      "implementation": "https://spgl1.readthedocs.io/en/latest/api/generated/spgl1.spg_bpdn.html",
-      "resource_group": "compressed-sensing",
-      "phase_transition": {
-        "scope": "For noiseless basis pursuit with random Gaussian sensing matrices, the chance of exact recovery changes sharply with the sampling ratio δ = m/n and normalized sparsity ρ = k/m. These empirical boundaries depend on the signal model and solver.",
-        "evidence": "https://arxiv.org/abs/0906.2530"
-      },
-      "example": {
-        "language": "Python",
-        "code": "import numpy as np\nfrom scipy.optimize import linprog\n\n# Basis pursuit for exact data. Write x = u - v with u, v >= 0.\nA = np.array([[1., 0., 1.], [0., 1., 1.]])\ny = np.array([1., 1.])\nn = A.shape[1]\nfit = linprog(np.ones(2*n), A_eq=np.c_[A, -A],\n              b_eq=y, bounds=(0, None), method=\"highs\")\nif not fit.success:\n    raise RuntimeError(fit.message)\nx = fit.x[:n] - fit.x[n:]\nassert np.allclose(A @ x, y)\nprint(x)  # [0. 0. 1.]"
-      },
-      "assumptions": "The sensing map must distinguish sparse signals. For uniform noiseless identification, no nonzero vector in the nullspace of A may have at most 2k nonzeros. Basis pursuit needs an additional recovery condition such as the ℓ₁ nullspace property.",
-      "loss": "‖Ax − y‖²₂",
-      "symbols": "A is the sensing matrix, y contains m measurements and x has n entries. The noise e = y − Ax has norm at most ε. Set ε = 0 for exact data. k describes the support budget.",
-      "computed": "e = y − Ax",
-      "dx": {
-        "formula": "y = Ax",
-        "known": "A, y, ε",
-        "unknown": "x",
-        "loss": "‖y − Ax‖²₂",
-        "constraints": "A is m × n. m < n. x has at most k nonzeros. ‖y − Ax‖₂ ≤ ε.",
-        "symbols": "A is the known sensing matrix and y the data. The coefficient vector x has length n. Noise is represented by the residual. ε = 0 gives the exact equation. The model bound k limits the number of nonzeros. Basis pursuit can run without this bound.",
-        "roles": {
-          "A": "sensing matrix",
-          "y": "measurements",
-          "ε": "noise bound",
-          "x": "signal"
-        },
-        "constraint_lines": [
-          "A is m × n.",
-          "m < n.",
-          "x has at most k nonzeros.",
-          "‖y − Ax‖₂ ≤ ε."
-        ]
-      },
-      "roles": {
-        "A": "sensing matrix",
-        "y": "measurements",
-        "ε": "noise bound",
-        "x": "signal"
-      },
-      "citation": "Emmanuel Candes, Justin Romberg, Terence Tao · Stable Signal Recovery from Incomplete and Inaccurate Measurements",
-      "phase_citation": "David L. Donoho, Jared Tanner · Observed Universality of Phase Transitions in High-Dimensional Geometry, with Implications for Modern Data Analysis and Signal Processing",
-      "goals": [
-        "Invert"
-      ],
-      "software": "SPGL1",
-      "constraint_lines": [
-        "A is m × n.",
-        "m < n.",
-        "x has at most k nonzeros.",
-        "‖y − Ax‖₂ ≤ ε."
-      ],
-      "scope": "related",
-      "form_kind": "Sparse recovery",
-      "factor_target": null,
-      "common_order": 8,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "rpca",
-      "short": "Robust PCA",
-      "name": "Robust Principal Component Analysis",
-      "family": "Sparse",
-      "formula": "A = L + S",
-      "use": "Separate a stable background from sparse outliers.",
-      "known": "A, λ",
-      "unknown": "L, S",
-      "constraints": "L is low rank. S is entrywise sparse. L + S = A.",
-      "objective": "Principal component pursuit minimizes ‖L‖* + λ‖S‖₁ subject to exact reconstruction.",
-      "check": "Inspect both the rank and the support. Persistent foreground objects can leak into L. Try SPCP for diffuse noise.",
-      "task": "Denoising",
-      "keywords": "robust pca PCP video background anomalies outliers sparse corruption surveillance video anomaly detection outlier removal RPCA",
-      "reference": "https://arxiv.org/abs/0912.3599",
-      "implementation": "https://github.com/dganguli/robust-pca",
-      "resource_group": "rpca",
-      "phase_transition": {
-        "evidence": "https://arxiv.org/abs/0912.3599",
-        "scope": "For incoherent low-rank components and randomly placed corruption, recovery depends on rank and support density. See the numerical experiments on exact separation."
-      },
-      "example": {
-        "language": "Python",
-        "code": "import cvxpy as cp\nL, S = cp.Variable(A.shape), cp.Variable(A.shape)\nlam = max(A.shape) ** -0.5\nloss = cp.normNuc(L) + lam * cp.norm1(S)\nproblem = cp.Problem(cp.Minimize(loss), [L + S == A])\nproblem.solve()  # inspect problem.status, L.value, S.value"
-      },
-      "assumptions": "The singular vectors of L should be spread out. The support of S cannot imitate low rank.",
-      "loss": "‖L‖* + λ‖S‖₁",
-      "symbols": "L represents the background and S the outliers. Both match the dimensions of A. The displayed penalty is for principal component pursuit with λ > 0.",
-      "roles": {
-        "A": "observations",
-        "L": "background",
-        "S": "outliers",
-        "λ": "sparsity weight"
-      },
-      "citation": "Emmanuel J. Candes, Xiaodong Li, Yi Ma, John Wright · Robust Principal Component Analysis?",
-      "phase_citation": "Emmanuel J. Candes, Xiaodong Li, Yi Ma, John Wright · Robust Principal Component Analysis?",
-      "goals": [
-        "Decompose"
-      ],
-      "software": "GitHub · dganguli/robust-pca",
-      "constraint_lines": [
-        "L is low rank.",
-        "S is entrywise sparse.",
-        "L + S = A."
-      ],
-      "scope": "related",
-      "form_kind": "Additive decomposition",
-      "factor_target": null,
-      "common_order": 9,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "matrix-completion",
-      "short": "Matrix completion",
-      "name": "Low-rank Matrix Completion",
-      "family": "Low-rank",
-      "formula": "PΩ(M) = PΩ(L)",
-      "use": "Predict missing entries from a sparse set of observations.",
-      "known": "Ω, MΩ",
-      "unknown": "L",
-      "constraints": "L is low rank. Exact data match on Ω.",
-      "objective": "Minimize the nuclear norm under observed-entry constraints, or fit a regularized product for noisy data.",
-      "check": "Hold out observed entries following the deployment pattern. Never treat missing values as measured zeros.",
-      "task": "Missing data",
-      "keywords": "inpainting recommendation masked observations Netflix",
-      "reference": "https://arxiv.org/abs/0805.4471",
-      "implementation": "https://www.cvxpy.org/",
-      "resource_group": "matrix-completion",
-      "phase_transition": {
-        "evidence": "https://arxiv.org/abs/0805.4471",
-        "scope": "At fixed dimensions and incoherence, more observed entries can trigger a sharp rise in exact recovery. A sufficient bound need not locate the observed transition."
-      },
-      "example": {
-        "language": "Python",
-        "code": "import cvxpy as cp\nL = cp.Variable(M.shape)\n# mask is True for the measured entries only\ncp.Problem(cp.Minimize(cp.normNuc(L)), [L[mask] == M[mask]]).solve()"
-      },
-      "assumptions": "Classical exact recovery needs incoherence and sufficiently diverse samples. Entire missing rows are unidentifiable without extra information.",
-      "loss": "‖L‖*",
-      "symbols": "Ω lists observed indices, MΩ gives their values and L is the completed matrix. PΩ keeps entries in Ω and zeros the rest.",
-      "dx": {
-        "formula": "AΩ = (DX)Ω",
-        "known": "Ω, AΩ, r",
-        "unknown": "D, X",
-        "loss": "‖PΩ(A − DX)‖²F",
-        "constraints": "rank(DX) ≤ r. Exact data match on Ω.",
-        "symbols": "This is the fixed-rank variant of the recovery problem. Only entries in Ω are given. The unknown matrix is represented by DX with at most r components.",
-        "computed": "L = DX",
-        "objective": "Fit D and X to the observed entries under the chosen rank budget.",
-        "example": {
-          "language": "Python",
-          "code": "import cvxpy as cp\nimport numpy as np\n# A contains the measured entries on a Boolean mask\nL = cp.Variable(A.shape)\ncp.Problem(cp.Minimize(cp.normNuc(L)), [L[mask] == A[mask]]).solve()\nU, s, Vh = np.linalg.svd(L.value, full_matrices=False)\nD, X = U[:, :r], s[:r, None] * Vh[:r]\n# Truncation may perturb measured entries\nprint(np.linalg.norm((D @ X - A)[mask]))"
-        },
-        "roles": {
-          "Ω": "sampled indices",
-          "AΩ": "observations",
-          "r": "rank limit",
-          "D": "basis",
-          "X": "coefficients"
-        },
-        "constraint_lines": [
-          "rank(DX) ≤ r.",
-          "Exact data match on Ω."
-        ],
-        "form_kind": "Factored recovery model"
-      },
-      "roles": {
-        "Ω": "sampled indices",
-        "MΩ": "observations",
-        "L": "completed matrix"
-      },
-      "citation": "Emmanuel J. Candes, Benjamin Recht · Exact Matrix Completion via Convex Optimization",
-      "phase_citation": "Emmanuel J. Candes, Benjamin Recht · Exact Matrix Completion via Convex Optimization",
-      "goals": [
-        "Invert"
-      ],
-      "software": "CVXPY",
-      "constraint_lines": [
-        "L is low rank.",
-        "Exact data match on Ω."
-      ],
-      "scope": "related",
-      "form_kind": "Matrix recovery",
-      "factor_target": null,
-      "common_order": 10,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "mmv",
-      "short": "MMV",
-      "name": "Multiple Measurement Vectors",
-      "family": "Sparse",
-      "formula": "Y = AX + E",
-      "use": "Locate sources that share a support across many snapshots.",
-      "known": "A, Y, ε, k",
-      "unknown": "X",
-      "constraints": "X has at most k active rows. ‖Y − AX‖F ≤ ε.",
-      "objective": "Penalize the sum of row norms under a residual bound, or use a joint greedy pursuit.",
-      "check": "Assess selected support under noise. Additional snapshots help most when they bring independent information.",
-      "task": "Inverse problems",
-      "keywords": "joint sparse recovery compressed sensing compressive sensing array processing joint sparsity localization multisnapshot",
-      "reference": "https://arxiv.org/abs/1004.3071",
-      "implementation": null,
-      "resource_group": "mmv",
-      "phase_transition": {
-        "evidence": "https://arxiv.org/abs/1111.5272",
-        "scope": "The joint-sparse Bayesian model relates recovery behavior to the measurement rate, row sparsity and number of snapshots."
-      },
-      "example": null,
-      "assumptions": "The columns share a common support budget. Highly coherent sensing columns can defeat support recovery.",
-      "loss": "‖Y − AX‖²F",
-      "symbols": "A is m × n. The p measurements in Y of size m × p share a sensing map. X is n × p. E = Y − AX is the noise and ε bounds its Frobenius norm.",
-      "computed": "E = Y − AX",
-      "dx": {
-        "formula": "Y = AX",
-        "known": "A, Y, ε, k",
-        "unknown": "X",
-        "loss": "‖Y − AX‖²F",
-        "constraints": "X has at most k active rows. ‖Y − AX‖F ≤ ε.",
-        "symbols": "Unlike source separation, A is known. Y holds p measurement vectors and X holds the p coefficient vectors. The residual absorbs the noise.",
-        "roles": {
-          "A": "sensing matrix",
-          "Y": "measurements",
-          "ε": "noise bound",
-          "X": "coefficients",
-          "k": "active row limit"
-        },
-        "constraint_lines": [
-          "X has at most k active rows.",
-          "‖Y − AX‖F ≤ ε."
-        ]
-      },
-      "roles": {
-        "A": "sensing matrix",
-        "Y": "measurements",
-        "ε": "noise bound",
-        "X": "coefficients",
-        "k": "active row limit"
-      },
-      "citation": "Kiryung Lee, Yoram Bresler, Marius Junge · Subspace Methods for Joint Sparse Recovery",
-      "phase_citation": "Justin Ziniel, Philip Schniter · Efficient High-Dimensional Inference in the Multiple Measurement Vector Problem",
-      "goals": [
-        "Invert"
-      ],
-      "constraint_lines": [
-        "X has at most k active rows.",
-        "‖Y − AX‖F ≤ ε."
-      ],
-      "scope": "related",
-      "form_kind": "Sparse recovery",
-      "factor_target": null,
-      "common_order": 15,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "mcs",
-      "short": "Matrix sensing",
-      "name": "Matrix Compressive Sensing",
-      "family": "Low-rank",
-      "formula": "b = 𝒜(L) + e",
-      "use": "Recover low rank from indirect linear measurements.",
-      "known": "𝒜, b, ε, r",
-      "unknown": "L",
-      "constraints": "𝒜 is linear. rank(L) ≤ r. ‖𝒜(L) − b‖₂ ≤ ε.",
-      "objective": "Minimize nuclear norm subject to a measurement error tolerance or optimize L = UVᵀ.",
-      "check": "Test the forward and adjoint pair with an inner product check. Reserve measurements for validation.",
-      "task": "Inverse problems",
-      "keywords": "compressed sensing compressive sensing recovery low rank inverse problem tomography",
-      "reference": "https://arxiv.org/abs/0706.4138",
-      "implementation": "https://www.cvxpy.org/",
-      "resource_group": "mcs",
-      "phase_transition": {
-        "evidence": "https://arxiv.org/abs/1303.6672",
-        "scope": "For Gaussian measurements, the statistical dimension of the nuclear-norm descent cone predicts a transition in exact convex recovery."
-      },
-      "example": null,
-      "assumptions": "In the noiseless case the nullspace must exclude nonzero differences of admissible solutions.",
-      "loss": "‖𝒜(L) − b‖²₂",
-      "symbols": "The operator 𝒜 measures an m × n matrix L. The vector b contains measurements and ε bounds the norm of the errors e.",
-      "computed": "e = b − 𝒜(L)",
-      "dx": {
-        "formula": "𝒜(L) = b",
-        "known": "𝒜, b, ε, r",
-        "unknown": "L",
-        "loss": "‖𝒜(L) − b‖²₂",
-        "constraints": "𝒜 is linear. rank(L) ≤ r. ‖𝒜(L) − b‖₂ ≤ ε.",
-        "symbols": "The unknown is a matrix measured by a linear map. Noise is included in the residual budget.",
-        "roles": {
-          "𝒜": "sensing map",
-          "b": "measurements",
-          "ε": "noise bound",
-          "r": "rank limit",
-          "L": "signal matrix"
-        },
-        "constraint_lines": [
-          "𝒜 is linear.",
-          "rank(L) ≤ r.",
-          "‖𝒜(L) − b‖₂ ≤ ε."
-        ]
-      },
-      "roles": {
-        "𝒜": "sensing map",
-        "b": "measurements",
-        "ε": "noise bound",
-        "r": "rank limit",
-        "L": "signal matrix"
-      },
-      "citation": "Benjamin Recht, Maryam Fazel, Pablo A. Parrilo · Guaranteed Minimum-Rank Solutions of Linear Matrix Equations via Nuclear Norm Minimization",
-      "phase_citation": "Dennis Amelunxen, Martin Lotz, Michael B. McCoy, Joel A. Tropp · Living on the edge: Phase transitions in convex programs with random data",
-      "goals": [
-        "Invert"
-      ],
-      "software": "CVXPY",
-      "constraint_lines": [
-        "𝒜 is linear.",
-        "rank(L) ≤ r.",
-        "‖𝒜(L) − b‖₂ ≤ ε."
-      ],
-      "scope": "related",
-      "form_kind": "Matrix recovery",
-      "factor_target": null,
-      "common_order": 16,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "lora",
-      "short": "LoRA",
-      "name": "Low-Rank Adaptation",
-      "family": "Learning",
-      "formula": "ΔW = sBA",
-      "use": "Fine-tune a large model with a small trainable update.",
-      "known": "W, s, r, data",
-      "unknown": "B, A",
-      "constraints": "W is frozen. B is d × r. A is r × k. rank(W′ − W) ≤ r.",
-      "objective": "Minimize task loss with the base weights frozen, using r(d + k) parameters per adapted matrix.",
-      "check": "Sweep r at a fixed validation budget and check that merged and unmerged outputs agree.",
-      "task": "Model training",
-      "keywords": "fine tuning large language models LLM PEFT QLoRA adapters",
-      "reference": "https://arxiv.org/abs/2106.09685",
-      "implementation": "https://github.com/huggingface/peft",
-      "resource_group": "lora",
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "The update has rank at most r. The full weight can remain full rank.",
-      "loss": "ℒ(W + sBA)",
-      "symbols": "W is the d × k base weight matrix. B and A parameterize the update scaled by s. ℒ is the training loss. The factors describe the learned change ΔW. W stays fixed.",
-      "computed": "W′ = W + ΔW",
-      "roles": {
-        "W": "base weights",
-        "s": "scale",
-        "r": "update rank",
-        "data": "training samples",
-        "B": "left factor",
-        "A": "right factor"
-      },
-      "citation": "Edward J. Hu, Yelong Shen, Phillip Wallis, Zeyuan Allen-Zhu, Yuanzhi Li, Shean Wang, Lu Wang, Weizhu Chen · LoRA: Low-Rank Adaptation of Large Language Models",
-      "goals": [
-        "Model"
-      ],
-      "software": "GitHub · huggingface/peft",
-      "constraint_lines": [
-        "W is frozen.",
-        "B is d × r.",
-        "A is r × k.",
-        "rank(W′ − W) ≤ r."
-      ],
-      "scope": "related",
-      "form_kind": "Factored update",
-      "factor_target": null,
-      "common_order": 17,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "self-attention",
-      "short": "Self-attention",
-      "name": "Bilinear attention scores",
-      "family": "Learning",
-      "formula": "S = XW_Q W_KᵀXᵀ",
-      "use": "Understand the rank bottleneck in token-to-token scores.",
-      "known": "X, M, d",
-      "unknown": "W_Q, W_K",
-      "constraints": "rank(S) ≤ d. Tied projections give S ⪰ 0. Pᵢⱼ ≥ 0. P1 = 1. Masked entries of P vanish.",
-      "objective": "Compute P = softmax_rows(S / √d + M) and apply it to values. Training optimizes task loss.",
-      "check": "Distinguish scores from probabilities. The tied-factor recovery transition is model-specific.",
-      "task": "Model training",
-      "keywords": "transformers QK bilinear softmax LLM heads attention matrices",
-      "reference": "https://arxiv.org/abs/1706.03762",
-      "implementation": "https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.scaled_dot_product_attention.html",
-      "resource_group": "self-attention",
-      "phase_transition": {
-        "evidence": "https://arxiv.org/abs/2402.03902",
-        "scope": "A solvable tied low-rank model changes from positional to semantic attention as sample density grows. This analysis covers a specific learning model."
-      },
-      "example": null,
-      "assumptions": "Unmasked scores have rank at most the head dimension. Row softmax can increase rank.",
-      "loss": "Task loss",
-      "symbols": "During training X contains tokens, M is the additive mask and d is the head width. W_Q and W_K are query and key projections. At inference they are known. Each query must have an allowed key. The score product parameterizes S. Applying the softmax can change its rank.",
-      "computed": "S = XW_Q W_KᵀXᵀ and P = softmax_rows(S / √d + M)",
-      "roles": {
-        "X": "tokens",
-        "M": "mask",
-        "d": "head width",
-        "W_Q": "query weights",
-        "W_K": "key weights"
-      },
-      "citation": "Ashish Vaswani, Noam Shazeer, Niki Parmar, Jakob Uszkoreit, Llion Jones, Aidan N. Gomez, Lukasz Kaiser, Illia Polosukhin · Attention Is All You Need",
-      "phase_citation": "Hugo Cui, Freya Behrens, Florent Krzakala, Lenka Zdeborová · A phase transition between positional and semantic learning in a solvable model of dot-product attention",
-      "goals": [
-        "Model"
-      ],
-      "software": "PyTorch",
-      "constraint_lines": [
-        "rank(S) ≤ d.",
-        "Tied projections give S ⪰ 0.",
-        "Pᵢⱼ ≥ 0.",
-        "P1 = 1.",
-        "Masked entries of P vanish."
-      ],
-      "scope": "related",
-      "form_kind": "Bilinear scores",
-      "factor_target": null,
-      "common_order": 18,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
       "id": "schur",
       "short": "Schur",
       "name": "Complex Schur Decomposition",
@@ -5102,52 +5902,6 @@
           ]
         }
       ]
-    },
-    {
-      "id": "dmd",
-      "short": "DMD",
-      "name": "Dynamic Mode Decomposition",
-      "family": "Low-rank",
-      "formula": "Y ≈ ΦΛΦ†X",
-      "use": "Identify growing, decaying and oscillating modes from snapshots.",
-      "known": "X, Y, r",
-      "unknown": "Φ, Λ",
-      "constraints": "Λ is diagonal. Φ has r columns. rank(ΦΛΦ†) ≤ r.",
-      "objective": "Fit Y ≈ KX by least squares and analyze a projection of K onto a truncated singular basis.",
-      "check": "Validate multi-step forecasts. Sampling rate can alias oscillations and noise can bias growth rates.",
-      "task": "Spectral analysis",
-      "keywords": "time series fluid dynamics Koopman system identification snapshot model reduction",
-      "reference": "https://arxiv.org/abs/2402.07463",
-      "implementation": "https://github.com/PyDMD/PyDMD",
-      "resource_group": null,
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "A modal reconstruction presumes a suitable approximately invariant subspace and a diagonalizable reduced map.",
-      "loss": "‖Y − ΦΛΦ†X‖²F",
-      "symbols": "X and Y contain paired snapshots. The columns of Φ are modes and the entries on the diagonal of Λ are their eigenvalues.",
-      "roles": {
-        "X": "snapshots",
-        "Y": "next snapshots",
-        "r": "mode count",
-        "Φ": "modes",
-        "Λ": "eigenvalues"
-      },
-      "citation": "Sara M. Ichinaga, Francesco Andreuzzi, Nicola Demo, Marco Tezzele, Karl Lapo, Gianluigi Rozza, Steven L. Brunton, J. Nathan Kutz · PyDMD: A Python package for robust dynamic mode decomposition",
-      "goals": [
-        "Model"
-      ],
-      "software": "GitHub · PyDMD/PyDMD",
-      "constraint_lines": [
-        "Λ is diagonal.",
-        "Φ has r columns.",
-        "rank(ΦΛΦ†) ≤ r."
-      ],
-      "scope": "related",
-      "form_kind": "Dynamics model",
-      "factor_target": null,
-      "common_order": 30,
-      "imposed_constraints": [],
-      "algorithms": []
     },
     {
       "id": "wiener-hopf",
@@ -6702,62 +7456,6 @@
       "algorithms": []
     },
     {
-      "id": "spai",
-      "short": "SPAI",
-      "name": "Sparse Approximate Inverse",
-      "formula": "AB ≈ I",
-      "known": "A, pattern",
-      "unknown": "B",
-      "constraints": "B is sparse. Limit support per column.",
-      "loss": "‖I − AB‖²F",
-      "symbols": "A is the square system matrix. B approximates A⁻¹ for right preconditioning. A pattern limits the entries fitted in each column.",
-      "use": "Apply an approximate inverse by one sparse matrix-vector multiplication.",
-      "objective": "For column j, fit Abⱼ to the jth unit vector on the allowed support. The resulting least-squares problems are independent. Solve ABy = b and recover x = By.",
-      "assumptions": "An economical support must approximate the important couplings of the inverse. A general SPAI need not be symmetric positive definite.",
-      "check": "Measure fill, setup time, product time and the true residual. A small Frobenius error alone does not determine Krylov convergence.",
-      "keywords": "SPAI sparse approximate inverse right preconditioner preconditioning preconditioners Krylov parallel",
-      "reference": "https://petsc.org/release/manualpages/PC/PCSPAI/",
-      "implementation": "https://petsc.org/release/manualpages/PC/PCSPAI/",
-      "example": null,
-      "resource_group": "fast-solvers",
-      "phase_transition": null,
-      "family": "Sparse",
-      "task": "Linear systems",
-      "roles": {
-        "A": "system matrix",
-        "pattern": "allowed entries",
-        "B": "inverse estimate"
-      },
-      "citation": "PETSc developers · PCSPAI",
-      "goals": [
-        "Precondition",
-        "Invert",
-        "Accelerate application"
-      ],
-      "preconditioner": {
-        "group": "Sparse inverse",
-        "system": "General",
-        "access": "Explicit entries",
-        "gpu": "Parallel",
-        "setup": "High",
-        "apply": "Low",
-        "build": "Fit sparse inverse columns",
-        "action": "One sparse product",
-        "order": 15
-      },
-      "software": "PETSc",
-      "constraint_lines": [
-        "B is sparse.",
-        "Limit support per column."
-      ],
-      "scope": "related",
-      "form_kind": "Sparse inverse fit",
-      "factor_target": null,
-      "common_order": 50,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
       "id": "h-matrix",
       "short": "H-matrix",
       "name": "Hierarchical Matrix Approximation",
@@ -7204,53 +7902,6 @@
       ]
     },
     {
-      "id": "spcp",
-      "short": "SPCP",
-      "name": "Stable Principal Component Pursuit",
-      "family": "Sparse",
-      "formula": "A = L + S + N",
-      "use": "Recover low rank in the presence of outliers and diffuse noise.",
-      "known": "A, δ, λ",
-      "unknown": "L, S",
-      "constraints": "L is low rank. S is entrywise sparse. ‖A − L − S‖F ≤ δ.",
-      "objective": "Minimize ‖L‖* + λ‖S‖₁ subject to the residual bound.",
-      "check": "Calibrate δ from a noise estimate. Too small a value forces background noise into the model.",
-      "task": "Denoising",
-      "keywords": "noisy robust PCA PCP noise video foreground denoising",
-      "reference": "https://arxiv.org/abs/1001.2363",
-      "implementation": "https://www.cvxpy.org/",
-      "resource_group": "spcp",
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "Assume sufficiently distinct low-rank and sparse components and a defensible estimate of the dense noise bound.",
-      "loss": "‖L‖* + λ‖S‖₁",
-      "symbols": "L and S represent background and outliers. δ bounds the noise. λ > 0 balances the two penalties.",
-      "computed": "N = A − L − S",
-      "roles": {
-        "A": "observations",
-        "δ": "noise bound",
-        "L": "background",
-        "S": "outliers",
-        "λ": "sparsity weight"
-      },
-      "citation": "Zihan Zhou, Xiaodong Li, John Wright, Emmanuel Candes, Yi Ma · Stable Principal Component Pursuit",
-      "goals": [
-        "Decompose"
-      ],
-      "software": "CVXPY",
-      "constraint_lines": [
-        "L is low rank.",
-        "S is entrywise sparse.",
-        "‖A − L − S‖F ≤ δ."
-      ],
-      "scope": "related",
-      "form_kind": "Additive decomposition",
-      "factor_target": null,
-      "common_order": 58,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
       "id": "takagi",
       "short": "Takagi",
       "name": "Autonne–Takagi Factorization",
@@ -7453,248 +8104,6 @@
       "form_kind": "Graph embedding",
       "factor_target": null,
       "common_order": 63,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "subspace-clustering",
-      "short": "SSC",
-      "name": "Sparse Subspace Clustering",
-      "family": "Sparse",
-      "formula": "A ≈ AX",
-      "use": "Group samples lying on a union of linear subspaces.",
-      "known": "A",
-      "unknown": "X",
-      "constraints": "diag(X) = 0. Each column of X is sparse.",
-      "objective": "Find sparse representations and apply spectral clustering to the symmetrized absolute coefficients.",
-      "check": "Look for connections across subspaces and disconnected pieces within each group.",
-      "task": "Clustering",
-      "keywords": "self representation low rank representation motion segmentation SSC ADMM",
-      "reference": "https://arxiv.org/abs/1203.1005",
-      "implementation": "https://github.com/JHUVisionLab/SSC-using-ADMM",
-      "resource_group": "subspace-clustering",
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "Samples come from a union of subspaces. A zero diagonal prevents trivial self-copying.",
-      "loss": "‖A − AX‖²F",
-      "symbols": "A contains samples in columns. X gives self-representation coefficients. A graph derived from X yields group labels.",
-      "computed": "Group labels from the affinity graph of X",
-      "dx": {
-        "formula": "A ≈ AX",
-        "known": "A",
-        "unknown": "X",
-        "loss": "‖A − AX‖²F",
-        "constraints": "diag(X) = 0. Each column of X is sparse.",
-        "symbols": "The dictionary is A itself. Each column of X represents one sample using the others.",
-        "roles": {
-          "A": "samples",
-          "X": "coefficients"
-        },
-        "constraint_lines": [
-          "diag(X) = 0.",
-          "Each column of X is sparse."
-        ]
-      },
-      "roles": {
-        "A": "samples",
-        "X": "coefficients"
-      },
-      "citation": "Ehsan Elhamifar, Rene Vidal · Sparse Subspace Clustering: Algorithm, Theory, and Applications",
-      "goals": [
-        "Cluster"
-      ],
-      "software": "GitHub · JHUVisionLab/SSC-using-ADMM",
-      "constraint_lines": [
-        "diag(X) = 0.",
-        "Each column of X is sparse."
-      ],
-      "scope": "related",
-      "form_kind": "Self-representation",
-      "factor_target": null,
-      "common_order": 64,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "graph-matching",
-      "short": "Graph matching",
-      "name": "Permutation Alignment",
-      "family": "Structured",
-      "formula": "A ≈ PBPᵀ",
-      "use": "Align corresponding nodes across two networks.",
-      "known": "A, B",
-      "unknown": "P",
-      "constraints": "Pᵢⱼ ∈ {0, 1}. One 1 per row. One 1 per column. Honor known matches.",
-      "objective": "Minimize ‖A − PBPᵀ‖²F, a quadratic assignment problem.",
-      "check": "Check against trusted node pairs. Graph automorphisms can make exact labels ambiguous.",
-      "task": "Geometry",
-      "keywords": "network alignment QAP permutation graph isomorphism FAQ",
-      "reference": "https://arxiv.org/abs/1112.5507",
-      "implementation": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.quadratic_assignment.html",
-      "resource_group": "graph-matching",
-      "phase_transition": {
-        "evidence": "https://arxiv.org/abs/2102.00082",
-        "scope": "For correlated random graphs, exact recovery and partial alignment have distinct criteria involving graph density and correlation."
-      },
-      "example": {
-        "language": "Python",
-        "code": "from scipy.optimize import quadratic_assignment\nresult = quadratic_assignment(A, B, options={\"maximize\": True})\npermutation = result.col_ind"
-      },
-      "assumptions": "One-to-one vertex correspondence. Seeded variants fix known pairs.",
-      "loss": "‖A − PBPᵀ‖²F",
-      "symbols": "A and B are the two n × n adjacency matrices. P aligns vertices across graphs.",
-      "dx": {
-        "formula": "A ≈ XBXᵀ",
-        "known": "A, B",
-        "unknown": "X",
-        "loss": "‖A − XBXᵀ‖²F",
-        "constraints": "Xᵢⱼ ∈ {0, 1}. X1 = 1. Xᵀ1 = 1. Honor known matches.",
-        "symbols": "X = P is the permutation aligning vertices of two observed graphs. B is given in pairwise matching.",
-        "objective": "Minimize ‖A − XBXᵀ‖²F, a quadratic assignment problem.",
-        "example": {
-          "language": "Python",
-          "code": "import numpy as np\nfrom scipy.optimize import quadratic_assignment\np = quadratic_assignment(A, B, options={\"maximize\": True}).col_ind\nX = np.eye(len(p))[p]"
-        },
-        "roles": {
-          "A": "graph 1",
-          "B": "graph 2",
-          "X": "alignment"
-        },
-        "constraint_lines": [
-          "Xᵢⱼ ∈ {0, 1}.",
-          "X1 = 1.",
-          "Xᵀ1 = 1.",
-          "Honor known matches."
-        ]
-      },
-      "roles": {
-        "A": "graph 1",
-        "B": "graph 2",
-        "P": "alignment"
-      },
-      "citation": "Joshua T. Vogelstein, John M. Conroy, Vince Lyzinski, Louis J. Podrazik, Steven G. Kratzer, Eric T. Harley, Donniell E. Fishkind, R. Jacob Vogelstein, Carey E. Priebe · Fast Approximate Quadratic Programming for Large (Brain) Graph Matching",
-      "phase_citation": "Yihong Wu, Jiaming Xu, Sophie H. Yu · Settling the Sharp Reconstruction Thresholds of Random Graph Matching",
-      "goals": [
-        "Align"
-      ],
-      "software": "SciPy",
-      "constraint_lines": [
-        "Pᵢⱼ ∈ {0, 1}.",
-        "One 1 per row.",
-        "One 1 per column.",
-        "Honor known matches."
-      ],
-      "scope": "related",
-      "form_kind": "Graph alignment",
-      "factor_target": null,
-      "common_order": 65,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "autoencoders",
-      "short": "Autoencoder",
-      "name": "Nonlinear encoder and decoder",
-      "family": "Learning",
-      "formula": "X ≈ D(E(X))",
-      "use": "Learn a compact nonlinear representation from examples.",
-      "known": "X, k",
-      "unknown": "E, D",
-      "constraints": "E outputs k coordinates. Linear model rank ≤ k.",
-      "objective": "Minimize reconstruction loss. A linear bottleneck with squared loss can recover the principal subspace.",
-      "check": "Compare held-out error against PCA at the same dimension and check robustness to shifted inputs.",
-      "task": "Model training",
-      "keywords": "compression manifold representation VAE neural nonlinear autoencoders",
-      "reference": "https://doi.org/10.1126/science.1127647",
-      "implementation": null,
-      "resource_group": "autoencoders",
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "Prevent an identity map by restricting capacity or by regularization.",
-      "loss": "‖X − D(E(X))‖²F",
-      "symbols": "The unknowns are the parameters of encoder E and decoder D. X contains training samples.",
-      "computed": "Latent codes E(X) and reconstructions D(E(X))",
-      "dx": {
-        "formula": "X ≈ D(E(X))",
-        "known": "X, k",
-        "unknown": "E, D",
-        "loss": "‖X − D(E(X))‖²F",
-        "constraints": "E outputs k coordinates. Linear model rank ≤ k.",
-        "symbols": "The unknowns are the parameters of encoder E and decoder D. X contains training samples. In general D and E are nonlinear maps. Only the linear case gives a matrix product.",
-        "roles": {
-          "X": "training data",
-          "k": "latent dimension",
-          "E": "encoder",
-          "D": "decoder"
-        },
-        "constraint_lines": [
-          "E outputs k coordinates.",
-          "Linear model rank ≤ k."
-        ]
-      },
-      "roles": {
-        "X": "training data",
-        "k": "latent dimension",
-        "E": "encoder",
-        "D": "decoder"
-      },
-      "citation": "Geoffrey E. Hinton, Ruslan R. Salakhutdinov · Reducing the Dimensionality of Data with Neural Networks",
-      "goals": [
-        "Model"
-      ],
-      "constraint_lines": [
-        "E outputs k coordinates.",
-        "Linear model rank ≤ k."
-      ],
-      "scope": "related",
-      "form_kind": "Function composition",
-      "factor_target": null,
-      "common_order": 69,
-      "imposed_constraints": [],
-      "algorithms": []
-    },
-    {
-      "id": "nonconvex",
-      "short": "Factored optimization",
-      "name": "Nonconvex Low-Rank Optimization",
-      "family": "Low-rank",
-      "formula": "M = UVᵀ",
-      "use": "Optimize a rank-constrained model without storing a dense iterate.",
-      "known": "ℒ, r",
-      "unknown": "U, V",
-      "constraints": "rank(UVᵀ) ≤ r. U need not be orthogonal. V need not be orthogonal.",
-      "objective": "Optimize the loss over factors by gradient or alternating updates.",
-      "check": "Check gradient norms, fit across initializations and the relative scaling of the factors. Guarantees rely on the measurement model.",
-      "task": "Inverse problems",
-      "keywords": "non-convex implicit regularization gradient descent Burer Monteiro alternating minimization",
-      "reference": "https://arxiv.org/abs/2005.08898",
-      "implementation": null,
-      "resource_group": "nonconvex",
-      "phase_transition": null,
-      "example": null,
-      "assumptions": "Invertible changes of latent basis leave the product unchanged.",
-      "loss": "ℒ(UVᵀ)",
-      "symbols": "ℒ is a given loss on m × n matrices. U and V have sizes m × r and n × r. Their product parameterizes the model.",
-      "computed": "M = UVᵀ",
-      "roles": {
-        "ℒ": "loss function",
-        "r": "rank limit",
-        "U": "left factor",
-        "V": "right factor"
-      },
-      "citation": "Tian Tong, Cong Ma, Yuejie Chi · Accelerating Ill-Conditioned Low-Rank Matrix Estimation via Scaled Gradient Descent",
-      "goals": [
-        "Model"
-      ],
-      "constraint_lines": [
-        "rank(UVᵀ) ≤ r.",
-        "U need not be orthogonal.",
-        "V need not be orthogonal."
-      ],
-      "scope": "related",
-      "form_kind": "Factored optimization",
-      "factor_target": null,
-      "common_order": 70,
       "imposed_constraints": [],
       "algorithms": []
     },

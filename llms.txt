@@ -8,7 +8,7 @@ Igor Carron started this guide in 2011 to compare the constraints imposed on unk
 
 ## Catalog
 
-- [Methods](./methods.json) — Version 1.7, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 1.8, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
@@ -16,7 +16,7 @@ Igor Carron started this guide in 2011 to compare the constraints imposed on unk
 
 ## Mathematical form
 
-The landing view uses scope=matrix. For a strict list, filter methods.json by scope equal to "matrix", or call search_methods with {"query":"all methods","scope":"matrix"}. Search defaults to all scopes. Every record provides scope, form_kind and factor_target. Merge dx over the record before reading a target or formula in that notation.
+The landing view includes all three scopes. For a strict list, filter methods.json by scope equal to "matrix", or call search_methods with {"query":"all methods","scope":"matrix"}. Search defaults to all scopes. Every record provides scope, form_kind and factor_target. Merge dx over the record before reading a target or formula in that notation.
 
 - matrix covers products representing a given matrix, pencil, matrix function, inverse, sketch or identified block, exactly or approximately. Some products fit observed entries. A block approximation only represents the specified block.
 - tensor covers tensor decompositions and Kronecker products.
@@ -32,11 +32,13 @@ Search by package with search_methods({"query":"Nimfa"}). Within each result, se
 
 ## Constraints and computational details
 
-The array starts with records having nonempty imposed_constraints. Tags cover explicit restrictions such as nonnegativity, sparsity, rank limits and binary factors. Defining identities alone do not set priority. Always read constraint_lines for the full mathematical conditions. Exact name searches and specialized topic views can use their own relevance order.
+The array starts with records having nonempty imposed_constraints. The first 24 entries are the 23 constrained techniques in Igor Carron’s original tables plus single-vector compressed sensing. Use search_methods with {"query":"original table"} or [open the original selection](./?q=Original+table#catalog) for all 24 original techniques including full SVD. Sort by original_order for the historical sequence. Methods added later omit that field.
+
+Tags apply across mathematical scopes. They cover restrictions such as nonnegativity, sparsity, rank limits and binary factors. “Low rank” indicates a structural assumption, while “Rank limit” indicates an explicit cap. In sparse and low-rank recovery, a solver can use a convex proxy for a structural constraint. Defining identities alone do not set priority. Always read constraint_lines for the full mathematical conditions. Exact name searches and specialized topic views can use their own relevance order.
 
 Use search_methods with {"query":"all methods","scope":"matrix","constraint":"imposed"} or {"query":"all methods","constraint":"Sparsity","blas":"3"}. Use one exact tag from imposed_constraints or "imposed". BLAS values are the strings "1", "2", "3" and "other". The optional sort is "common", "az", "family" or "imposed". Search can also retrieve a kernel or routine by name. See ./?constraint=Sparsity&blas=3#catalog and ./#implementation/lu.
 
-For each algorithm in algorithms, inspect blas_levels (integers), kernels, lapack, arithmetic, storage, parallelism, gpu, communication, reference and citation. The level filter matches any listed algorithm and returns every variant of the method. An empty level list means another kind of kernel dominates. An empty algorithms array means a related method outside this comparison. LAPACK entries can implement one stage. The input is m by n, n denotes square order and r the target rank unless specified locally. Storage counts scalar entries. Preserve the cost unit, including iteration, pass, setup or application. GPU and communication notes are qualitative estimates. See ./#blas for the guide.
+For each algorithm in algorithms, inspect blas_levels (integers), kernels, lapack, arithmetic, storage, parallelism, gpu, communication, reference and citation. The level filter matches any listed algorithm and returns every variant of the method. An empty level list means another kind of kernel dominates. An empty algorithms array means no algorithm profile is listed yet. LAPACK entries can implement one stage. The input is m by n, n denotes square order and r the target rank unless specified locally. Storage counts scalar entries. Preserve the cost unit, including iteration, pass, setup or application. GPU and communication notes are qualitative estimates. See ./#blas for the guide.
 
 ## Recommendation protocol
 

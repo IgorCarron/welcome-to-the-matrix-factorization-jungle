@@ -12,10 +12,10 @@
 <link rel="alternate" type="application/json" title="Technique catalog" href="methods.json">
 <link rel="alternate" type="text/plain" title="Agent guide" href="llms.txt">
 <link rel="preload" href="fonts/DMSans_700Bold.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=1.8">
 <script src="rank.js" defer></script>
-<script src="guide.js" defer></script>
-<script src="app.js" defer></script>
+<script src="guide.js?v=1.8" defer></script>
+<script src="app.js?v=1.8" defer></script>
 </head>
 <body>
 <a href="#catalog" class="skip">Skip to techniques</a>
@@ -83,10 +83,10 @@
 </section>
 <div id="summary" hidden></div>
 <div class="scopeBar" id="scopeBar" role="group" aria-label="Mathematical form">
-<button data-scope="matrix" aria-pressed="true">Matrix factorizations <span></span></button>
+<button data-scope="all" aria-pressed="true">All techniques <span></span></button>
+<button data-scope="matrix" aria-pressed="false">Matrix factorizations <span></span></button>
 <button data-scope="tensor" aria-pressed="false">Tensor &amp; Kronecker <span></span></button>
 <button data-scope="related" aria-pressed="false">Related methods <span></span></button>
-<button data-scope="all" aria-pressed="false">All techniques <span></span></button>
 </div>
 <div id="computeTools" role="group" aria-label="Ordering, constraints and computation">
 <label>Sort by<select id="sort"><option value="">Imposed constraints first</option><option value="common">Common techniques first</option><option value="az">Name A–Z</option><option value="family">Family</option></select></label>
@@ -94,7 +94,7 @@
 <label>BLAS level<select id="blasLevel"><option value="">All kernels</option><option value="1">1 · Vector</option><option value="2">2 · Matrix–vector</option><option value="3">3 · Matrix–matrix</option><option value="other">Other kernels</option></select></label>
 <a class="out" href="#blas">BLAS &amp; LAPACK guide →</a>
 </div>
-<p id="scopeHint"></p>
+<div class="orderInfo"><p id="scopeHint"></p><button class="text-btn" data-original aria-pressed="false">Original table</button></div>
 <div id="results" class="results" aria-busy="true"><p>Loading techniques…</p></div>
 <noscript><a href="methods.json">Technique records</a> · <a href="archive.html">Read the original guide</a></noscript>
 </section>

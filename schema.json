@@ -8,7 +8,7 @@
   ],
   "properties": {
     "version": {
-      "const": "1.7"
+      "const": "1.8"
     },
     "methods": {
       "type": "array",
@@ -869,23 +869,33 @@
             "items": {
               "enum": [
                 "Binary factors",
+                "Bottleneck dimension",
                 "Fill limit",
                 "Fixed support",
                 "Independence",
+                "Joint row sparsity",
+                "Low rank",
                 "Nonnegativity",
+                "Permutation",
                 "Rank limit",
                 "Selected rows or columns",
                 "Simplex",
-                "Sparsity"
+                "Sparsity",
+                "Zero diagonal"
               ]
             },
             "uniqueItems": true,
-            "description": "User-imposed restrictions on factors or their support. Excludes defining identities, input requirements and solver assumptions."
+            "description": "Structural restrictions imposed on the unknowns, latent representation or modeled output. Low rank denotes a structural prior. Rank limit denotes an explicit dimension or rank bound. Input conditions and defining identities alone do not confer priority."
           },
           "common_order": {
             "type": "integer",
             "minimum": 1,
             "description": "Original order by familiarity, available as a secondary sort."
+          },
+          "original_order": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Position in Igor Carron’s original Quick Reference tables, including the additive decompositions. Omitted on later additions."
           }
         },
         "additionalProperties": false,
@@ -907,12 +917,6 @@
                   "const": "Factorize"
                 }
               }
-            },
-            "algorithms": {
-              "maxItems": 0
-            },
-            "imposed_constraints": {
-              "maxItems": 0
             }
           }
         },

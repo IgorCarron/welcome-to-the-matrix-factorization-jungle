@@ -580,13 +580,17 @@ html{scrollbar-gutter:stable}
 /* The mathematical form is independent of the topic and of the solver objective. */
 .scopeBar{display:flex;gap:clamp(16px,3vw,42px);border-bottom:1px solid #ccdcd5;margin:0 0 10px}
 .scopeBar button{display:inline-flex;align-items:center;gap:8px;justify-content:center;color:#455953;font:600 .96rem/1.3 var(--font);padding:10px 0 12px;border-bottom:3px solid transparent;margin-bottom:-1px}
-.scopeBar button:last-child{margin-left:auto}
+.scopeBar button:first-child{margin-right:auto}
 .scopeBar button span{font:normal .875rem/1.3 var(--mono);letter-spacing:-.03em}
 .scopeBar button[aria-pressed=true]{color:#006746;border-color:#008555}
 .scopeBar button[aria-pressed=true] span{font-weight:bold}
 .scopeBar button:disabled{color:#74817c;cursor:default}
 .scopeBar button:not(:disabled):hover{color:#006746;border-color:#7bb99e}
-#scopeHint{font-size:.92rem;color:var(--text);margin-bottom:16px;line-height:1.45}
+.orderInfo{display:flex;align-items:baseline;gap:4px 18px;flex-wrap:wrap;margin:5px 0 16px}
+#scopeHint{font-size:.92rem;color:var(--text);line-height:1.45;margin:0}
+.orderInfo button{font-size:.92rem;margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+.orderInfo button[aria-pressed=true]{color:var(--ink)}
+@media(max-width:720px){.orderInfo button{margin-left:0}}
 .formLabel{display:block;text-wrap:balance;color:#345347;font:normal .875rem/1.3 var(--font);letter-spacing:0;margin-top:6px;overflow-wrap:normal}
 .formLabel.scope-related{color:#7c481d;font-weight:600}
 .formLabel.scope-tensor{color:#773753}
@@ -601,7 +605,7 @@ html{scrollbar-gutter:stable}
 @media(max-width:850px){
  .scopeBar{gap:12px;justify-content:space-between}
  .scopeBar button{font-size:.88rem;gap:5px}
- .scopeBar button:last-child{margin-left:0}
+ .scopeBar button:first-child{margin-right:0}
 }
 @media(max-width:710px){
  .scopeBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;border:none}

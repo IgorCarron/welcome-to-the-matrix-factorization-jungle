@@ -221,11 +221,30 @@ console.log('Verified every classification, agent filtering and both block LDU i
 
 const imposed=methods.filter(m=>m.imposed_constraints.length);
 assert.deepEqual(methods.slice(0,imposed.length),imposed);
-assert.deepEqual(methods.slice(0,4).map(m=>m.id),['nmf','dictionary-learning','sparse-pca','binary-mf']);
+assert.deepEqual(methods.slice(0,4).map(m=>m.id),['nmf','dictionary-learning','sparse-pca','plsi']);
+const originalIds='svd plsi nmf dictionary-learning sparse-pca kmeans kmedians subspace-clustering mmv bss-ica recommender lora autoencoders nonconvex tensor graph-matching gen-mf archetypal mcs kernel self-attention rpca matrix-completion spcp'.split(' ');
+const firstGroup=new Set([...originalIds.slice(1),'compressed-sensing']);
+assert.deepEqual(new Set(methods.slice(0,firstGroup.size).map(m=>m.id)),firstGroup);
+assert.ok(methods.slice(0,firstGroup.size).every(m=>m.imposed_constraints.length&&m.algorithms.length));
+assert.deepEqual(methods.filter(m=>m.original_order).sort((a,b)=>a.original_order-b.original_order).map(m=>m.id),originalIds);
+assert.ok(home.includes('data-scope="all" aria-pressed="true"'));
+for(const notation of ['standard','dx']){
+  const original=await queryCatalog('original table',{notation});
+  assert.equal(original.length,originalIds.length);
+  assert.deepEqual(Array.from(original).sort((a,b)=>a.original_order-b.original_order).map(m=>m.id),originalIds);
+  assert.equal(original.at(-1).id,'svd');
+  assert.equal((await queryCatalog('original table',{notation,constraint:'imposed'})).length,originalIds.length-1);
+  const priority=await queryCatalog('all methods',{notation,constraint:'imposed'});
+  assert.deepEqual(new Set(priority.slice(0,firstGroup.size).map(m=>m.id)),firstGroup);
+  for(const [id,tag] of [['rpca','Sparsity'],['mmv','Joint row sparsity'],['mcs','Rank limit'],['lora','Rank limit'],['matrix-completion','Low rank'],['graph-matching','Permutation'],['autoencoders','Bottleneck dimension']]){
+    assert.ok((await queryCatalog('all methods',{notation,constraint:tag,scope:'related'})).some(m=>m.id===id),id);
+  }
+}
+console.log('Verified the constrained opening group and all 24 entries of the original quick reference.');
 assert.equal(new Set(methods.map(m=>m.common_order)).size,methods.length);
 for(const id of ['svd','qr','lu'])assert.deepEqual(mock.byId[id].imposed_constraints,[]);
 for(const m of methods){
-  assert.equal(!!m.algorithms.length,m.scope!=='related',m.id);
+  if(m.scope!=='related'||m.original_order)assert.ok(m.algorithms.length,m.id);
   for(const a of m.algorithms){
     assert.ok(a.blas_levels.every(l=>[1,2,3].includes(l)),m.id);
     assert.ok(a.kernels.length&&a.lapack.every(r=>/^[DZ][A-Z0-9]+$/.test(r)),m.id);
