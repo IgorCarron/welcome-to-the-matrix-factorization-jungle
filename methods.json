@@ -1,5 +1,5 @@
 {
-  "version": "1.6",
+  "version": "1.7",
   "methods": [
     {
       "id": "nmf",
@@ -21,7 +21,7 @@
       "phase_transition": null,
       "example": {
         "language": "Python",
-        "code": "from sklearn.decomposition import NMF\nmodel = NMF(n_components=k, init=\"random\", random_state=0, max_iter=1000)\nW = model.fit_transform(A)\nH = model.components_"
+        "code": "from sklearn.decomposition import NMF\nmodel = NMF(n_components=r, solver=\"cd\", init=\"random\", random_state=0, max_iter=1000)\nW = model.fit_transform(A)\nH = model.components_"
       },
       "assumptions": "Centering the data can violate nonnegativity. The factors need not be unique.",
       "loss": "‖A − WH‖²F or KL(A ∥ WH)",
@@ -35,7 +35,7 @@
         "symbols": "D = W contains r basis vectors. X = H contains their coefficients. With m × n data, D is m × r and X is r × n.",
         "example": {
           "language": "Python",
-          "code": "from sklearn.decomposition import NMF\nmodel = NMF(n_components=r, init=\"random\", random_state=0, max_iter=1000)\nD = model.fit_transform(A)\nX = model.components_"
+          "code": "from sklearn.decomposition import NMF\nmodel = NMF(n_components=r, solver=\"cd\", init=\"random\", random_state=0, max_iter=1000)\nD = model.fit_transform(A)\nX = model.components_"
         },
         "roles": {
           "A": "data",
@@ -93,7 +93,58 @@
           "gpu": "Dense products run well on a GPU. Fuse scaling with the division step.",
           "communication": "Reuse the small Gram matrices. Partition the data into tiles to avoid writing a full reconstruction.",
           "citation": "D. D. Lee, H. S. Seung · Algorithms for Non-negative Matrix Factorization",
-          "reference": "https://proceedings.neurips.cc/paper_files/paper/2000/file/f9d1152547c0bde01830b7e8bd60024c-Paper.pdf"
+          "reference": "https://proceedings.neurips.cc/paper_files/paper/2000/file/f9d1152547c0bde01830b7e8bd60024c-Paper.pdf",
+          "id": "multiplicative-frobenius",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · NMF with solver=\"mu\" and beta_loss=\"frobenius\".",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.NMF.html"
+            },
+            {
+              "name": "Nimfa",
+              "detail": "Python · Nmf with update=\"euclidean\".",
+              "url": "https://nimfa.biolab.si/nimfa.methods.factorization.nmf.html"
+            },
+            {
+              "name": "NMF.jl",
+              "detail": "Julia · nnmf with alg=:multmse.",
+              "url": "https://github.com/JuliaStats/NMF.jl/blob/master/src/interf.jl"
+            }
+          ]
+        },
+        {
+          "name": "Coordinate descent · Frobenius loss",
+          "blas_levels": [
+            2,
+            3
+          ],
+          "kernels": [
+            "GEMM",
+            "SYRK",
+            "Nonnegative coordinate updates"
+          ],
+          "lapack": [],
+          "arithmetic": "O(mnr + (m + n)r²) per dense alternating sweep with one visit per coordinate.",
+          "storage": "O(mn + (m + n)r + r²) including factors and Gram matrices.",
+          "parallelism": "With the opposite factor fixed, rows solve independent subproblems. Within one row, successive coordinate updates depend on the latest values.",
+          "gpu": "Batch the independent rows. Large Gram products suit GPUs. Short coordinate loops may limit utilization.",
+          "communication": "Reuse the small Gram matrix for every row in a block. Exchange the updated factor before switching sides.",
+          "citation": "JuliaStats contributors · NMF.jl coordinate descent solver",
+          "reference": "https://github.com/JuliaStats/NMF.jl/blob/master/src/coorddesc.jl",
+          "id": "coordinate-descent",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · NMF with solver=\"cd\" and the Frobenius loss.",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.NMF.html"
+            },
+            {
+              "name": "NMF.jl",
+              "detail": "Julia · nnmf with alg=:cd.",
+              "url": "https://github.com/JuliaStats/NMF.jl/blob/master/src/interf.jl"
+            }
+          ]
         },
         {
           "name": "Multiplicative updates · KL loss",
@@ -112,7 +163,25 @@
           "gpu": "Keep the predictions and ratios on device. Handle zero predictions explicitly.",
           "communication": "Stream tiles of the ratio matrix and accumulate the two factor updates in separate passes.",
           "citation": "D. D. Lee, H. S. Seung · Algorithms for Non-negative Matrix Factorization",
-          "reference": "https://proceedings.neurips.cc/paper_files/paper/2000/file/f9d1152547c0bde01830b7e8bd60024c-Paper.pdf"
+          "reference": "https://proceedings.neurips.cc/paper_files/paper/2000/file/f9d1152547c0bde01830b7e8bd60024c-Paper.pdf",
+          "id": "multiplicative-kl",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · NMF with solver=\"mu\" and beta_loss=\"kullback-leibler\".",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.NMF.html"
+            },
+            {
+              "name": "Nimfa",
+              "detail": "Python · Nmf with update=\"divergence\".",
+              "url": "https://nimfa.biolab.si/nimfa.methods.factorization.nmf.html"
+            },
+            {
+              "name": "NMF.jl",
+              "detail": "Julia · nnmf with alg=:multdiv.",
+              "url": "https://github.com/JuliaStats/NMF.jl/blob/master/src/interf.jl"
+            }
+          ]
         },
         {
           "name": "Distributed alternating updates · MPI-FAUN",
@@ -131,7 +200,15 @@
           "gpu": "Large local products suit GPUs. Active-set solves can diverge across the batch.",
           "communication": "MPI-FAUN distributes data in two dimensions and reduces small Gram matrices and partial products.",
           "citation": "R. Kannan, G. Ballard, H. Park · MPI-FAUN",
-          "reference": "https://arxiv.org/abs/1609.09154"
+          "reference": "https://arxiv.org/abs/1609.09154",
+          "id": "distributed-alternating",
+          "implementations": [
+            {
+              "name": "PLANC",
+              "detail": "C++ and MPI · distributed alternating updates from the MPI-FAUN framework.",
+              "url": "https://github.com/ramkikannan/planc"
+            }
+          ]
         }
       ]
     },
@@ -227,7 +304,20 @@
           "gpu": "Batch the correlations. Active sets of different sizes make the small solves less regular.",
           "communication": "Keep the dictionary local to each worker. Exchange only residual columns that use the current atom.",
           "citation": "Michal Aharon, Michael Elad, Alfred Bruckstein · K-SVD for sparse representation",
-          "reference": "https://ieeexplore.ieee.org/document/1710377"
+          "reference": "https://ieeexplore.ieee.org/document/1710377",
+          "id": "k-svd-with-orthogonal-matching-pursuit",
+          "implementations": [
+            {
+              "name": "KSVD-Box",
+              "detail": "MATLAB · Ron Rubinstein’s K-SVD training with OMP-Box. Select exact atom updates for the cost shown.",
+              "url": "https://csaws.cs.technion.ac.il/~ronrubin/software.html"
+            },
+            {
+              "name": "Ryota Amano · ksvd",
+              "detail": "Python · OMP with approximate atom updates. Its cost differs from full singular vector updates.",
+              "url": "https://github.com/RyotaAmano/ksvd"
+            }
+          ]
         }
       ]
     },
@@ -325,7 +415,15 @@
           "gpu": "Often limited by reading the data twice. Batch independent starts for more reuse.",
           "communication": "Compute Xᵀ(Xv) from row partitions and reduce an n-vector. Avoid storing XᵀX.",
           "citation": "X.-T. Yuan, T. Zhang · Truncated Power Method for Sparse Eigenvalue Problems",
-          "reference": "https://arxiv.org/abs/1112.2679"
+          "reference": "https://arxiv.org/abs/1112.2679",
+          "id": "truncated-power-iteration-one-direction",
+          "implementations": [
+            {
+              "name": "EESPCA",
+              "detail": "R · tpower retains the k largest loading magnitudes in each iteration.",
+              "url": "https://search.r-project.org/CRAN/refmans/EESPCA/html/Tpower.html"
+            }
+          ]
         }
       ]
     },
@@ -420,7 +518,15 @@
           "gpu": "Batch candidate scores for small r. Exhaustive search grows exponentially.",
           "communication": "Broadcast the coefficient matrix once per sweep. Keep each row and its best pattern local.",
           "citation": "Martin Slawski, Matthias Hein, Pavlo Lutsik · Matrix factorization with Binary Components",
-          "reference": "https://arxiv.org/abs/1401.6024"
+          "reference": "https://arxiv.org/abs/1401.6024",
+          "id": "alternating-least-squares-with-binary-row-search",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Small real arrays only. The binary search takes exponential time in r. Alternating updates may reach a local minimum.",
+              "code": "import numpy as np\nfrom itertools import product\n\ndef binary_fit(A, r, steps=10):\n    if not 1 <= r <= 12:\n        raise ValueError(\"Use 1 to 12 components in this example.\")\n    X = np.random.default_rng(0).normal(size=(r, A.shape[1]))\n    B = np.empty((len(A), r))\n    for _ in range(steps):\n        for i, row in enumerate(A):\n            bits = product([0, 1], repeat=r)\n            B[i] = min(bits, key=lambda b: np.linalg.norm(row - b @ X))\n        X = np.linalg.lstsq(B, A, rcond=None)[0]\n    return B, X\n"
+            }
+          ]
         }
       ]
     },
@@ -530,7 +636,20 @@
           "gpu": "Dense updates benefit from the GPU. The panel steps and final small solve have less parallelism.",
           "communication": "For many more samples than features, reduce centered row blocks with TSQR before the small SVD.",
           "citation": "scikit-learn developers · PCA and solver selection",
-          "reference": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"
+          "reference": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html",
+          "id": "centered-thin-svd",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · PCA with svd_solver=\"full\".",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"
+            },
+            {
+              "name": "R stats · prcomp",
+              "detail": "R · center the columns and use the singular vectors.",
+              "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/prcomp.html"
+            }
+          ]
         },
         {
           "name": "Covariance eigensolver",
@@ -551,7 +670,20 @@
           "gpu": "Efficient for many samples with modest n. Forming the covariance squares the condition number.",
           "communication": "Combine counts, means and centered sums of products across partitions instead of gathering samples.",
           "citation": "scikit-learn developers · PCA and solver selection",
-          "reference": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"
+          "reference": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html",
+          "id": "covariance-eigensolver",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · PCA with svd_solver=\"covariance_eigh\".",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"
+            },
+            {
+              "name": "R stats · princomp",
+              "detail": "R · eigendecomposition of the covariance matrix for data with at least as many observations as variables.",
+              "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/princomp.html"
+            }
+          ]
         },
         {
           "name": "Randomized range finder",
@@ -574,7 +706,20 @@
           "gpu": "Efficient when the probe block is wide enough for matrix multiplication.",
           "communication": "Use two passes after centering. Each power iteration adds two passes. A single-pass sketch trades accuracy for fewer reads.",
           "citation": "N. Halko, P.-G. Martinsson, J. A. Tropp · Finding structure with randomness",
-          "reference": "https://arxiv.org/abs/0909.4061"
+          "reference": "https://arxiv.org/abs/0909.4061",
+          "id": "randomized-range-finder",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · PCA with svd_solver=\"randomized\". Set iterated_power=0 to match the pass count.",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.PCA.html"
+            },
+            {
+              "name": "PyTorch",
+              "detail": "Python · torch.pca_lowrank with center=True and niter=0.",
+              "url": "https://docs.pytorch.org/docs/stable/generated/torch.pca_lowrank.html"
+            }
+          ]
         }
       ]
     },
@@ -668,7 +813,20 @@
           "gpu": "Use matrix multiplication for all sample–center dot products and fuse the minimum search.",
           "communication": "Keep samples partitioned and exchange k counts and k center sums each iteration.",
           "citation": "Christian Bauckhage · k-Means Clustering Is Matrix Factorization",
-          "reference": "https://arxiv.org/abs/1512.07548"
+          "reference": "https://arxiv.org/abs/1512.07548",
+          "id": "lloyd-iterations-squared-distance",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · KMeans with algorithm=\"lloyd\".",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html"
+            },
+            {
+              "name": "R stats",
+              "detail": "R · kmeans with algorithm=\"Lloyd\".",
+              "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/kmeans.html"
+            }
+          ]
         }
       ]
     },
@@ -759,7 +917,15 @@
           "gpu": "Bucket rows by observation count to batch similarly sized Gram products and solves.",
           "communication": "Partition ratings by user or item and cache frequently accessed profiles.",
           "citation": "Yehuda Koren, Robert Bell, Chris Volinsky · Matrix Factorization Techniques for Recommender Systems",
-          "reference": "https://doi.org/10.1109/MC.2009.263"
+          "reference": "https://doi.org/10.1109/MC.2009.263",
+          "id": "alternating-least-squares-with-optional-ridge-penalty",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Explicit ratings. Missing values are NaNs. The ridge penalty must be positive. This small example scans the full array.",
+              "code": "import numpy as np\n\ndef ratings(R, r, ridge=0.1, steps=10):\n    def fit(A, F):\n        out = []\n        for row in A:\n            keep = np.isfinite(row)\n            X = F[keep]\n            G = X.T @ X + ridge * np.eye(r)\n            out.append(np.linalg.solve(G, X.T @ row[keep]))\n        return np.array(out)\n    if ridge <= 0:\n        raise ValueError(\"Positive ridge required.\")\n    V = np.random.default_rng(0).normal(size=(R.shape[1], r))\n    for _ in range(steps):\n        U = fit(R, V)\n        V = fit(R.T, U)\n    return U, V\n"
+            }
+          ]
         },
         {
           "name": "Stochastic gradient updates",
@@ -778,7 +944,15 @@
           "gpu": "Uncoordinated updates to popular items cause write conflicts.",
           "communication": "Schedule disjoint rating tiles and move only the corresponding factor rows.",
           "citation": "Yehuda Koren, Robert Bell, Chris Volinsky · Matrix Factorization Techniques for Recommender Systems",
-          "reference": "https://doi.org/10.1109/MC.2009.263"
+          "reference": "https://doi.org/10.1109/MC.2009.263",
+          "id": "stochastic-gradient-updates",
+          "implementations": [
+            {
+              "name": "Surprise",
+              "detail": "Python · SVD with biased=False uses stochastic updates on latent factors. The class name refers to the recommender model.",
+              "url": "https://surprise.readthedocs.io/en/latest/matrix_factorization.html"
+            }
+          ]
         }
       ]
     },
@@ -873,7 +1047,15 @@
           "gpu": "Large sample batches suit matrix products. Small eigensolves can limit scaling.",
           "communication": "Reduce r × r moments and vector statistics across sample partitions.",
           "citation": "Aapo Hyvärinen, Erkki Oja · Independent Component Analysis: Algorithms and Applications",
-          "reference": "https://www.cs.helsinki.fi/u/ahyvarin/papers/NN00new.pdf"
+          "reference": "https://www.cs.helsinki.fi/u/ahyvarin/papers/NN00new.pdf",
+          "id": "symmetric-fastica-after-whitening",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · FastICA with algorithm=\"parallel\" for simultaneous extraction.",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.decomposition.FastICA.html"
+            }
+          ]
         }
       ]
     },
@@ -973,7 +1155,15 @@
           "gpu": "Useful for large sparse batches. Shared words can cause contention.",
           "communication": "Partition by document. Reduce word–topic totals once per iteration.",
           "citation": "Thomas Hofmann · Probabilistic Latent Semantic Indexing",
-          "reference": "https://doi.org/10.1145/312624.312649"
+          "reference": "https://doi.org/10.1145/312624.312649",
+          "id": "expectation-maximization-over-observed-counts",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Pass a nonnegative word-by-document count matrix with no empty documents. The E step visits only positive counts.",
+              "code": "import numpy as np\n\ndef plsi(counts, r, steps=15):\n    if (counts < 0).any() or (counts.sum(0) == 0).any():\n        raise ValueError(\"Check counts and empty documents.\")\n    rng = np.random.default_rng(0)\n    def norm(A):\n        return A / A.sum(0)\n    W = norm(rng.random((len(counts), r)))\n    H = norm(rng.random((r, counts.shape[1])))\n    i, j = np.nonzero(counts)\n    for _ in range(steps):\n        B, C = np.zeros_like(W), np.zeros_like(H)\n        for u, v in zip(i, j):\n            p = W[u] * H[:, v]\n            q = counts[u, v] * p / p.sum()\n            B[u] += q\n            C[:, v] += q\n        W, H = norm(B), norm(C)\n    return W, H\n"
+            }
+          ]
         }
       ]
     },
@@ -1065,7 +1255,15 @@
           "gpu": "Batch by local row length. Irregular weights reduce reuse.",
           "communication": "Store both row and column access patterns if memory permits, avoiding a global transpose each sweep.",
           "citation": "David P. Woodruff, Taisuke Yasuda · Reweighted Solutions for Weighted Low Rank Approximation",
-          "reference": "https://arxiv.org/abs/2406.02431"
+          "reference": "https://arxiv.org/abs/2406.02431",
+          "id": "weighted-alternating-least-squares",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Dense arrays with nonnegative residual weights. Each row solve uses only positive weights.",
+              "code": "import numpy as np\n\ndef weighted(A, W, r, steps=10):\n    def fit(M, T, F):\n        rows = []\n        for y, t in zip(M, T):\n            j = t > 0\n            X = F[j] * t[j, None]\n            rows.append(np.linalg.lstsq(X, y[j] * t[j], rcond=None)[0])\n        return np.array(rows)\n    V = np.random.default_rng(0).normal(size=(A.shape[1], r))\n    for _ in range(steps):\n        U = fit(A, W, V)\n        V = fit(A.T, W.T, U)\n    return U, V\n"
+            }
+          ]
         }
       ]
     },
@@ -1160,7 +1358,15 @@
           "gpu": "Large matrix products are suitable. Batched sorting can bottleneck the projections.",
           "communication": "Cache the archetypes during each code update. Reduce gradients over sample tiles.",
           "citation": "Adele Cutler, Leo Breiman · Archetypal Analysis",
-          "reference": "https://www.jstor.org/stable/1269949"
+          "reference": "https://www.jstor.org/stable/1269949",
+          "id": "projected-gradient-on-two-simplices",
+          "implementations": [
+            {
+              "name": "Archetypes",
+              "detail": "Python · select pgd for projected gradient on the simplex.",
+              "url": "https://archetypes.readthedocs.io/en/stable/reference/optimization-methods.html"
+            }
+          ]
         }
       ]
     },
@@ -1244,7 +1450,15 @@
           "gpu": "Distance tiles are regular. Median selection and uneven clusters can dominate.",
           "communication": "Partition by cluster for selection. Exact medians generally require more exchange than sums and counts.",
           "citation": "Andrei Novikov · PyClustering, K-medians implementation",
-          "reference": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py"
+          "reference": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py",
+          "id": "lloyd-iterations-absolute-distance",
+          "implementations": [
+            {
+              "name": "PyClustering",
+              "detail": "Python · kmedians with Manhattan distance for the entrywise absolute loss.",
+              "url": "https://github.com/annoviko/pyclustering/blob/master/pyclustering/cluster/kmedians.py"
+            }
+          ]
         }
       ]
     },
@@ -1352,7 +1566,20 @@
           "gpu": "Large sketch products use a GPU well. Small projected SVDs may favor a CPU.",
           "communication": "Use two passes over the input. Add two passes per power iteration, or sketch both sides in one pass.",
           "citation": "N. Halko, P.-G. Martinsson, J. A. Tropp · Finding structure with randomness",
-          "reference": "https://arxiv.org/abs/0909.4061"
+          "reference": "https://arxiv.org/abs/0909.4061",
+          "id": "randomized-svd-two-passes",
+          "implementations": [
+            {
+              "name": "scikit-learn",
+              "detail": "Python · randomized_svd with n_iter=0.",
+              "url": "https://scikit-learn.org/stable/modules/generated/sklearn.utils.extmath.randomized_svd.html"
+            },
+            {
+              "name": "PyTorch",
+              "detail": "Python · torch.svd_lowrank with niter=0.",
+              "url": "https://docs.pytorch.org/docs/stable/generated/torch.svd_lowrank.html"
+            }
+          ]
         }
       ]
     },
@@ -1443,7 +1670,15 @@
           "gpu": "Large feature products suit a GPU. Small landmark problems may stay on a CPU.",
           "communication": "Stream the sampled columns and broadcast the small landmark transform once.",
           "citation": "Christopher K. I. Williams, Matthias Seeger · Using the Nyström Method to Speed Up Kernel Machines",
-          "reference": "https://papers.nips.cc/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html"
+          "reference": "https://papers.nips.cc/paper/2000/hash/19de10adbaa1b2ee13f77f679fa1483a-Abstract.html",
+          "id": "landmark-eigensolver",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "K is a real positive semidefinite kernel matrix. J lists the landmark indices. Return features F with K ≈ FFᵀ.",
+              "code": "import numpy as np\n\ndef landmarks(K, J, tol=1e-12):\n    C = K[:, J]\n    w, V = np.linalg.eigh(C[J, :])\n    use = w > tol * max(w[-1], 0)\n    return C @ (V[:, use] / np.sqrt(w[use]))\n"
+            }
+          ]
         }
       ]
     },
@@ -1516,7 +1751,15 @@
           "gpu": "Gathering scattered elements can dominate. Dense products are useful for multiple right-hand sides.",
           "communication": "Move the sampled rows and columns once. Keep the small pseudoinverse replicated.",
           "citation": "Jun Lu · Matrix Decomposition and Applications",
-          "reference": "https://arxiv.org/abs/2201.00145"
+          "reference": "https://arxiv.org/abs/2201.00145",
+          "id": "selected-rows-and-columns-intersection-fit",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Select rows and columns by integer index arrays. The central factor is the pseudoinverse of their intersection.",
+              "code": "import numpy as np\n\ndef intersection_cur(A, rows, cols):\n    C, R = A[:, cols], A[rows, :]\n    return C, np.linalg.pinv(C[rows, :]), R\n"
+            }
+          ]
         }
       ]
     },
@@ -1614,7 +1857,15 @@
           "gpu": "The solve batches well. Pivot search reduces concurrency.",
           "communication": "A randomized range sketch can reduce the size of the pivoted stage.",
           "citation": "N. Halko, P.-G. Martinsson, J. A. Tropp · Finding structure with randomness",
-          "reference": "https://arxiv.org/abs/0909.4061"
+          "reference": "https://arxiv.org/abs/0909.4061",
+          "id": "pivoted-qr-and-interpolation",
+          "implementations": [
+            {
+              "name": "SciPy",
+              "detail": "Python · interp_decomp with rand=False for deterministic column selection.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.interpolative.interp_decomp.html"
+            }
+          ]
         }
       ]
     },
@@ -1708,7 +1959,20 @@
           "gpu": "Contiguous contractions can use large dense products. Strided modes need special layouts.",
           "communication": "Avoid materializing the full Khatri–Rao product. Reuse partial contractions for several modes.",
           "citation": "K. Hayashi, G. Ballard, J. Jiang, M. Tobia · Shared Memory Parallelization of MTTKRP for Dense Tensors",
-          "reference": "https://arxiv.org/abs/1708.08976"
+          "reference": "https://arxiv.org/abs/1708.08976",
+          "id": "cp-alternating-least-squares",
+          "implementations": [
+            {
+              "name": "TensorLy",
+              "detail": "Python · parafac fits a CP model by alternating least squares.",
+              "url": "https://tensorly.org/stable/modules/generated/tensorly.decomposition.parafac.html"
+            },
+            {
+              "name": "Tensor Toolbox",
+              "detail": "MATLAB · cp_als.",
+              "url": "https://www.tensortoolbox.org/cp_als_doc.html"
+            }
+          ]
         }
       ]
     },
@@ -1786,7 +2050,15 @@
           "gpu": "Large unfoldings suit dense kernels. Explicit transposes can dominate.",
           "communication": "Use views or tiled permutations. Sequentially truncated HOSVD reduces the remaining tensor after each projection.",
           "citation": "Tamara G. Kolda, Brett W. Bader · Tensor Decompositions and Applications",
-          "reference": "https://doi.org/10.1137/07070111X"
+          "reference": "https://doi.org/10.1137/07070111X",
+          "id": "truncated-higher-order-svd",
+          "implementations": [
+            {
+              "name": "Tensor Toolbox",
+              "detail": "MATLAB · hosvd with sequential set to false for independent mode truncation.",
+              "url": "https://www.tensortoolbox.org/hosvd_doc.html"
+            }
+          ]
         }
       ]
     },
@@ -1860,7 +2132,20 @@
           "gpu": "Large early unfoldings can benefit. Small late cuts may favor the CPU.",
           "communication": "Use contiguous reshapes and pass the retained singular values times right vectors directly to the next cut.",
           "citation": "Ivan V. Oseledets · Tensor-Train Decomposition",
-          "reference": "https://doi.org/10.1137/090752286"
+          "reference": "https://doi.org/10.1137/090752286",
+          "id": "tt-svd",
+          "implementations": [
+            {
+              "name": "TT-Toolbox",
+              "detail": "MATLAB · tt_tensor from a full tensor.",
+              "url": "https://github.com/oseledets/TT-Toolbox"
+            },
+            {
+              "name": "TensorLy",
+              "detail": "Python · tensor_train with the requested bond dimensions.",
+              "url": "https://tensorly.org/stable/modules/generated/tensorly.decomposition.tensor_train.html"
+            }
+          ]
         }
       ]
     },
@@ -1948,7 +2233,20 @@
           "gpu": "Sparse triangular solves depend on graph depth. Group independent rows or batch systems.",
           "communication": "Apply a fill-reducing ordering and reuse the symbolic structure when the sparsity pattern is stable.",
           "citation": "SciPy developers · SuperLU incomplete factorization with spilu",
-          "reference": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.spilu.html"
+          "reference": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.spilu.html",
+          "id": "sparse-incomplete-lu",
+          "implementations": [
+            {
+              "name": "SuperLU via SciPy",
+              "detail": "Python · spilu with drop_tol and fill_factor.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.linalg.spilu.html"
+            },
+            {
+              "name": "PETSc",
+              "detail": "C · PCILU with the selected level of fill.",
+              "url": "https://petsc.org/release/manualpages/PC/PCILU/"
+            }
+          ]
         }
       ]
     },
@@ -2027,7 +2325,20 @@
           "gpu": "Sparse triangular solves depend on graph depth. Group independent rows or batch systems.",
           "communication": "Order the graph once and reuse dependencies. Watch for nonpositive pivots.",
           "citation": "PETSc developers · PCICC",
-          "reference": "https://petsc.org/release/manualpages/PC/PCICC/"
+          "reference": "https://petsc.org/release/manualpages/PC/PCICC/",
+          "id": "incomplete-cholesky",
+          "implementations": [
+            {
+              "name": "PETSc",
+              "detail": "C · PCICC for symmetric incomplete Cholesky.",
+              "url": "https://petsc.org/release/manualpages/PC/PCICC/"
+            },
+            {
+              "name": "MATLAB",
+              "detail": "MATLAB · ichol for sparse positive definite matrices.",
+              "url": "https://www.mathworks.com/help/matlab/ref/ichol.html"
+            }
+          ]
         }
       ]
     },
@@ -2093,7 +2404,15 @@
           "gpu": "Use batched block products. Permutations and memory access can dominate.",
           "communication": "Group blocks by destination and fuse each permutation with its adjacent multiplication.",
           "citation": "Yingzhou Li, Haizhao Yang, Eileen Martin, Kenneth Ho, Lexing Ying · Butterfly Factorization",
-          "reference": "https://arxiv.org/abs/1502.01379"
+          "reference": "https://arxiv.org/abs/1502.01379",
+          "id": "apply-a-complementary-low-rank-product",
+          "implementations": [
+            {
+              "name": "FastBF.m",
+              "detail": "MATLAB · apply the sparse factors to a vector.",
+              "url": "https://github.com/YingzhouLi/FastBF.m"
+            }
+          ]
         }
       ]
     },
@@ -2163,7 +2482,15 @@
           "gpu": "An explicit permutation can require an extra full copy. The SVD benefits most on large balanced shapes.",
           "communication": "Apply the rearranged matrix implicitly to a block of probes if only a few terms are needed.",
           "citation": "Marzieh Tahaei, Ella Charlaix, Vahid Nia, Ali Ghodsi, Mehdi Rezagholizadeh · KroneckerBERT, section on Kronecker decomposition",
-          "reference": "https://aclanthology.org/2022.naacl-main.154.pdf#page=4"
+          "reference": "https://aclanthology.org/2022.naacl-main.154.pdf#page=4",
+          "id": "rearrange-and-take-a-truncated-svd",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Sum np.kron(B, C) over the returned pairs. Both factor dimensions must divide the input dimensions.",
+              "code": "import numpy as np\n\ndef pairs(A, shape, r):\n    # The first factor has shape (m, n).\n    m, n = shape\n    p, q = A.shape[0] // m, A.shape[1] // n\n    T = A.reshape(m, p, n, q).transpose(0, 2, 1, 3)\n    U, s, Vh = np.linalg.svd(T.reshape(m*n, p*q), full_matrices=False)\n    return [(U[:, i].reshape(m, n) * np.sqrt(s[i]),\n             Vh[i].reshape(p, q) * np.sqrt(s[i]))\n            for i in range(min(r, len(s)))]\n"
+            }
+          ]
         }
       ]
     },
@@ -2242,7 +2569,20 @@
           "gpu": "Sparse triangular solves depend on graph depth. Group independent rows or batch systems.",
           "communication": "Cache the fixed pattern and dependency levels for repeated numeric factorizations.",
           "citation": "PETSc developers · PCILU",
-          "reference": "https://petsc.org/release/manualpages/PC/PCILU/"
+          "reference": "https://petsc.org/release/manualpages/PC/PCILU/",
+          "id": "zero-fill-elimination",
+          "implementations": [
+            {
+              "name": "PETSc",
+              "detail": "PCILU with zero levels of fill.",
+              "url": "https://petsc.org/release/manualpages/PC/PCILU/"
+            },
+            {
+              "name": "MATLAB",
+              "detail": "ilu with type set to nofill.",
+              "url": "https://www.mathworks.com/help/matlab/ref/ilu.html"
+            }
+          ]
         }
       ]
     },
@@ -2323,7 +2663,15 @@
           "gpu": "Sparse triangular solves depend on graph depth. Group independent rows or batch systems.",
           "communication": "Reuse the symbolic graph for fixed order and level. Additional fill raises memory traffic.",
           "citation": "PETSc developers · PCILU",
-          "reference": "https://petsc.org/release/manualpages/PC/PCILU/"
+          "reference": "https://petsc.org/release/manualpages/PC/PCILU/",
+          "id": "level-of-fill-elimination",
+          "implementations": [
+            {
+              "name": "PETSc",
+              "detail": "PCILU with a chosen level k via PCFactorSetLevels.",
+              "url": "https://petsc.org/release/manualpages/PC/PCILU/"
+            }
+          ]
         }
       ]
     },
@@ -2403,7 +2751,15 @@
           "gpu": "Sparse triangular solves depend on graph depth. Group independent rows or batch systems.",
           "communication": "Drop small entries before storing each row. Limit the retained row length.",
           "citation": "Michele Benzi · Preconditioning Techniques for Large Linear Systems: A Survey",
-          "reference": "https://www.cs.emory.edu/~benzi/Web_papers/survey.pdf"
+          "reference": "https://www.cs.emory.edu/~benzi/Web_papers/survey.pdf",
+          "id": "dual-threshold-elimination",
+          "implementations": [
+            {
+              "name": "Eigen",
+              "detail": "C++ · IncompleteLUT with a drop tolerance and fill factor.",
+              "url": "https://libeigen.gitlab.io/eigen/docs-master/classEigen_1_1IncompleteLUT.html"
+            }
+          ]
         }
       ]
     },
@@ -2482,7 +2838,15 @@
           "gpu": "Sparse triangular solves depend on graph depth. Group independent rows or batch systems.",
           "communication": "Record pivot permutations and apply them to batches of vectors.",
           "citation": "MathWorks · MATLAB incomplete LU factorization",
-          "reference": "https://www.mathworks.com/help/matlab/ref/ilu.html"
+          "reference": "https://www.mathworks.com/help/matlab/ref/ilu.html",
+          "id": "threshold-ilu-with-pivoting",
+          "implementations": [
+            {
+              "name": "MATLAB",
+              "detail": "ilu with type set to ilutp.",
+              "url": "https://www.mathworks.com/help/matlab/ref/ilu.html"
+            }
+          ]
         }
       ]
     },
@@ -2559,7 +2923,15 @@
           "gpu": "Sparse triangular solves depend on graph depth. Group independent rows or batch systems.",
           "communication": "Accumulate dropped contributions into the local diagonal during elimination.",
           "citation": "MathWorks · MATLAB incomplete LU factorization",
-          "reference": "https://www.mathworks.com/help/matlab/ref/ilu.html"
+          "reference": "https://www.mathworks.com/help/matlab/ref/ilu.html",
+          "id": "row-sum-preserving-elimination",
+          "implementations": [
+            {
+              "name": "MATLAB",
+              "detail": "ilu with milu set to row.",
+              "url": "https://www.mathworks.com/help/matlab/ref/ilu.html"
+            }
+          ]
         }
       ]
     },
@@ -2648,7 +3020,15 @@
           "gpu": "Batch rows by size. Application uses two sparse products with no triangular dependencies.",
           "communication": "Gather each local submatrix once. Exchange halo entries for the sparse products.",
           "citation": "hypre developers · FSAI",
-          "reference": "https://hypre.readthedocs.io/en/latest/solvers-fsai.html"
+          "reference": "https://hypre.readthedocs.io/en/latest/solvers-fsai.html",
+          "id": "row-local-approximate-inverse",
+          "implementations": [
+            {
+              "name": "hypre",
+              "detail": "C · BoomerAMG FSAI smoother or standalone preconditioner.",
+              "url": "https://hypre.readthedocs.io/en/latest/solvers-fsai.html"
+            }
+          ]
         }
       ]
     },
@@ -2730,7 +3110,15 @@
           "gpu": "Repeated sparse products can amortize sequential setup.",
           "communication": "Drop components before exchanging updated vectors. Reuse the two sparse patterns across solves.",
           "citation": "Michele Benzi, Miroslav Tůma · A Sparse Approximate Inverse Preconditioner for Nonsymmetric Linear Systems",
-          "reference": "https://www.cs.emory.edu/~benzi/Web_papers/ainv.pdf"
+          "reference": "https://www.cs.emory.edu/~benzi/Web_papers/ainv.pdf",
+          "id": "sparse-biconjugation",
+          "implementations": [
+            {
+              "name": "CUSP",
+              "detail": "C++ · nonsym_bridson_ainv, a nonsymmetric factored approximate inverse variant.",
+              "url": "https://cusplibrary.github.io/ainv_8h.html"
+            }
+          ]
         }
       ]
     },
@@ -2821,7 +3209,15 @@
           "gpu": "Large kernel products suit a GPU. Small dense factorizations can limit utilization.",
           "communication": "Batch probes in one operator call and retain the orthogonal basis for repeated solves.",
           "citation": "Zachary Frangella, Joel A. Tropp, Madeleine Udell · Randomized Nyström Preconditioning",
-          "reference": "https://arxiv.org/abs/2110.02820"
+          "reference": "https://arxiv.org/abs/2110.02820",
+          "id": "randomized-nystr-m-with-a-ridge-shift",
+          "implementations": [
+            {
+              "name": "RandomizedPreconditioners.jl",
+              "detail": "Julia · NystromPreconditionerInverse applies the shifted approximate inverse.",
+              "url": "https://github.com/tjdiamandis/RandomizedPreconditioners.jl"
+            }
+          ]
         }
       ]
     },
@@ -2905,7 +3301,15 @@
           "gpu": "Repeated single-column operations can be bandwidth limited.",
           "communication": "Keep the residual diagonal local and communicate the pivot index and required factor row each step.",
           "citation": "Mateo Díaz, Ethan N. Epperly, Zachary Frangella, Joel A. Tropp, Robert J. Webber · Robust, randomized preconditioning for kernel ridge regression",
-          "reference": "https://arxiv.org/abs/2304.12465"
+          "reference": "https://arxiv.org/abs/2304.12465",
+          "id": "sequential-randomized-pivots",
+          "implementations": [
+            {
+              "name": "Randomly-Pivoted-Cholesky",
+              "detail": "Python · sequential RPCholesky for the low-rank factor. The ridge solve is a separate step.",
+              "url": "https://github.com/eepperly/Randomly-Pivoted-Cholesky"
+            }
+          ]
         }
       ]
     },
@@ -2983,7 +3387,15 @@
           "gpu": "Batched inference can be efficient. Measure solve time including graph construction.",
           "communication": "Keep the graph resident across inference and applications. Synchronize halo features once per layer.",
           "citation": "Joshua Dennis Booth, Hongyang Sun, Trevor Garnett · Neural Acceleration of Incomplete Cholesky Preconditioners",
-          "reference": "https://arxiv.org/abs/2403.00743"
+          "reference": "https://arxiv.org/abs/2403.00743",
+          "id": "learned-incomplete-cholesky",
+          "implementations": [
+            {
+              "name": "NeuralIF",
+              "detail": "Python · symmetric learned incomplete factorization for conjugate gradients.",
+              "url": "https://github.com/paulhausner/neural-incomplete-factorization"
+            }
+          ]
         }
       ]
     },
@@ -3064,7 +3476,15 @@
           "gpu": "Batched inference can be efficient. Measure solve time including graph construction.",
           "communication": "Partition the graph to limit halo traffic. Cache predicted factors while the system is fixed.",
           "citation": "Paul Häusner, Aleix Nieto Juscafresa, Jens Sjölund · Learning incomplete factorization preconditioners for GMRES",
-          "reference": "https://arxiv.org/abs/2409.08262"
+          "reference": "https://arxiv.org/abs/2409.08262",
+          "id": "learned-sparse-lu",
+          "implementations": [
+            {
+              "name": "NeuralIF",
+              "detail": "Python · nonsymmetric learned factors for GMRES.",
+              "url": "https://github.com/paulhausner/neural-incomplete-factorization"
+            }
+          ]
         }
       ]
     },
@@ -3170,7 +3590,25 @@
           "gpu": "Useful for large dense inputs when vector workspace fits. Panel reductions limit throughput.",
           "communication": "Block the reduction. Use TSQR followed by a small SVD for tall, narrow inputs.",
           "citation": "LAPACK team · LAPACK Users’ Guide, Singular Value Decomposition",
-          "reference": "https://netlib.org/lapack/lug/node32.html"
+          "reference": "https://netlib.org/lapack/lug/node32.html",
+          "id": "divide-and-conquer",
+          "implementations": [
+            {
+              "name": "LAPACK · DGESDD",
+              "detail": "Real double precision · divide and conquer for singular vectors.",
+              "url": "https://netlib.org/lapack/lapack_routine/dgesdd.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · scipy.linalg.svd with lapack_driver=\"gesdd\" calls the corresponding LAPACK driver.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.svd.html"
+            },
+            {
+              "name": "NumPy",
+              "detail": "Python · numpy.linalg.svd uses the LAPACK GESDD family for general inputs.",
+              "url": "https://numpy.org/doc/stable/reference/generated/numpy.linalg.svd.html"
+            }
+          ]
         },
         {
           "name": "Bidiagonal QR iteration",
@@ -3192,7 +3630,20 @@
           "gpu": "Often less workspace than divide and conquer. Rotations can be bandwidth limited.",
           "communication": "Use blocked reductions and keep rotations local. For a low-rank answer, compare a randomized sketch.",
           "citation": "LAPACK team · LAPACK Users’ Guide, Singular Value Decomposition",
-          "reference": "https://netlib.org/lapack/lug/node32.html"
+          "reference": "https://netlib.org/lapack/lug/node32.html",
+          "id": "bidiagonal-qr-iteration",
+          "implementations": [
+            {
+              "name": "LAPACK · DGESVD",
+              "detail": "Real double precision · QR iteration for the bidiagonal problem with singular vectors.",
+              "url": "https://netlib.org/lapack/lapack_routine/dgesvd.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · scipy.linalg.svd with lapack_driver=\"gesvd\" calls the corresponding LAPACK driver.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.svd.html"
+            }
+          ]
         }
       ]
     },
@@ -3289,7 +3740,25 @@
           "gpu": "Large trailing blocks are efficient. Narrow panel operations limit scaling.",
           "communication": "Use compact block reflectors. For distributed data see CAQR and TSQR.",
           "citation": "J. Demmel, L. Grigori, M. Hoemmen, J. Langou · Communication-optimal parallel and sequential QR and LU factorizations",
-          "reference": "https://arxiv.org/abs/0806.2159"
+          "reference": "https://arxiv.org/abs/0806.2159",
+          "id": "blocked-householder-qr",
+          "implementations": [
+            {
+              "name": "LAPACK · DGEQRF",
+              "detail": "Real double precision · Q is stored implicitly as Householder reflectors.",
+              "url": "https://netlib.org/lapack/lapack_routine/dgeqrf.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · scipy.linalg.qr without pivoting calls the GEQRF family.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.qr.html"
+            },
+            {
+              "name": "NumPy",
+              "detail": "Python · numpy.linalg.qr uses LAPACK reflectors.",
+              "url": "https://numpy.org/doc/stable/reference/generated/numpy.linalg.qr.html"
+            }
+          ]
         },
         {
           "name": "Unblocked Householder QR",
@@ -3310,7 +3779,15 @@
           "gpu": "Repeated matrix reads usually limit bandwidth. Suits small panels.",
           "communication": "Group several reflectors before their application to obtain the blocked algorithm.",
           "citation": "LAPACK team · Block algorithms and their derivation",
-          "reference": "https://www.netlib.org/lapack/lug/node66.html"
+          "reference": "https://www.netlib.org/lapack/lug/node66.html",
+          "id": "unblocked-householder-qr",
+          "implementations": [
+            {
+              "name": "LAPACK · DGEQR2",
+              "detail": "Real double precision · unblocked Householder QR.",
+              "url": "https://netlib.org/lapack/lapack_routine/dgeqr2.f"
+            }
+          ]
         },
         {
           "name": "Tall-skinny QR · TSQR",
@@ -3332,7 +3809,20 @@
           "gpu": "Parallel local QR benefits from sufficiently large tiles. Small final merges have less work.",
           "communication": "A balanced distributed tree has O(log p) stages. DLATSQR uses a local sequence of blocks.",
           "citation": "J. Demmel, L. Grigori, M. Hoemmen, J. Langou · Communication-optimal parallel and sequential QR and LU factorizations",
-          "reference": "https://arxiv.org/abs/0806.2159"
+          "reference": "https://arxiv.org/abs/0806.2159",
+          "id": "tall-skinny-qr-tsqr",
+          "implementations": [
+            {
+              "name": "LAPACK · DLATSQR",
+              "detail": "Real double precision · sequential tall-skinny QR with a flat reduction tree.",
+              "url": "https://netlib.org/lapack/lapack_routine/dlatsqr.f"
+            },
+            {
+              "name": "LAPACK · DGETSQRHRT",
+              "detail": "Real double precision · tall-skinny QR with Householder reconstruction.",
+              "url": "https://netlib.org/lapack/lapack_routine/dgetsqrhrt.f"
+            }
+          ]
         }
       ]
     },
@@ -3432,7 +3922,20 @@
           "gpu": "Large trailing matrix products usually dominate. Pivot search and row swaps synchronize.",
           "communication": "Reuse a panel across many tile updates. CALU is a separate tournament-pivoting variant.",
           "citation": "LAPACK team · Block algorithms and their derivation",
-          "reference": "https://www.netlib.org/lapack/lug/node66.html"
+          "reference": "https://www.netlib.org/lapack/lug/node66.html",
+          "id": "blocked-partial-pivoting",
+          "implementations": [
+            {
+              "name": "LAPACK · DGETRF",
+              "detail": "Real double precision · blocked LU with partial pivoting.",
+              "url": "https://netlib.org/lapack/lapack_routine/dgetrf.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · lu_factor exposes the LAPACK GETRF family.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.lu_factor.html"
+            }
+          ]
         },
         {
           "name": "Unblocked partial pivoting",
@@ -3453,7 +3956,15 @@
           "gpu": "Each step streams the remaining matrix. Most useful for small panels.",
           "communication": "Blocking combines rank-one updates into a matrix product.",
           "citation": "LAPACK team · The BLAS as the key to portability",
-          "reference": "https://www.netlib.org/lapack/lug/node65.html"
+          "reference": "https://www.netlib.org/lapack/lug/node65.html",
+          "id": "unblocked-partial-pivoting",
+          "implementations": [
+            {
+              "name": "LAPACK · DGETF2",
+              "detail": "Real double precision · unblocked LU with partial pivoting.",
+              "url": "https://netlib.org/lapack/lapack_routine/dgetf2.f"
+            }
+          ]
         },
         {
           "name": "Column updates · LINPACK DGEFA",
@@ -3472,7 +3983,15 @@
           "gpu": "Low reuse makes this a poor large dense GPU workload.",
           "communication": "Each column update reads vectors again. DGETRF groups columns to reuse data. DGEFA belongs to LINPACK.",
           "citation": "LINPACK · DGEFA, Gaussian elimination with partial pivoting",
-          "reference": "https://netlib.org/linpack/dgefa.f"
+          "reference": "https://netlib.org/linpack/dgefa.f",
+          "id": "column-updates-linpack-dgefa",
+          "implementations": [
+            {
+              "name": "LINPACK · DGEFA",
+              "detail": "Fortran · vector updates on each remaining column.",
+              "url": "https://netlib.org/linpack/dgefa.f"
+            }
+          ]
         },
         {
           "name": "Communication-avoiding LU · CALU",
@@ -3491,7 +4010,15 @@
           "gpu": "Large local updates suit a GPU. Pivot tournaments still need synchronization.",
           "communication": "CALU reduces messages by selecting a panel of pivots together. Check growth and backward error.",
           "citation": "L. Grigori, J. W. Demmel, H. Xiang · CALU, LAPACK Working Note 226",
-          "reference": "https://www.netlib.org/lapack/lawnspdf/lawn226.pdf"
+          "reference": "https://www.netlib.org/lapack/lawnspdf/lawn226.pdf",
+          "id": "communication-avoiding-lu-calu",
+          "implementations": [
+            {
+              "name": "PLASMA · DGETRF_TNTPIV",
+              "detail": "Historical C implementation with tournament pivoting. See the PLASMA release notes.",
+              "url": "https://icl.utk.edu/projectsfiles/plasma/html/ReleaseNotes.html"
+            }
+          ]
         }
       ]
     },
@@ -3586,7 +4113,20 @@
           "gpu": "High reuse in trailing updates. Batch small independent systems.",
           "communication": "Tiled and recursive Cholesky reduce memory transfers. The block size must fit the fast memory.",
           "citation": "G. Ballard, J. Demmel, O. Holtz, O. Schwartz · Communication-optimal parallel and sequential Cholesky decomposition",
-          "reference": "https://arxiv.org/abs/0902.2537"
+          "reference": "https://arxiv.org/abs/0902.2537",
+          "id": "blocked-cholesky",
+          "implementations": [
+            {
+              "name": "LAPACK · DPOTRF",
+              "detail": "Real double precision · blocked Cholesky.",
+              "url": "https://netlib.org/lapack/lapack_routine/dpotrf.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · scipy.linalg.lapack.dpotrf wraps the blocked routine.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.lapack.dpotrf.html"
+            }
+          ]
         },
         {
           "name": "Unblocked Cholesky",
@@ -3607,7 +4147,15 @@
           "gpu": "Best used on small matrices or diagonal tiles. Repeated reads limit large cases.",
           "communication": "Use the blocked method for larger systems to reuse panels.",
           "citation": "LAPACK team · Block algorithms and their derivation",
-          "reference": "https://www.netlib.org/lapack/lug/node66.html"
+          "reference": "https://www.netlib.org/lapack/lug/node66.html",
+          "id": "unblocked-cholesky",
+          "implementations": [
+            {
+              "name": "LAPACK · DPOTF2",
+              "detail": "Real double precision · unblocked Cholesky.",
+              "url": "https://netlib.org/lapack/lapack_routine/dpotf2.f"
+            }
+          ]
         }
       ]
     },
@@ -3703,7 +4251,20 @@
           "gpu": "GPU benefits vary across reduction, iteration and eigenvector back substitution.",
           "communication": "Request eigenvectors only when needed. Use blocked Hessenberg reductions.",
           "citation": "Jun Lu · Matrix Decomposition and Applications",
-          "reference": "https://arxiv.org/abs/2201.00145"
+          "reference": "https://arxiv.org/abs/2201.00145",
+          "id": "general-complex-eigensolver",
+          "implementations": [
+            {
+              "name": "LAPACK · ZGEEV",
+              "detail": "General complex eigenproblem.",
+              "url": "https://netlib.org/lapack/lapack_routine/zgeev.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · eig on a complex matrix.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.eig.html"
+            }
+          ]
         }
       ]
     },
@@ -4216,7 +4777,20 @@
           "gpu": "Large update tiles are suitable. Small deflation windows offer less parallelism.",
           "communication": "Accumulate rotations locally and apply them to distant tiles in batches.",
           "citation": "Jun Lu · Matrix Decomposition and Applications",
-          "reference": "https://arxiv.org/abs/2201.00145"
+          "reference": "https://arxiv.org/abs/2201.00145",
+          "id": "complex-schur-reduction",
+          "implementations": [
+            {
+              "name": "LAPACK · ZGEES",
+              "detail": "Complex Schur form.",
+              "url": "https://netlib.org/lapack/lapack_routine/zgees.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · schur with output=\"complex\".",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.schur.html"
+            }
+          ]
         }
       ]
     },
@@ -4317,7 +4891,15 @@
           "gpu": "The final dense products have high reuse. The SVD often controls runtime.",
           "communication": "Scale singular vector columns in place. Avoid storing an explicit diagonal matrix.",
           "citation": "Jun Lu · Matrix Decomposition and Applications",
-          "reference": "https://arxiv.org/abs/2201.00145"
+          "reference": "https://arxiv.org/abs/2201.00145",
+          "id": "thin-svd-followed-by-assembly",
+          "implementations": [
+            {
+              "name": "SciPy",
+              "detail": "Python · polar computes a thin SVD and assembles the factors.",
+              "url": "https://github.com/scipy/scipy/blob/main/scipy/linalg/_decomp_polar.py"
+            }
+          ]
         }
       ]
     },
@@ -4394,7 +4976,20 @@
           "gpu": "Pivot choices cause irregular panel work. Dense updates retain high reuse.",
           "communication": "Aggregate updates in panels. Preserve symmetric swaps on both axes.",
           "citation": "Jun Lu · Matrix Decomposition and Applications",
-          "reference": "https://arxiv.org/abs/2201.00145"
+          "reference": "https://arxiv.org/abs/2201.00145",
+          "id": "bunch-kaufman-pivoting",
+          "implementations": [
+            {
+              "name": "LAPACK · DSYTRF",
+              "detail": "Symmetric indefinite factorization with Bunch–Kaufman pivoting.",
+              "url": "https://netlib.org/lapack/lapack_routine/dsytrf.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · ldl on a real symmetric matrix.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.ldl.html"
+            }
+          ]
         }
       ]
     },
@@ -4491,7 +5086,20 @@
           "gpu": "Pivot search and norm maintenance interrupt large dense updates.",
           "communication": "Tournament rank-revealing QR (CARRQR) selects groups of pivots with fewer synchronizations. DGEQP3 uses conventional column pivoting.",
           "citation": "J. W. Demmel, L. Grigori, M. Gu, H. Xiang · Communication avoiding rank revealing QR",
-          "reference": "https://www.netlib.org/lapack/lawnspdf/lawn276.pdf"
+          "reference": "https://www.netlib.org/lapack/lawnspdf/lawn276.pdf",
+          "id": "column-pivoted-householder-qr",
+          "implementations": [
+            {
+              "name": "LAPACK · DGEQP3",
+              "detail": "Column-pivoted QR with implicit Q.",
+              "url": "https://netlib.org/lapack/lapack_routine/dgeqp3.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · qr with pivoting=True.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.qr.html"
+            }
+          ]
         }
       ]
     },
@@ -4651,7 +5259,15 @@
           "gpu": "The finite dense LU can benefit. Index detection and contour sampling have different costs.",
           "communication": "Reuse a section factorization across right-hand sides. Treat nonzero partial indices separately before applying this route.",
           "citation": "Anastasia V. Kisil, I. David Abrahams, Gennady Mishuris, Sergei V. Rogosin · The Wiener–Hopf technique, its generalizations and applications: constructive and approximate methods",
-          "reference": "https://doi.org/10.1098/rspa.2021.0533"
+          "reference": "https://doi.org/10.1098/rspa.2021.0533",
+          "id": "finite-toeplitz-section-canonical-case",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Approximate the canonical factors at one point z on the unit circle. Supply a Laurent coefficient dictionary G with G[0]. Assume zero partial indices and stable finite sections. Increase N and check the residual across the circle.",
+              "code": "import numpy as np\n\ndef canonical(G, z, N=32):\n    p = len(G[0])\n    zero = np.zeros((p, p), dtype=complex)\n    T = np.block([[G.get(i-j, zero) for j in range(N)]\n                  for i in range(N)])\n    # G minus has constant term I. H approximates the inverse of G plus.\n    H = np.linalg.solve(T, np.eye(N*p, p)).reshape(N, p, p)\n    plus = np.linalg.inv(sum(B * complex(z)**j for j, B in enumerate(H)))\n    minus = np.eye(p, dtype=complex)\n    for k, A in G.items():\n        for j in range(min(N, max(0, -k))):\n            minus += (A @ H[j]) * complex(z)**(k+j)\n    return minus, np.eye(p), plus\n"
+            }
+          ]
         }
       ]
     },
@@ -4730,7 +5346,15 @@
           "gpu": "Variable-length exact coefficients limit the use of standard floating-point GPU kernels.",
           "communication": "Reuse adjacent coefficient blocks and retain exact rank certificates rather than moving complete sections.",
           "citation": "V. M. Adukov, N. V. Adukova, G. Mishuris · An explicit Wiener–Hopf factorization algorithm for matrix polynomials and its exact realizations within ExactMPF package",
-          "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9257591/"
+          "reference": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9257591/",
+          "id": "essential-polynomials-exact-arithmetic",
+          "implementations": [
+            {
+              "name": "ExactMPF",
+              "detail": "Maple · Adukov, Adukova and Mishuris describe the exact package, its conditions and worked examples in the linked paper.",
+              "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9257591/"
+            }
+          ]
         }
       ]
     },
@@ -4799,7 +5423,15 @@
           "gpu": "Exact polynomial arithmetic needs specialized kernels. Dense floating-point BLAS cannot certify divisibility.",
           "communication": "Operate on coefficient blocks and store elementary transformations compactly when explicit transforms are unnecessary.",
           "citation": "Stephen Boyd · Multivariable Control, §8 Smith–McMillan Form, hosted by Stephen Lall at Stanford",
-          "reference": "https://lall.stanford.edu/engr207c/lectures/smith_2008_11_13_02.pdf#page=3"
+          "reference": "https://lall.stanford.edu/engr207c/lectures/smith_2008_11_13_02.pdf#page=3",
+          "id": "polynomial-row-and-column-reduction",
+          "implementations": [
+            {
+              "name": "MATLAB",
+              "detail": "Symbolic Math Toolbox · smithForm over a univariate polynomial ring.",
+              "url": "https://www.mathworks.com/help/symbolic/sym.smithform.html"
+            }
+          ]
         }
       ]
     },
@@ -4870,7 +5502,15 @@
           "gpu": "Exact polynomial arithmetic needs specialized kernels. Dense floating-point BLAS cannot certify divisibility.",
           "communication": "Operate on coefficient blocks and store elementary transformations compactly when explicit transforms are unnecessary.",
           "citation": "Stephen Boyd · Multivariable Control, §8 Smith–McMillan Form, hosted by Stephen Lall at Stanford",
-          "reference": "https://lall.stanford.edu/engr207c/lectures/smith_2008_11_13_02.pdf#page=4"
+          "reference": "https://lall.stanford.edu/engr207c/lectures/smith_2008_11_13_02.pdf#page=4",
+          "id": "clear-denominators-and-reduce",
+          "implementations": [
+            {
+              "name": "Jungle example · SymPy",
+              "detail": "Exact univariate rational matrices over the rationals. SymPy 1.14 or newer. The output satisfies U G V = D.",
+              "code": "from sympy import QQ, cancel, lcm\nfrom sympy.polys.matrices import DomainMatrix\nfrom sympy.polys.matrices.normalforms import smith_normal_decomp\n\ndef smith_mcmillan(G, z):\n    den = lcm([cancel(x).as_numer_denom()[1] for x in G], z)\n    P = (den * G).applyfunc(cancel)\n    M = DomainMatrix.from_Matrix(P).convert_to(QQ.poly_ring(z))\n    D, U, V = smith_normal_decomp(M)\n    return U.to_Matrix(), (D.to_Matrix() / den).applyfunc(cancel), V.to_Matrix()\n"
+            }
+          ]
         }
       ]
     },
@@ -4938,7 +5578,15 @@
           "gpu": "Dense positive definite sections are suitable. Near-singularity can require extra precision.",
           "communication": "Exploit banded block structure to avoid storing zero tiles. Check the coefficient residual after extraction.",
           "citation": "V. Kolev, T. Cooklev, F. Keinert · Bauer’s Spectral Factorization Method for Low Order Multiwavelet Filter Design",
-          "reference": "https://arxiv.org/abs/2312.05418"
+          "reference": "https://arxiv.org/abs/2312.05418",
+          "id": "bauer-method-finite-toeplitz-approximation",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Dense finite section for strictly positive Laurent polynomials. H maps exponents to coefficient blocks. Return coefficients of Q in ascending powers. Increase N and check Q*Q on the circle.",
+              "code": "import numpy as np\n\ndef bauer(H, N=32):\n    p = len(H[0])\n    n = max(abs(j) for j in H)\n    if N <= n:\n        raise ValueError(\"N must exceed the degree.\")\n    zero = np.zeros((p, p), dtype=complex)\n    # Transpose the symbol to convert the left factor to a right factor.\n    T = np.block([[H.get(i-j, zero).T for j in range(N)]\n                  for i in range(N)])\n    L = np.linalg.cholesky(T)\n    return [L[-p:, (N-j-1)*p:(N-j)*p].T for j in range(n+1)]\n"
+            }
+          ]
         }
       ]
     },
@@ -5016,7 +5664,15 @@
           "gpu": "Dense updates can benefit for high-order systems. Reordering and small solves have limited parallelism.",
           "communication": "Reuse state-space transformations and avoid evaluating a full transfer matrix on a large frequency grid.",
           "citation": "MathWorks · Spectral factorization of linear systems",
-          "reference": "https://www.mathworks.com/help/control/ref/dynamicsystem.spectralfact.html"
+          "reference": "https://www.mathworks.com/help/control/ref/dynamicsystem.spectralfact.html",
+          "id": "dense-state-space-spectral-factor",
+          "implementations": [
+            {
+              "name": "MATLAB",
+              "detail": "Control System Toolbox · spectralfact for state-space models.",
+              "url": "https://www.mathworks.com/help/control/ref/dynamicsystem.spectralfact.html"
+            }
+          ]
         }
       ]
     },
@@ -5091,7 +5747,15 @@
           "gpu": "Dense updates can benefit for high-order systems. Reordering and small solves have limited parallelism.",
           "communication": "Reuse state-space transformations and avoid evaluating a full transfer matrix on a large frequency grid.",
           "citation": "Andreas Varga · DescriptorSystems.jl factorizations",
-          "reference": "https://andreasvarga.github.io/DescriptorSystems.jl/stable/factorizations.html"
+          "reference": "https://andreasvarga.github.io/DescriptorSystems.jl/stable/factorizations.html",
+          "id": "state-space-inner-outer-reduction",
+          "implementations": [
+            {
+              "name": "DescriptorSystems.jl",
+              "detail": "Julia · giofac for an inner–outer factorization of a descriptor system.",
+              "url": "https://andreasvarga.github.io/DescriptorSystems.jl/stable/factorizations.html"
+            }
+          ]
         }
       ]
     },
@@ -5166,7 +5830,15 @@
           "gpu": "Dense updates can benefit for high-order systems. Reordering and small solves have limited parallelism.",
           "communication": "Reuse state-space transformations and avoid evaluating a full transfer matrix on a large frequency grid.",
           "citation": "Andreas Varga · DescriptorSystems.jl factorizations",
-          "reference": "https://andreasvarga.github.io/DescriptorSystems.jl/stable/factorizations.html"
+          "reference": "https://andreasvarga.github.io/DescriptorSystems.jl/stable/factorizations.html",
+          "id": "normalized-right-factors-in-state-space",
+          "implementations": [
+            {
+              "name": "DescriptorSystems.jl",
+              "detail": "Julia · gnrcf for a normalized right coprime factorization.",
+              "url": "https://andreasvarga.github.io/DescriptorSystems.jl/stable/factorizations.html"
+            }
+          ]
         }
       ]
     },
@@ -5238,7 +5910,15 @@
           "gpu": "Small complex decompositions give limited throughput unless many systems are batched.",
           "communication": "Store each projector by its basis. Apply it as a low-rank update and preserve the factor order.",
           "citation": "Daniel Alpay, Palle Jorgensen, Izchak Lewkowicz · Characterizations of rectangular (para)-unitary rational functions",
-          "reference": "https://arxiv.org/abs/1410.0283"
+          "reference": "https://arxiv.org/abs/1410.0283",
+          "id": "sequential-elementary-factors",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Square rational inner functions G with a supplied complete list of distinct simple determinant zeros in the disk. Return the unitary constant and factors in product order. Avoid nearly coincident zeros.",
+              "code": "import numpy as np\n\ndef potapov(G, zeros):\n    def remove(z):\n        A = G(z)\n        for B in removed:\n            A = np.linalg.solve(B(z).T, A.T).T\n        return A\n    removed = []\n    for a in zeros:\n        if abs(a) >= 1:\n            raise ValueError(\"Each zero must lie inside the disk.\")\n        _, s, Vh = np.linalg.svd(remove(a))\n        if s[-1] > 1e-8:\n            raise ValueError(\"Check the supplied zero.\")\n        v = Vh[-1].conj()\n        P = np.outer(v, v.conj())\n        def B(z, a=a, P=P):\n            b = (z - a) / (1 - np.conj(a) * z)\n            return np.eye(len(P)) + (b - 1) * P\n        removed.append(B)\n    return remove(1.0), removed[::-1]\n"
+            }
+          ]
         }
       ]
     },
@@ -5306,7 +5986,15 @@
           "gpu": "Group updates into blocks for larger matrices. Check small pivots before scaling.",
           "communication": "Reuse the pivot row. A pivoted LU routine also returns a permutation that must be retained.",
           "citation": "Jun Lu · Matrix Decomposition and Applications, Corollary 1.9",
-          "reference": "https://arxiv.org/pdf/2201.00145#page=29"
+          "reference": "https://arxiv.org/pdf/2201.00145#page=29",
+          "id": "unpivoted-elimination-and-row-scaling",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Square real matrices with nonzero pivots. This unpivoted teaching example can be unstable for small pivots.",
+              "code": "import numpy as np\n\ndef ldu(A):\n    U = np.array(A, dtype=float, copy=True)\n    L = np.eye(len(U))\n    for i in range(len(U)):\n        if U[i, i] == 0:\n            raise ValueError(\"Zero pivot.\")\n        L[i+1:, i] = U[i+1:, i] / U[i, i]\n        U[i+1:, i:] -= np.outer(L[i+1:, i], U[i, i:])\n    d = U.diagonal().copy()\n    return L, np.diag(d), np.triu(U / d[:, None])\n"
+            }
+          ]
         }
       ]
     },
@@ -5438,7 +6126,15 @@
           "gpu": "Batch equal-size maps across boxes or right-hand sides. Short, uneven lists can limit occupancy.",
           "communication": "Exchange boundary particles and remote expansions in batches. Reuse the interaction lists.",
           "citation": "Leslie Greengard, Vladimir Rokhlin · A fast algorithm for particle simulations (1987)",
-          "reference": "https://doi.org/10.1016/0021-9991(87)90140-9"
+          "reference": "https://doi.org/10.1016/0021-9991(87)90140-9",
+          "id": "tree-traversal-with-multipole-translations",
+          "implementations": [
+            {
+              "name": "FMM3D",
+              "detail": "Flatiron Institute · hierarchical multipole evaluation for supported 3D kernels.",
+              "url": "https://fmm3d.readthedocs.io/en/latest/python.html"
+            }
+          ]
         }
       ]
     },
@@ -5541,7 +6237,15 @@
           "gpu": "Batch equal-size maps across boxes or right-hand sides. Short, uneven lists can limit occupancy.",
           "communication": "Reuse equivalent-surface factorizations for boxes sharing the same geometry and kernel scaling.",
           "citation": "Lexing Ying, George Biros, Denis Zorin · A kernel-independent adaptive fast multipole algorithm in two and three dimensions (2004)",
-          "reference": "https://doi.org/10.1016/j.jcp.2003.11.021"
+          "reference": "https://doi.org/10.1016/j.jcp.2003.11.021",
+          "id": "equivalent-surface-translations",
+          "implementations": [
+            {
+              "name": "KIFMM3D",
+              "detail": "Lexing Ying · kernel-independent translations using equivalent densities.",
+              "url": "https://github.com/lexingying/Kernel-independent-fast-multipole-method"
+            }
+          ]
         }
       ]
     },
@@ -5642,7 +6346,15 @@
           "gpu": "Batch equal-size maps across boxes or right-hand sides. Short, uneven lists can limit occupancy.",
           "communication": "Cache translation operators for repeated separations and group neighbors by translation type.",
           "citation": "William Fong, Eric Darve · The black-box fast multipole method (2009)",
-          "reference": "https://www.sciencedirect.com/science/article/pii/S0021999109004665"
+          "reference": "https://www.sciencedirect.com/science/article/pii/S0021999109004665",
+          "id": "chebyshev-interpolation-and-translation",
+          "implementations": [
+            {
+              "name": "BBFMM3D",
+              "detail": "Chebyshev interpolation for supported 3D kernels.",
+              "url": "https://github.com/ruoxi-wang/BBFMM3D"
+            }
+          ]
         }
       ]
     },
@@ -5742,7 +6454,15 @@
           "gpu": "Batch equal-size maps across boxes or right-hand sides. Short, uneven lists can limit occupancy.",
           "communication": "Combine transfers with matching direction and level. The number of cones can increase with frequency.",
           "citation": "Björn Engquist, Lexing Ying · Fast Directional Computation for the High Frequency Helmholtz Kernel in Two Dimensions",
-          "reference": "https://arxiv.org/abs/0802.4115"
+          "reference": "https://arxiv.org/abs/0802.4115",
+          "id": "cone-specific-high-frequency-traversal",
+          "implementations": [
+            {
+              "name": "defmm",
+              "detail": "Directional interpolation variant for oscillatory kernels.",
+              "url": "https://github.com/IChollet/defmm"
+            }
+          ]
         }
       ]
     },
@@ -5839,7 +6559,15 @@
           "gpu": "Batch equal-size maps across boxes or right-hand sides. Short, uneven lists can limit occupancy.",
           "communication": "Reuse the periodic root map at fixed geometry and accuracy. Reduce root coefficients once per application.",
           "citation": "Wen Yan, Michael Shelley · Flexibly imposing periodicity in kernel independent FMM: A Multipole-To-Local operator approach",
-          "reference": "https://arxiv.org/abs/1705.02043"
+          "reference": "https://arxiv.org/abs/1705.02043",
+          "id": "periodic-near-field-and-root-correction",
+          "implementations": [
+            {
+              "name": "STKFMM",
+              "detail": "Wen Yan and contributors · periodic kernel-independent multipole evaluation.",
+              "url": "https://github.com/wenyan4work/STKFMM"
+            }
+          ]
         }
       ]
     },
@@ -6103,7 +6831,15 @@
           "gpu": "Batch small products by rank. Several right-hand sides improve reuse.",
           "communication": "Apply the two thin factors in sequence without reconstructing the block.",
           "citation": "Per-Gunnar Martinsson, Michael O'Neil · Fast Direct Solvers",
-          "reference": "https://arxiv.org/abs/2511.07773"
+          "reference": "https://arxiv.org/abs/2511.07773",
+          "id": "independent-low-rank-blocks",
+          "implementations": [
+            {
+              "name": "H2Lib",
+              "detail": "C · hierarchical matrices with blockwise low-rank storage.",
+              "url": "https://github.com/H2Lib/H2Lib"
+            }
+          ]
         }
       ]
     },
@@ -6193,7 +6929,15 @@
           "gpu": "Batch small products by rank. Several right-hand sides improve reuse.",
           "communication": "Send expansion coefficients and reuse each cluster basis across neighboring blocks.",
           "citation": "Per-Gunnar Martinsson, Michael O'Neil · Fast Direct Solvers",
-          "reference": "https://arxiv.org/abs/2511.07773"
+          "reference": "https://arxiv.org/abs/2511.07773",
+          "id": "nested-cluster-bases",
+          "implementations": [
+            {
+              "name": "H2Lib",
+              "detail": "C · hierarchical matrices with nested bases.",
+              "url": "https://github.com/H2Lib/H2Lib"
+            }
+          ]
         }
       ]
     },
@@ -6273,7 +7017,15 @@
           "gpu": "Batch small products by rank. Several right-hand sides improve reuse.",
           "communication": "Keep sibling blocks on the same worker where possible. Exchange small basis coefficients higher in the tree.",
           "citation": "Per-Gunnar Martinsson, Michael O'Neil · Fast Direct Solvers",
-          "reference": "https://arxiv.org/abs/2511.07773"
+          "reference": "https://arxiv.org/abs/2511.07773",
+          "id": "nested-off-diagonal-bases",
+          "implementations": [
+            {
+              "name": "STRUMPACK",
+              "detail": "C++ · hierarchically semiseparable compression and matrix products.",
+              "url": "https://github.com/pghysels/STRUMPACK"
+            }
+          ]
         }
       ]
     },
@@ -6350,7 +7102,20 @@
           "gpu": "Reduction can benefit from blocked dense kernels. QZ iterations have dependencies.",
           "communication": "Apply accumulated transformations to both matrices while the same panels are resident.",
           "citation": "Jun Lu · Matrix Decomposition and Applications",
-          "reference": "https://arxiv.org/abs/2201.00145"
+          "reference": "https://arxiv.org/abs/2201.00145",
+          "id": "generalized-complex-schur-reduction",
+          "implementations": [
+            {
+              "name": "LAPACK · ZGGES",
+              "detail": "Complex generalized Schur form for a matrix pair.",
+              "url": "https://netlib.org/lapack/lapack_routine/zgges.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · qz with output=\"complex\".",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.qz.html"
+            }
+          ]
         }
       ]
     },
@@ -6421,7 +7186,20 @@
           "gpu": "Matrix–vector work limits the benefit of offloading only the products.",
           "communication": "Keep Householder vectors packed. Form Q explicitly only if required.",
           "citation": "Jun Lu · Matrix Decomposition and Applications",
-          "reference": "https://arxiv.org/abs/2201.00145"
+          "reference": "https://arxiv.org/abs/2201.00145",
+          "id": "blocked-similarity-reduction",
+          "implementations": [
+            {
+              "name": "LAPACK · DGEHRD",
+              "detail": "Real Hessenberg reduction with implicit Q.",
+              "url": "https://netlib.org/lapack/lapack_routine/dgehrd.f"
+            },
+            {
+              "name": "SciPy",
+              "detail": "Python · hessenberg with calc_q=True to return the transformation.",
+              "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.linalg.hessenberg.html"
+            }
+          ]
         }
       ]
     },
@@ -6538,7 +7316,15 @@
           "gpu": "Large complex SVDs can benefit. Repeated singular values require careful block corrections.",
           "communication": "Work in the singular subspaces and combine the corrections before forming the final vectors.",
           "citation": "M. Houde, W. McCutcheon, N. Quesada · Matrix decompositions in Quantum Optics",
-          "reference": "https://arxiv.org/abs/2403.04596"
+          "reference": "https://arxiv.org/abs/2403.04596",
+          "id": "complex-svd-and-phase-correction",
+          "implementations": [
+            {
+              "name": "The Walrus",
+              "detail": "Python · takagi for a complex symmetric matrix.",
+              "url": "https://the-walrus.readthedocs.io/en/stable/code/decompositions.html"
+            }
+          ]
         }
       ]
     },
@@ -6611,7 +7397,15 @@
           "gpu": "Large transforms benefit from matrix products. Conditioning matters for small symplectic eigenvalues.",
           "communication": "Keep the square root on device and apply the final column permutation only once.",
           "citation": "M. Houde, W. McCutcheon, N. Quesada · Matrix decompositions in Quantum Optics",
-          "reference": "https://arxiv.org/abs/2403.04596"
+          "reference": "https://arxiv.org/abs/2403.04596",
+          "id": "positive-square-root-and-real-schur-form",
+          "implementations": [
+            {
+              "name": "The Walrus",
+              "detail": "Python · williamson for real symmetric positive definite input.",
+              "url": "https://the-walrus.readthedocs.io/en/stable/code/decompositions.html"
+            }
+          ]
         }
       ]
     },
@@ -7671,7 +8465,15 @@
           "gpu": "Efficient for large dense blocks. Never form a dense inverse just to apply it.",
           "communication": "Factor the leading block once and batch the coupling solves. A matrix-free Schur action can avoid dense fill.",
           "citation": "PETSc developers · PCFieldSplitSetSchurFactType, full Schur factorization",
-          "reference": "https://petsc.org/release/manualpages/PC/PCFieldSplitSetSchurFactType/"
+          "reference": "https://petsc.org/release/manualpages/PC/PCFieldSplitSetSchurFactType/",
+          "id": "dense-block-elimination",
+          "implementations": [
+            {
+              "name": "PETSc",
+              "detail": "PCFIELDSPLIT with full Schur factorization. The block solvers control the accuracy.",
+              "url": "https://petsc.org/release/manualpages/PC/PCFieldSplitSetSchurFactType/"
+            }
+          ]
         }
       ]
     },
@@ -8596,7 +9398,15 @@
           "gpu": "An explicit permutation can require an extra full copy. The SVD benefits most on large balanced shapes.",
           "communication": "Apply the rearranged matrix implicitly to a block of probes if only a few terms are needed.",
           "citation": "Charles Van Loan, Nikos Pitsianis · Approximation with Kronecker Products",
-          "reference": "https://cpb-us-e1.wpmucdn.com/blogs.cornell.edu/dist/c/9924/files/2021/10/Approximation-with-Kronecker-Products-from-Linear-Algebra-for-Large-Scale-and-Real-Time-Applications.pdf"
+          "reference": "https://cpb-us-e1.wpmucdn.com/blogs.cornell.edu/dist/c/9924/files/2021/10/Approximation-with-Kronecker-Products-from-Linear-Algebra-for-Large-Scale-and-Real-Time-Applications.pdf",
+          "id": "rearrange-and-take-a-truncated-svd",
+          "implementations": [
+            {
+              "name": "Jungle example · NumPy",
+              "detail": "Return one pair of square factors for the approximate solve. Check conditioning before using them.",
+              "code": "import numpy as np\n\ndef pairs(A, shape, r):\n    # The first factor has shape (m, n).\n    m, n = shape\n    p, q = A.shape[0] // m, A.shape[1] // n\n    T = A.reshape(m, p, n, q).transpose(0, 2, 1, 3)\n    U, s, Vh = np.linalg.svd(T.reshape(m*n, p*q), full_matrices=False)\n    return [(U[:, i].reshape(m, n) * np.sqrt(s[i]),\n             Vh[i].reshape(p, q) * np.sqrt(s[i]))\n            for i in range(min(r, len(s)))]\n\ndef preconditioner(A, m, n):\n    if A.shape != (m*n, m*n):\n        raise ValueError(\"Check the two block sizes.\")\n    C, D = pairs(A, (m, m), 1)[0]\n    if np.linalg.matrix_rank(C) < m or np.linalg.matrix_rank(D) < n:\n        raise ValueError(\"Singular Kronecker factor.\")\n    return C, D\n"
+            }
+          ]
         }
       ]
     },
@@ -8680,7 +9490,15 @@
           "gpu": "Batch by rank and block size. Irregular rank growth can overwhelm device memory.",
           "communication": "Recompress local updates before exchanging blocks. Delay transfers until dependencies require them.",
           "citation": "Per-Gunnar Martinsson, Michael O'Neil · Fast Direct Solvers",
-          "reference": "https://arxiv.org/abs/2511.07773"
+          "reference": "https://arxiv.org/abs/2511.07773",
+          "id": "hierarchical-block-elimination",
+          "implementations": [
+            {
+              "name": "H2Lib",
+              "detail": "C · lrdecomp_hmatrix uses truncation to control the intermediate block ranks.",
+              "url": "https://github.com/H2Lib/H2Lib/blob/master/Library/harith.h"
+            }
+          ]
         }
       ]
     },
@@ -8949,7 +9767,15 @@
           "gpu": "Batched transforms and blocked QR are suitable for large sketches.",
           "communication": "Use TSQR to reduce the sampled rows and retain R. Global mixing still requires communication.",
           "citation": "Haim Avron, Petar Maymounkov, Sivan Toledo · Blendenpik: Supercharging LAPACK’s Least-Squares Solver",
-          "reference": "https://dspace.mit.edu/entities/publication/5fda68e7-5bf9-4029-bdb1-4ddfcc30e712"
+          "reference": "https://dspace.mit.edu/entities/publication/5fda68e7-5bf9-4029-bdb1-4ddfcc30e712",
+          "id": "random-mixing-sampling-and-qr",
+          "implementations": [
+            {
+              "name": "Blendenpik",
+              "detail": "Haim Avron’s implementation for overdetermined least-squares problems.",
+              "url": "https://github.com/haimav/Blendenpik"
+            }
+          ]
         }
       ]
     },
@@ -9033,7 +9859,15 @@
           "gpu": "Dense sketches offer high reuse. The later iterative stage often streams data.",
           "communication": "Form local sketch contributions and sum the smaller matrices. Avoid gathering the full input.",
           "citation": "Xiangrui Meng, Michael A. Saunders, Michael W. Mahoney · LSRN: A Parallel Iterative Solver for Strongly Over- or Under-Determined Systems",
-          "reference": "https://arxiv.org/abs/1109.5981"
+          "reference": "https://arxiv.org/abs/1109.5981",
+          "id": "gaussian-sketch-and-thin-svd",
+          "implementations": [
+            {
+              "name": "Stanford SOL · LSRN",
+              "detail": "Xiangrui Meng and collaborators · randomized least-squares solver.",
+              "url": "https://web.stanford.edu/group/SOL/software/lsrn/"
+            }
+          ]
         }
       ]
     },
@@ -9280,7 +10114,15 @@
           "gpu": "Benefit depends on the local solver. Small serial layers can underuse a GPU.",
           "communication": "Keep layer factors near their interface vectors. Exchange only required traces between adjacent layers.",
           "citation": "Björn Engquist, Lexing Ying · Sweeping Preconditioner for the Helmholtz Equation: Moving Perfectly Matched Layers",
-          "reference": "https://arxiv.org/abs/1007.4291"
+          "reference": "https://arxiv.org/abs/1007.4291",
+          "id": "layer-elimination-with-moving-absorbing-layers",
+          "implementations": [
+            {
+              "name": "Lexing Ying · Sweeping preconditioner",
+              "detail": "MATLAB · PML examples in the author’s repository.",
+              "url": "https://github.com/lexingying/Sweeping-preconditioner"
+            }
+          ]
         }
       ]
     },

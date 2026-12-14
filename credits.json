@@ -1,6 +1,17 @@
 {
   "images": [
     {
+      "file": "images/matrix-jungle.webp",
+      "title": "The Matrix Factorization Jungle",
+      "authors": "OpenAI ChatGPT image generation",
+      "source": "images/matrix-jungle.webp",
+      "location": "Homepage illustration for Igor Carron’s field guide, December 2026",
+      "category": "Original illustration",
+      "displayed": true,
+      "page": "index.html",
+      "description": "An original AI-generated rainforest illustration. The grids are decorative matrix patterns."
+    },
+    {
       "file": "images/fmm-h2matrix.png",
       "title": "The inverse fast multipole method: using a fast approximate direct solver as a preconditioner for dense linear systems",
       "authors": "Pieter Coulier, Hadi Pouransari, Eric Darve",

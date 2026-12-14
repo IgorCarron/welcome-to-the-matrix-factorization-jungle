@@ -93,25 +93,3 @@ function paint(canvas,model,k){
   }
   return out;
 }
-const demo=decompose(exampleMatrix());
-const rankInput=document.getElementById('rank'), playButton=document.getElementById('play');
-let timer;
-function drawRank(){
-  let k=Number(rankInput.value);
-  const out=paint(document.getElementById('wave'),demo,k);
-  document.getElementById('rankvalue').textContent=k;
-  document.getElementById('energy').textContent=(out.energy>99.95&&k<demo.count?'>99.9':out.energy.toFixed(1))+'%';
-  rankInput.style.setProperty('--pos',(k-1)/31*100+'%');
-}
-function stopRank(){
-  clearInterval(timer);timer=null;
-  playButton.innerHTML=icon('play');playButton.setAttribute('aria-label','Animate rank');playButton.title='Animate rank';
-}
-playButton.onclick=()=>{
-  if(timer)return stopRank();
-  playButton.title='Pause animation';playButton.setAttribute('aria-label','Pause animation');playButton.innerHTML=icon('pause');
-  rankInput.value=1;drawRank();
-  timer=setInterval(()=>{rankInput.value=+rankInput.value+1;drawRank();if(+rankInput.value===demo.count)stopRank()},480);
-};
-rankInput.oninput=()=>{stopRank();drawRank()};
-drawRank();

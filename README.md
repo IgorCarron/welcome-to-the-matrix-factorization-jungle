@@ -2,15 +2,21 @@
 
 ## [View the Live Page](https://igorcarron.github.io/welcome-to-the-matrix-factorization-jungle/)
 
-## Method explorer
+The [original introduction](archive.html#introduction) and [August 2011 announcement](https://nuit-blanche.blogspot.com/2011/08/current-jungle-in-matrix-factorization.html) explain the name. A name such as sparse PCA can cover several formulations. Compare the unknowns, constraints and losses before picking an algorithm. Phase transitions show where recovery becomes reliable under a specified model. The [Jungle illustration](credits.html#jungle-art) was generated for this edition.
+
+## Technique explorer
 
 The default [matrix factorization view](./?scope=matrix#catalog) names the target of each exact or approximate product. Targets include matrix functions, measured entries, blocks, inverses and sketches. [Tensor and Kronecker products](./?scope=tensor#catalog) have their own view. [Related methods](./?scope=related#catalog) include inverse problems, additive decompositions, parameterized models and solver operations. Search covers the [whole catalog](./?scope=all#catalog). The scope controls narrow any topic, including [preconditioners that explicitly factor a matrix](./?goal=Precondition&scope=matrix#catalog).
 
 [Diffusion synthetic acceleration](./?q=dsa#dsa) illustrates the distinction between an additive correction and the [exact block LDU factorization](./#schur-pc) of the coupled system.
 
-The notation control switches between standard symbols and the original A = DX convention. Try `?notation=dx#compare=svd,nmf,dictionary-learning`. The table and cards show the form, loss or error, known inputs, unknowns and constraints. Open a row for symbol definitions, computed quantities, recovery assumptions and the solver objective. The JSON uses standard fields with optional `dx` overrides. Both WebMCP tools accept `notation` set to `standard` or `dx`. The catalog and JSON put imposed constraints first. NMF, dictionary learning, sparse PCA and binary matrix factorization lead the list. An intrinsic property such as the orthogonality of Q in QR does not change priority. Choose [Common methods first](./?sort=common#catalog) to restore the familiarity ranking.
+The notation control switches between standard symbols and the original A = DX convention. Try `?notation=dx#compare=svd,nmf,dictionary-learning`. The table and cards show the form, loss or error, known inputs, unknowns and constraints. Open a row for symbol definitions, computed quantities, recovery assumptions and the solver objective. The JSON uses standard fields with optional `dx` overrides. Both WebMCP tools accept `notation` set to `standard` or `dx`. The catalog and JSON put imposed constraints first. NMF, dictionary learning, sparse PCA and binary matrix factorization lead the list. An intrinsic property such as the orthogonality of Q in QR does not change priority. Choose [Common techniques first](./?sort=common#catalog) to restore the familiarity ranking.
 
-## Implementations
+## Techniques, algorithms and implementations
+
+Each row describes a technique. Expand it in [Tree view](./?view=tree#catalog) to see how to compute its factors, then follow a software link or open a small code example. For instance, [NMF with coordinate descent](./#implementation/nmf/coordinate-descent) and [NMF with multiplicative updates](./#implementation/nmf/multiplicative-frobenius) can fit the same Frobenius loss. A package can offer both algorithms with different settings.
+
+In `methods.json`, follow `methods[].algorithms[].implementations[]`. Each algorithm has an ID within its technique, a reference and computational details. Each implementation has a name, a detail describing its use, and either a project URL or a Python example. These are selected examples. The top-level software link is a general resource for the technique.
 
 Open the [BLAS and LAPACK guide](./#blas), [compare LU implementations](./#implementation/lu) or [find sparse factors using Level 3 BLAS](./?constraint=Sparsity&blas=3#catalog). An algorithm profile identifies the kernels, relevant LAPACK routines, arithmetic, storage, parallelism, GPU considerations, communication and reference. Estimates are specific to the indicated phase. Actual timings depend on the input, hardware and implementation.
 

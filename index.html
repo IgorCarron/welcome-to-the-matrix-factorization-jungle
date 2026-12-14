@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Advanced Matrix Factorization Jungle</title>
 <meta property="og:title" content="The Advanced Matrix Factorization Jungle">
-<meta name="description" content="Igor Carron’s interactive guide to matrix factorizations. Search equations, compare assumptions, test low-rank reconstruction and find implementations.">
+<meta name="description" content="Igor Carron’s guide to the Matrix Factorization Jungle since 2011. Compare constraints on unknown factors, loss functions, algorithms, implementations and phase transitions.">
+<meta property="og:image" content="images/matrix-jungle.webp">
+<meta property="og:image:alt" content="A toucan overlooks a rainforest with matrix patterns among the leaves.">
 <link rel="icon" href="mark.svg" type="image/svg+xml">
-<link rel="alternate" type="application/json" title="Method catalog" href="methods.json">
+<link rel="alternate" type="application/json" title="Technique catalog" href="methods.json">
 <link rel="alternate" type="text/plain" title="Agent guide" href="llms.txt">
 <link rel="preload" href="fonts/DMSans_700Bold.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -16,7 +18,7 @@
 <script src="app.js" defer></script>
 </head>
 <body>
-<a href="#catalog" class="skip">Skip to methods</a>
+<a href="#catalog" class="skip">Skip to techniques</a>
 <header><div class="wrap top">
 <a href="./" class="brand"><img src="mark.svg" width="34" height="34" alt=""><span>The Advanced Matrix <span class="brand-line">Factorization <span class="jungle">Jungle</span></span></span></a>
 <nav aria-label="Main" id="nav">
@@ -31,27 +33,29 @@
 <button id="menu" class="icon" aria-label="Navigation menu" aria-controls="nav" aria-expanded="false"><i data-icon="menu"></i></button>
 </div></div></header>
 <main>
-<section class="hero"><div class="wrap heroInner">
+<section class="hero" aria-labelledby="jungleTitle"><div class="wrap heroInner">
 <div class="intro">
-<p class="byline"><span></span>A field guide by <a href="https://nuit-blanche.blogspot.com/2011/08/current-jungle-in-matrix-factorization.html">Igor Carron</a></p>
-<h1>The Advanced Matrix Factorization <span class="jungle">Jungle</span></h1>
-<p class="deck">Compare what’s known, what’s unknown, and which constraints each method places on the solution.</p>
-<div class="search"><i data-icon="search"></i><input id="q" type="search" aria-label="Search methods, equations, or applications" autocomplete="off" spellcheck="false" placeholder="Search methods, formulas, or tasks…"><kbd>/</kbd><button class="icon" id="emptySearch" aria-label="Clear search" hidden><i data-icon="x"></i></button></div>
+<p class="byline"><span aria-hidden="true"></span><a href="https://nuit-blanche.blogspot.com/2011/08/current-jungle-in-matrix-factorization.html">Igor Carron · Since 2011</a><a class="originalIntro" href="archive.html#introduction">Original introduction</a></p>
+<h1 id="jungleTitle">The Advanced Matrix Factorization <span class="jungle">Jungle</span></h1>
+<div class="deck">
+<p><strong>Why a Jungle?</strong> I started this page to compare techniques by the constraints they impose on the unknowns. Even <a href="#sparse-pca">sparse PCA</a> has several definitions. Which factor should be sparse? Which loss should we minimize?</p>
+<p>Each <strong>technique</strong> can have several <strong>algorithms</strong>. Each algorithm can have several <strong>implementations</strong>.</p>
+<p>In <a href="#compressed-sensing">compressed sensing</a>, a few more measurements can turn near-certain failure into reliable recovery. For me, these <a href="#phases">phase transitions</a> are the acid test.</p>
 </div>
-<figure class="rank-demo" aria-label="Interactive truncated singular value reconstruction">
-<canvas width="1320" height="780" id="wave" role="img" aria-label="Colored bars show the height of each entry in a matrix reconstructed using a truncated SVD"></canvas>
-<div class="wave-controls">
-<button class="icon play" id="play" aria-label="Animate rank" title="Animate rank"><i data-icon="play"></i></button>
-<label for="rank">Rank <b id="rankvalue">5</b></label><input id="rank" aria-label="Approximation rank" type="range" min="1" value="5" max="32">
-<span class="energy"><b id="energy"></b> energy</span>
-<a class="icon" href="#lab" title="Open the SVD lab" aria-label="Open the SVD lab"><i data-icon="expand"></i></a>
-</div></figure>
+<div class="search"><i data-icon="search"></i><input id="q" type="search" aria-label="Search techniques, algorithms, or implementations" autocomplete="off" spellcheck="false" placeholder="Find a technique, algorithm or tool…"><kbd>/</kbd><button class="icon" id="emptySearch" aria-label="Clear search" hidden><i data-icon="x"></i></button></div>
+</div>
+<div class="jungleVisual"><figure class="jungleArt">
+<a href="credits.html#jungle-art" title="Illustration and credits"><img src="images/matrix-jungle.webp" width="1536" height="1024" fetchpriority="high" alt="A toucan looks over a rainforest valley. Sparse, triangular and block patterns appear among the leaves."><span class="creditMark">Art credit</span></a>
+</figure>
+<div id="jungleTree" role="group" aria-label="Two algorithms for nonnegative matrix factorization and examples of their implementations"></div>
+</div>
 </div></section>
 <section id="catalog" class="wrap catalog">
-<div class="row heading"><h2>Method explorer <span id="num" aria-live="polite"></span></h2>
+<p class="invitation">Here is a long and rich list of how we have been doing Matrix Factorization. <strong>Pick the one that fits your needs.</strong></p>
+<div class="row heading"><h2>Technique explorer <span id="num" aria-live="polite"></span></h2>
 <div class="notation" id="notation"><span>Notation</span><div role="group" aria-label="Notation"><button data-notation="standard" aria-pressed="true">Standard</button><button data-notation="dx" aria-pressed="false">A = DX</button></div></div>
 <div class="viewtools"><a class="btn guideBtn" href="#guide">Help me choose</a><button id="filtersBtn" class="btn" aria-expanded="false" aria-controls="filters"><i data-icon="sliders"></i> Filters <span id="applied" hidden></span></button>
-<div class="toggle" role="group" aria-label="Change layout"><button class="icon" aria-pressed="false" data-view="grid" aria-label="Grid view" title="Grid view"><i data-icon="grid"></i></button><button class="icon" aria-pressed="true" data-view="list" aria-label="Table view" title="Table view"><i data-icon="list"></i></button></div>
+<div class="toggle" role="group" aria-label="Change layout"><button class="icon treeToggle" aria-pressed="false" data-view="tree" aria-label="Tree view" title="Technique, algorithm and implementation tree"><i data-icon="tree"></i><span>Tree</span></button><button class="icon" aria-pressed="false" data-view="grid" aria-label="Grid view" title="Grid view"><i data-icon="grid"></i></button><button class="icon" aria-pressed="true" data-view="list" aria-label="Table view" title="Table view"><i data-icon="list"></i></button></div>
 </div></div>
 <p id="notationNote" hidden>In <b>A = DX</b>, D contains dictionary atoms and X their coefficients. Equality denotes the model. The loss measures fit. Additive, sensing and operator models keep their own forms.</p>
 <div class="topicRow" role="group" aria-label="Featured topics">
@@ -60,13 +64,13 @@
 <button class="chip" data-multipole>Fast Multipole Methods</button>
 <button class="chip" data-functions>Matrices of functions</button>
 </div>
-<div class="families" id="families" role="group" aria-label="Methods by family or topic"></div>
+<div class="families" id="families" role="group" aria-label="Techniques by family or topic"></div>
 <div id="filters" hidden><a href="#guide" class="text-btn mobileGuide">Help me choose</a><label>Objective<select id="goal"><option value="">All objectives</option></select></label><label>Engineering task<select id="task"><option value="">All tasks</option></select></label>
 <label class="check"><input type="checkbox" id="phase">Phase transition</label>
 <label class="check"><input type="checkbox" id="examples">Code example</label>
 <button class="text-btn" data-reset>Reset all</button></div>
 <section id="pcPanel" hidden aria-labelledby="pcHeading">
-<div class="row"><h3 id="pcHeading">Preconditioner explorer</h3><button class="text-btn" data-reset>Show all methods</button></div>
+<div class="row"><h3 id="pcHeading">Preconditioner explorer</h3><button class="text-btn" data-reset>Show all techniques</button></div>
 <p>For Ax = b, a preconditioner can use factors, a correction, a projection or a scaled operator. Select <b>Matrix factorizations</b> below to isolate the products. Compare time to the same residual.</p>
 <div id="pcFilters"></div>
 <div class="pcLinks"><button class="text-btn" data-pc-reset>Reset selection</button><a class="out" href="#compare=jacobi,icc,amg">Compare Jacobi, incomplete Cholesky &amp; AMG</a><a class="out" href="#dsa">Block LDU and diffusion correction</a><a class="out" href="#multipole">Fast Multipole Methods →</a></div>
@@ -82,21 +86,21 @@
 <button data-scope="matrix" aria-pressed="true">Matrix factorizations <span></span></button>
 <button data-scope="tensor" aria-pressed="false">Tensor &amp; Kronecker <span></span></button>
 <button data-scope="related" aria-pressed="false">Related methods <span></span></button>
-<button data-scope="all" aria-pressed="false">All methods <span></span></button>
+<button data-scope="all" aria-pressed="false">All techniques <span></span></button>
 </div>
 <div id="computeTools" role="group" aria-label="Ordering, constraints and computation">
-<label>Sort by<select id="sort"><option value="">Imposed constraints first</option><option value="common">Common methods first</option><option value="az">Name A–Z</option><option value="family">Family</option></select></label>
+<label>Sort by<select id="sort"><option value="">Imposed constraints first</option><option value="common">Common techniques first</option><option value="az">Name A–Z</option><option value="family">Family</option></select></label>
 <label>Constraint<select id="constraint"><option value="">All constraints</option><option value="imposed">Any imposed constraint</option></select></label>
 <label>BLAS level<select id="blasLevel"><option value="">All kernels</option><option value="1">1 · Vector</option><option value="2">2 · Matrix–vector</option><option value="3">3 · Matrix–matrix</option><option value="other">Other kernels</option></select></label>
 <a class="out" href="#blas">BLAS &amp; LAPACK guide →</a>
 </div>
 <p id="scopeHint"></p>
-<div id="results" class="results" aria-busy="true"><p>Loading methods…</p></div>
-<noscript><a href="methods.json">Method records</a> · <a href="archive.html">Read the original guide</a></noscript>
+<div id="results" class="results" aria-busy="true"><p>Loading techniques…</p></div>
+<noscript><a href="methods.json">Technique records</a> · <a href="archive.html">Read the original guide</a></noscript>
 </section>
 </main>
 <footer><div class="wrap row"><div><a class="brand" href="./"><img src="mark.svg" width="25" alt=""><span>The Advanced Matrix <span class="brand-line">Factorization <span class="jungle">Jungle</span></span></span></a><p>Curated by Igor Carron since 2011</p></div><div class="links"><a href="archive.html">Original edition</a><a href="credits.html">Sources &amp; credits</a><a href="#lab">SVD lab</a><a href="methods.json">JSON</a><a href="llms.txt">llms.txt</a><a href="https://github.com/IgorCarron/welcome-to-the-matrix-factorization-jungle/issues/new/choose">Contribute</a><button class="icon" id="backTop" aria-label="Back to top"><i data-icon="up"></i></button></div></div></footer>
-<aside id="tray" hidden aria-label="Selected methods"></aside>
+<aside id="tray" hidden aria-label="Selected techniques"></aside>
 <dialog id="dialog" aria-labelledby="modalHeading"><div id="panel"></div></dialog>
 <div id="toast" role="status" hidden></div>
 <script>

@@ -8,7 +8,7 @@
   ],
   "properties": {
     "version": {
-      "const": "1.6"
+      "const": "1.7"
     },
     "methods": {
       "type": "array",
@@ -116,7 +116,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Legacy technique-level software or reading link. For specific solver mappings use algorithms[].implementations[]."
           },
           "resource_group": {
             "anyOf": [
@@ -732,7 +733,7 @@
           },
           "algorithms": {
             "type": "array",
-            "description": "Implementation profiles of this factorization. Costs are scoped to the particular algorithm or phase. GPU and communication notes are qualitative engineering guidance.",
+            "description": "Algorithms and variants of the parent technique. Cost estimates apply to the stated algorithm or phase. Individual software packages may differ.",
             "items": {
               "type": "object",
               "required": [
@@ -746,7 +747,9 @@
                 "reference",
                 "blas_levels",
                 "kernels",
-                "lapack"
+                "lapack",
+                "id",
+                "implementations"
               ],
               "properties": {
                 "name": {
@@ -808,6 +811,54 @@
                     "pattern": "^[A-Z][A-Z0-9]+$"
                   },
                   "description": "Representative LAPACK drivers or component routines, if applicable."
+                },
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$",
+                  "description": "Stable within the parent technique."
+                },
+                "implementations": {
+                  "type": "array",
+                  "description": "Software implementing this algorithm. Follow the project or routine URL, or read the inline Python example. This list is illustrative.",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "name",
+                      "detail"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "detail": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "format": "uri"
+                      },
+                      "code": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "oneOf": [
+                      {
+                        "required": [
+                          "url"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "code"
+                        ]
+                      }
+                    ],
+                    "additionalProperties": false
+                  }
                 }
               },
               "additionalProperties": false

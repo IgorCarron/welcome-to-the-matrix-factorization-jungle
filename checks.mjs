@@ -128,13 +128,28 @@ for(const m of methods){
   for(const f of m.figures||[])assert.ok(f.source&&f.credit&&f.work);
 }
 const credits=data('credits').images;
+const home=read('index.html');
+const hero=home.slice(home.indexOf('<section class="hero"'),home.indexOf('<section id="catalog"'));
+assert.match(hero,/Why a Jungle/);
+assert.match(hero,/images\/matrix-jungle\.webp/);
+assert.match(hero,/archive\.html#introduction/);
+assert.match(archive,/id="introduction"/);
+for(const id of ['sparse-pca','compressed-sensing','phases'])assert.ok(hero.includes('href="#'+id+'"'));
+assert.doesNotMatch(hero,/svd|rank-demo|<canvas|wave-controls/i);
+assert.doesNotMatch(read('rank.js'),/document\.|^const demo=/m);
+assert.ok(home.includes('href="#lab"')&&app.includes('function showLab()'));
 const archiveImages=[...archive.matchAll(/<img src="([^"]+)"/g)].map(v=>v[1]);
-assert.deepEqual(archiveImages.sort(),credits.filter(e=>e.displayed).map(e=>e.file).sort());
+assert.deepEqual(archiveImages.sort(),credits.filter(e=>e.displayed&&!e.page).map(e=>e.file).sort());
 for(const c of credits){
   assert.ok(existsSync(base+c.file));
-  if(c.displayed)assert.ok(c.authors&&archive.includes(c.source));
+  if(c.displayed){
+    const page=c.page?read(c.page):archive;
+    assert.ok(c.authors&&page.includes(c.source)&&page.includes(c.file));
+  }
   assert.ok(read('credits.html').includes(c.source));
 }
+assert.ok(credits.some(c=>c.page==='index.html'&&c.displayed&&c.file==='images/matrix-jungle.webp'));
+console.log('Verified the Jungle introduction, illustration credit and separate SVD lab.');
 const tiles={};
 runInNewContext(app.slice(app.indexOf('function toeplitzTiles'),app.indexOf('function drawShift')),tiles);
 for(let k=-2;k<=2;k++){
@@ -240,3 +255,29 @@ for(const notation of ['standard','dx']){
 }
 for(const params of [{constraint:'random'},{blas:'4'},{sort:'invalid'}])await assert.rejects(queryCatalog('all methods',params));
 console.log('Verified imposed constraints, familiarity order and '+methods.flatMap(m=>m.algorithms).length+' algorithm profiles in both notations.');
+
+assert.ok(home.includes('data-view="tree"')&&hero.includes('id="jungleTree"'));
+const invitationIndex=home.indexOf('Here is a long and rich list');
+assert.ok(invitationIndex>home.indexOf('id="jungleTree"') && invitationIndex<home.indexOf('Technique explorer'));
+assert.equal(data('methods').version,data('schema').properties.version.const);
+for(const m of methods){
+  assert.equal(new Set(m.algorithms.map(a=>a.id)).size,m.algorithms.length,m.id);
+  for(const a of m.algorithms){
+    assert.match(a.id,/^[a-z0-9-]+$/);
+    assert.ok(a.implementations.length,m.id+' '+a.id);
+    for(const impl of a.implementations){
+      assert.ok(impl.name.trim()&&impl.detail.trim(),m.id);
+      assert.notEqual(!!impl.url,!!impl.code,m.id);
+      if(impl.url)assert.equal(new URL(impl.url).protocol,'https:');
+      else assert.ok(impl.code.trim());
+    }
+  }
+}
+for(const notation of ['standard','dx']){
+  const nmfMatch=(await queryCatalog('Nimfa',{notation})).find(m=>m.id==='nmf');
+  for(const [id,pkg] of [['multiplicative-frobenius','Nimfa'],['coordinate-descent','NMF.jl']]){
+    const a=nmfMatch.algorithms.find(n=>n.id===id);
+    for(const name of ['scikit-learn',pkg])assert.ok(a.implementations.some(c=>c.name===name&&c.url),name);
+  }
+}
+console.log('Verified the invitation, technique tree, nested implementation links and software search.');

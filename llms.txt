@@ -2,9 +2,13 @@
 
 > Igor Carron’s engineering guide to advanced matrix factorization. Resolve the links below relative to this file. No JavaScript or API key is required to parse the files.
 
+## Why a Jungle?
+
+Igor Carron started this guide in 2011 to compare the constraints imposed on unknown factors, the objectives used to fit them and the algorithms that solve each problem. Several implementations can run the same algorithm. A name such as sparse PCA can cover several formulations. For recovery problems, look for phase transitions under specific assumptions. Read the [2011 announcement](https://nuit-blanche.blogspot.com/2011/08/current-jungle-in-matrix-factorization.html) and [original introduction](./archive.html#introduction). The homepage illustration is decorative. See [credits](./credits.html#jungle-art).
+
 ## Catalog
 
-- [Methods](./methods.json) — Version 1.6, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
+- [Methods](./methods.json) — Version 1.7, UTF-8. Iterate over methods. Match id, short, name, keywords, family, task and use. Link to ./# followed by id, for example ./#wiener-hopf.
 - [Schema](./schema.json) — JSON Schema 2020-12 for methods.json.
 - [Decision guide](./guide.json) — Filter by task and condition. Use the ordered method IDs and reason as a starting point for comparison.
 - [Reading list](./resources.json) — Key by resource_group. Each group has a title and items with name, description, url, more and languages. These are historical references and software links. Check current availability and solver assumptions independently.
@@ -20,7 +24,13 @@ The landing view uses scope=matrix. For a strict list, filter methods.json by sc
 
 Use {"query":"preconditioners","scope":"matrix"} for preconditioners with an explicit matrix factorization. The correction in dsa acts on a residual. Its block_identity gives a separate exact factorization of the coupled transport system, in the order lower, diagonal, upper. See schur-pc for the general identity.
 
-## Constraints and implementations
+## Techniques, algorithms and implementations
+
+Use the [tree view](./?view=tree#catalog) or traverse methods[].algorithms[].implementations[]. The technique supplies the mathematical form, objective, unknowns and constraints. An algorithm specifies the computation. Each implementation gives name, detail and either a url for the software or code for a small teaching example. The list is selective. Keep the specific algorithm and settings with each implementation. A package can appear on several branches. Top-level software and implementation fields are general resources for the technique.
+
+Search by package with search_methods({"query":"Nimfa"}). Within each result, select the algorithms whose implementations include that name. Link to ./#implementation/{technique id}/{algorithm id}. For example, [coordinate descent for NMF](./#implementation/nmf/coordinate-descent) and [multiplicative updates for NMF](./#implementation/nmf/multiplicative-frobenius) use different settings in scikit-learn.
+
+## Constraints and computational details
 
 The array starts with records having nonempty imposed_constraints. Tags cover explicit restrictions such as nonnegativity, sparsity, rank limits and binary factors. Defining identities alone do not set priority. Always read constraint_lines for the full mathematical conditions. Exact name searches and specialized topic views can use their own relevance order.
 
